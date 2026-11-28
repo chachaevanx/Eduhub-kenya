@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123c75">
+
+<title>EduHub Kenya | Learn. Connect. Grow.</title>
+
+<meta name="description" content="EduHub Kenya is a learning, academic resources, AI assistance, short courses and student services platform for universities, colleges, TVETs and KMTC students.">
+
+<style>
+:root {
+    --primary: #123c75;
+    --secondary: #1769aa;
+    --accent: #00a6a6;
+    --light: #f3f7fc;
+    --white: #ffffff;
+    --dark: #172b4d;
+    --muted: #6b7b91;
+    --border: #e2eaf3;
+    --success: #159765;
+    --warning: #e69a24;
+    --danger: #d94c4c;
+    --shadow: 0 5px 20px rgba(18,60,117,.07);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* HEADER */
+
+.topbar {
+    background: var(--primary);
+    color: white;
+    padding: 12px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-icon {
+    background: white;
+    color: var(--primary);
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.brand h1 {
+    font-size: 21px;
+    line-height: 1.2;
+}
+
+.brand small {
+    opacity: .8;
+    font-size: 11px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.top-actions button {
+    border: 1px solid rgba(255,255,255,.35);
+    background: transparent;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 7px;
+}
+
+.top-actions button:hover {
+    background: rgba(255,255,255,.15);
+}
+
+/* HERO */
+
+.hero {
+    padding: 65px 6%;
+    color: white;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(0,166,166,.35), transparent 30%),
+        linear-gradient(120deg, #102f5e, #1769aa);
+}
+
+.hero-content {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.hero h2 {
+    font-size: clamp(30px, 5vw, 48px);
+    max-width: 700px;
+    line-height: 1.15;
+    margin-bottom: 18px;
+}
+
+.hero p {
+    max-width: 650px;
+    font-size: 16px;
+    opacity: .9;
+    margin-bottom: 25px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #008d8d;
+}
+
+.btn-white {
+    background: white;
+    color: var(--primary);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--primary);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+/* GENERAL LAYOUT */
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 25px 20px;
+}
+
+.section-title {
+    margin-bottom: 18px;
+}
+
+.section-title h2 {
+    font-size: 23px;
+    color: var(--primary);
+}
+
+.section-title p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 17px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+}
+
+.card h3 {
+    font-size: 16px;
+    margin: 7px 0;
+}
+
+.card p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.card-icon {
+    font-size: 29px;
+    margin-bottom: 8px;
+}
+
+.card button {
+    margin-top: 14px;
+}
+
+.price {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--primary);
+    margin: 12px 0;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #e8f3ff;
+    color: var(--secondary);
+    font-weight: bold;
+}
+
+.badge-green {
+    background: #e5f8ef;
+    color: var(--success);
+}
+
+.badge-orange {
+    background: #fff3df;
+    color: #a96c09;
+}
+
+/* DASHBOARD */
+
+.dashboard-layout {
+    display: grid;
+    grid-template-columns: 245px minmax(0,1fr);
+    min-height: 650px;
+    background: white;
+}
+
+.sidebar {
+    background: #fff;
+    border-right: 1px solid var(--border);
+    padding: 20px 12px;
+}
+
+.sidebar h3 {
+    padding: 10px;
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 11px 12px;
+    text-align: left;
+    color: #52647d;
+    border-radius: 8px;
+    margin: 3px 0;
+    font-size: 13px;
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+    background: #eaf3ff;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.main-content {
+    padding: 25px;
+    min-width: 0;
+}
+
+.welcome {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.welcome h2 {
+    color: var(--primary);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.stat {
+    padding: 16px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 23px;
+    color: var(--primary);
+}
+
+.stat span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* PAGE SECTIONS */
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page-heading {
+    margin-bottom: 22px;
+}
+
+.page-heading h2 {
+    color: var(--primary);
+    font-size: 25px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.action-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+input, select, textarea {
+    border: 1px solid #d6e0ec;
+    padding: 11px;
+    border-radius: 7px;
+    width: 100%;
+    outline: none;
+    background: white;
+    color: var(--dark);
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--secondary);
+}
+
+.form-group {
+    margin-bottom: 13px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.small-text {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.resource-list {
+    display: grid;
+    gap: 12px;
+}
+
+.resource {
+    padding: 15px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.resource h3 {
+    font-size: 15px;
+}
+
+.resource p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.table-wrap {
+    overflow-x: auto;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 550px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    background: #eef4fb;
+    color: var(--primary);
+}
+
+.notice {
+    padding: 15px;
+    background: #eaf4ff;
+    border-left: 4px solid var(--secondary);
+    border-radius: 7px;
+    margin: 15px 0;
+    font-size: 13px;
+}
+
+.notice.warning {
+    background: #fff7e9;
+    border-color: var(--warning);
+}
+
+.notice.success {
+    background: #e9f8f0;
+    border-color: var(--success);
+}
+
+.progress {
+    height: 9px;
+    background: #e6edf5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress div {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+}
+
+.price-card {
+    position: relative;
+}
+
+.price-card.featured {
+    border: 2px solid var(--accent);
+}
+
+.price-card ul {
+    padding-left: 19px;
+    margin: 12px 0;
+    font-size: 13px;
+}
+
+.price-card li {
+    margin: 5px 0;
+}
+
+/* CHATBOT */
+
+.chat-toggle {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 58px;
+    height: 58px;
+    border: none;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.2);
+    z-index: 99;
+}
+
+.chatbox {
+    display: none;
+    position: fixed;
+    right: 20px;
+    bottom: 90px;
+    width: min(340px, calc(100vw - 30px));
+    background: white;
+    border-radius: 13px;
+    box-shadow: 0 5px 30px rgba(0,0,0,.2);
+    z-index: 99;
+    overflow: hidden;
+}
+
+.chat-header {
+    background: var(--primary);
+    color: white;
+    padding: 14px;
+    font-weight: bold;
+}
+
+.chat-messages {
+    padding: 13px;
+    height: 260px;
+    overflow-y: auto;
+    font-size: 13px;
+}
+
+.chat-message {
+    background: #eef4fb;
+    padding: 9px;
+    border-radius: 9px;
+    margin-bottom: 9px;
+}
+
+.chat-input {
+    display: flex;
+    padding: 10px;
+    gap: 7px;
+    border-top: 1px solid var(--border);
+}
+
+.chat-input input {
+    min-width: 0;
+}
+
+/* MODAL */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal-content {
+    width: min(480px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 13px;
+    padding: 23px;
+}
+
+.modal-content h2 {
+    color: var(--primary);
+    margin-bottom: 15px;
+}
+
+.close-modal {
+    float: right;
+    border: none;
+    background: transparent;
+    font-size: 24px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #102e57;
+    color: white;
+    padding: 35px 6%;
+    margin-top: 35px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 25px;
+}
+
+footer h3 {
+    margin-bottom: 10px;
+}
+
+footer p, footer a {
+    font-size: 13px;
+    opacity: .85;
+}
+
+footer a {
+    display: block;
+    margin: 6px 0;
+}
+
+/* MOBILE */
+
+.mobile-menu {
+    display: none;
+    width: 100%;
+    background: white;
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    color: var(--primary);
+}
+
+@media(max-width:800px) {
+    .dashboard-layout {
+        display: block;
+    }
+
+    .sidebar {
+        display: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar.open {
+        display: block;
+    }
+
+    .mobile-menu {
+        display: block;
+    }
+
+    .main-content {
+        padding: 16px;
+    }
+
+    .hero {
+        padding: 45px 6%;
+    }
+
+    .topbar {
+        padding: 12px 4%;
+    }
+}
+
+@media(max-width:480px) {
+    .brand h1 {
+        font-size: 17px;
+    }
+
+    .top-actions {
+        width: 100%;
+    }
+
+    .top-actions button {
+        flex: 1;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .hero h2 {
+        font-size: 30px;
+    }
+
+    .resource {
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">E</div>
+        <div>
+            <h1>EduHub Kenya</h1>
+            <small>Learn. Connect. Grow.</small>
+        </div>
+    </div>
+
+    <div class="top-actions">
+        <button onclick="showPage('home')">Home</button>
+        <button onclick="openModal('loginModal')">Login</button>
+        <button onclick="openModal('registerModal')">Register</button>
+    </div>
+</header>
+
+
+<!-- HOMEPAGE -->
+
+<section id="homePage">
+
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Your Academic Journey, All in One Place.</h2>
+
+            <p>
+                Welcome to EduHub Kenya — a learning and academic
+                community connecting university, college, TVET and
+                KMTC students across Kenya.
+            </p>
+
+            <div class="hero-buttons">
+                <button class="btn btn-primary"
+                    onclick="openModal('registerModal')">
+                    Get Started →
+                </button>
+
+                <button class="btn btn-white"
+                    onclick="showPage('overview')">
+                    Explore EduHub
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <main class="container">
+
+        <div class="section-title">
+            <h2>Everything You Need to Learn and Grow</h2>
+            <p>One platform. Multiple academic and professional opportunities.</p>
+        </div>
+
+        <div class="grid">
+
+            <div class="card">
+                <div class="card-icon">📚</div>
+                <h3>Academic Library</h3>
+                <p>Access notes, revision materials, past papers and approved learning resources.</p>
+                <button class="btn btn-outline" onclick="showPage('library')">Explore Library</button>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🤖</div>
+                <h3>AI Learning Assistant</h3>
+                <p>Understand difficult topics, solve problems and prepare for examinations.</p>
+                <button class="btn btn-outline" onclick="showPage('assistant')">Explore AI</button>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📝</div>
+                <h3>AI Report Generator</h3>
+                <p>Generate structured academic, laboratory and engineering reports.</p>
+                <button class="btn btn-outline" onclick="showPage('reports')">View Service</button>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🎓</div>
+                <h3>Free Short Courses</h3>
+                <p>Learn digital, technical, business and professional skills.</p>
+                <button class="btn btn-outline" onclick="showPage('courses')">Browse Courses</button>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">👥</div>
+                <h3>Student Community</h3>
+                <p>Connect, discuss academic matters, share ideas and participate in polls.</p>
+                <button class="btn btn-outline" onclick="showPage('community')">Join Community</button>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">💼</div>
+                <h3>Student Marketplace</h3>
+                <p>Advertise your services, find clients and showcase your skills.</p>
+                <button class="btn btn-outline" onclick="showPage('marketplace')">Explore Marketplace</button>
+            </div>
+
+        </div>
+
+        <br><br>
+
+        <div class="section-title">
+            <h2>Who Can Join EduHub Kenya?</h2>
+            <p>A nationwide academic platform for different learning institutions.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">🏛️ <h3>Universities</h3><p>Undergraduate, Master's and PhD students.</p></div>
+            <div class="card">🏫 <h3>Colleges</h3><p>Diploma and certificate programmes.</p></div>
+            <div class="card">🔧 <h3>TVET Institutions</h3><p>Technical and vocational learners.</p></div>
+            <div class="card">⚕️ <h3>KMTC</h3><p>Medical and health training students.</p></div>
+        </div>
+
+        <br>
+
+        <div class="notice">
+            <strong>Important:</strong> EduHub Kenya is designed for multiple
+            institutions. Institutions are registered and managed by EduHub
+            administrators. Students select their institution during registration.
+        </div>
+
+    </main>
+</section>
+
+
+<!-- STUDENT DASHBOARD -->
+
+<section id="dashboardPage" style="display:none">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <h3>🎓 Student Portal</h3>
+
+        <button class="active" onclick="showPage('overview',this)">🏠 Overview</button>
+        <button onclick="showPage('library',this)">📚 My Institution Library</button>
+        <button onclick="showPage('national',this)">🌍 National Library</button>
+        <button onclick="showPage('assignments',this)">📄 Assignments</button>
+        <button onclick="showPage('reports',this)">📝 AI Report Generator</button>
+        <button onclick="showPage('projects',this)">💡 Project Explorer</button>
+        <button onclick="showPage('assistant',this)">🤖 AI Learning Assistant</button>
+        <button onclick="showPage('quizzes',this)">🧠 Quizzes & Tests</button>
+        <button onclick="showPage('documents',this)">📁 My Documents</button>
+        <button onclick="showPage('contributions',this)">📤 My Contributions</button>
+        <button onclick="showPage('subscription',this)">💳 Payments & Subscription</button>
+        <button onclick="showPage('courses',this)">🎓 Short Courses</button>
+        <button onclick="showPage('community',this)">👥 Community</button>
+        <button onclick="showPage('marketplace',this)">💼 Marketplace</button>
+        <button onclick="showPage('portfolio',this)">🏆 Skills Portfolio</button>
+        <button onclick="showPage('profile',this)">👤 My Profile</button>
+        <button onclick="showPage('settings',this)">⚙️ Settings</button>
+        <button onclick="logout()">🚪 Logout</button>
+    </aside>
+
+
+    <main class="main-content">
+
+        <button class="mobile-menu" onclick="toggleSidebar()">
+            ☰ Open Student Menu
+        </button>
+
+
+        <!-- OVERVIEW -->
+
+        <section class="page active" id="overview">
+
+            <div class="welcome">
+                <div>
+                    <h2>Welcome, <span id="welcomeName">Student</span> 👋</h2>
+                    <p class="small-text" id="studentInstitution">
+                        Your EduHub Kenya student dashboard.
+                    </p>
+                </div>
+
+                <span class="badge badge-green">Student Portal</span>
+            </div>
+
+            <div class="notice">
+                Welcome to your academic workspace. Explore resources,
+                improve your skills and connect with other learners.
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong id="statCourses">0</strong>
+                    <span>Courses Enrolled</span>
+                </div>
+
+                <div class="stat">
+                    <strong id="statDocuments">0</strong>
+                    <span>My Documents</span>
+                </div>
+
+                <div class="stat">
+                    <strong id="statProjects">0</strong>
+                    <span>My Projects</span>
+                </div>
+
+                <div class="stat">
+                    <strong id="statCertificates">0</strong>
+                    <span>Certificates</span>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <h2>Subscription Status</h2>
+            </div>
+
+            <div class="card">
+                <div id="dashboardSubscription">
+                    <span class="badge badge-orange">Not activated</span>
+                    <h3>No active subscription</h3>
+                    <p>Choose a subscription plan to access protected academic resources and the AI Learning Assistant.</p>
+                </div>
+
+                <button class="btn btn-primary" onclick="showPage('subscription')">
+                    Manage Subscription
+                </button>
+            </div>
+
+            <br>
+
+            <div class="section-title">
+                <h2>Quick Access</h2>
+            </div>
+
+            <div class="grid">
+
+                <div class="card">
+                    <div class="card-icon">📚</div>
+                    <h3>Academic Library</h3>
+                    <p>Find academic resources.</p>
+                    <button class="btn btn-outline" onclick="showPage('library')">Open</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🤖</div>
+                    <h3>AI Learning</h3>
+                    <p>Get learning assistance.</p>
+                    <button class="btn btn-outline" onclick="showPage('assistant')">Open</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🎓</div>
+                    <h3>Short Courses</h3>
+                    <p>Develop practical skills.</p>
+                    <button class="btn btn-outline" onclick="showPage('courses')">Open</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">💼</div>
+                    <h3>Marketplace</h3>
+                    <p>Advertise your services.</p>
+                    <button class="btn btn-outline" onclick="showPage('marketplace')">Open</button>
+                </div>
+
+            </div>
+
+            <br>
+
+            <div class="section-title">
+                <h2>My Learning Progress</h2>
+            </div>
+
+            <div class="card">
+                <p>Overall learning progress</p>
+                <div class="progress"><div id="learningProgress" style="width:0%"></div></div>
+                <p id="learningProgressText">0% completed</p>
+            </div>
+
+        </section>
+
+
+        <!-- INSTITUTION LIBRARY -->
+
+        <section class="page" id="library">
+
+            <div class="page-heading">
+                <h2>📚 My Institution Library</h2>
+                <p>Academic materials organised according to your institution and programme.</p>
+            </div>
+
+            <div class="notice warning">
+                Institution-specific resources may require an active subscription.
+                Materials must be approved and authorised for distribution.
+            </div>
+
+            <div class="grid">
+
+                <div class="card">
+                    <div class="card-icon">📖</div>
+                    <h3>Lecture Notes</h3>
+                    <p>Approved course notes and learning materials.</p>
+                    <button class="btn btn-outline" onclick="checkSubscription('Lecture Notes')">Browse</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📝</div>
+                    <h3>Past Papers</h3>
+                    <p>Revision and examination preparation resources.</p>
+                    <button class="btn btn-outline" onclick="checkSubscription('Past Papers')">Browse</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🎥</div>
+                    <h3>Educational Videos</h3>
+                    <p>Approved learning videos and demonstrations.</p>
+                    <button class="btn btn-outline" onclick="checkSubscription('Educational Videos')">Browse</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📑</div>
+                    <h3>Revision Guides</h3>
+                    <p>Study guides and topic summaries.</p>
+                    <button class="btn btn-outline" onclick="checkSubscription('Revision Guides')">Browse</button>
+                </div>
+
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>Search Academic Resources</h3>
+                <input id="librarySearch" placeholder="Search by unit, subject or keyword...">
+                <button class="btn btn-primary" onclick="demoSearch('librarySearch')">Search</button>
+                <p class="small-text">Actual resources will be loaded from the EduHub academic database.</p>
+            </div>
+
+        </section>
+
+
+        <!-- NATIONAL LIBRARY -->
+
+        <section class="page" id="national">
+
+            <div class="page-heading">
+                <h2>🌍 National Shared Library</h2>
+                <p>Discover approved educational resources shared across participating institutions.</p>
+            </div>
+
+            <div class="notice">
+                National resources are selected for sharing. Restricted institutional
+                materials remain accessible only to authorised students.
+            </div>
+
+            <div class="grid">
+                <div class="card"><h3>Engineering</h3><p>Technical and engineering learning resources.</p></div>
+                <div class="card"><h3>Business</h3><p>Business, accounting and management resources.</p></div>
+                <div class="card"><h3>Health Sciences</h3><p>Approved health-related learning materials.</p></div>
+                <div class="card"><h3>Agriculture</h3><p>Agricultural and environmental studies.</p></div>
+                <div class="card"><h3>Information Technology</h3><p>Programming and computing resources.</p></div>
+                <div class="card"><h3>Education</h3><p>Teaching and learning materials.</p></div>
+            </div>
+
+        </section>
+
+
+        <!-- ASSIGNMENTS -->
+
+        <section class="page" id="assignments">
+
+            <div class="page-heading">
+                <h2>📄 AI Assignment Assistant</h2>
+                <p>Upload academic questions for detailed explanations and worked solutions.</p>
+            </div>
+
+            <div class="notice warning">
+                Assignment assistance is a separate paid service.
+                It does not require an active subscription.
+            </div>
+
+            <div class="card">
+
+                <h3>Assignment Pricing</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <tr><th>Number of Questions</th><th>Price</th></tr>
+                        <tr><td>1–5 questions</td><td>KSh 20</td></tr>
+                        <tr><td>6–10 questions</td><td>KSh 40</td></tr>
+                        <tr><td>11–20 questions</td><td>KSh 70</td></tr>
+                        <tr><td>21–30 questions</td><td>KSh 100</td></tr>
+                        <tr><td>Above 30 questions</td><td>KSh 150</td></tr>
+                    </table>
+                </div>
+
+                <br>
+
+                <div class="form-group">
+                    <label>Assignment title</label>
+                    <input id="assignmentTitle" placeholder="Enter assignment title">
+                </div>
+
+                <div class="form-group">
+                    <label>Subject / Unit</label>
+                    <input id="assignmentSubject" placeholder="Enter subject or unit">
+                </div>
+
+                <div class="form-group">
+                    <label>Number of questions</label>
+                    <input type="number" min="1" id="assignmentCount" placeholder="Enter number of questions" oninput="calculateAssignmentPrice()">
+                </div>
+
+                <p id="assignmentPrice" class="price">Estimated price: KSh 0</p>
+
+                <div class="form-group">
+                    <label>Upload assignment (PDF, Word or image)</label>
+                    <input type="file" id="assignmentFile" accept=".pdf,.doc,.docx,image/*">
+                </div>
+
+                <div class="form-group">
+                    <label>Additional instructions</label>
+                    <textarea id="assignmentInstructions" rows="3" placeholder="Explain what you need help with..."></textarea>
+                </div>
+
+                <button class="btn btn-primary" onclick="requestService('assignment')">
+                    Continue to Payment
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- REPORT GENERATOR -->
+
+        <section class="page" id="reports">
+
+            <div class="page-heading">
+                <h2>📝 AI Report Generator</h2>
+                <p>Create structured academic and technical reports using your own reference documents and data.</p>
+            </div>
+
+            <div class="notice warning">
+                Report generation is paid separately from the subscription.
+                AI must not invent experimental results, measurements or references.
+            </div>
+
+            <div class="card">
+
+                <h3>Report Pricing</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <tr><th>Report Type</th><th>Price</th></tr>
+                        <tr><td>Short Academic Report</td><td>KSh 30</td></tr>
+                        <tr><td>Laboratory Report</td><td>KSh 50</td></tr>
+                        <tr><td>Engineering Practical</td><td>KSh 70</td></tr>
+                        <tr><td>Fieldwork Report</td><td>KSh 70</td></tr>
+                        <tr><td>Industrial Attachment Report</td><td>KSh 150</td></tr>
+                        <tr><td>Project Report</td><td>KSh 200</td></tr>
+                        <tr><td>Research Report</td><td>KSh 250</td></tr>
+                    </table>
+                </div>
+
+                <br>
+
+                <div class="form-group">
+                    <label>Report title / name</label>
+                    <input id="reportTitle" placeholder="Enter report title">
+                </div>
+
+                <div class="form-group">
+                    <label>Report type</label>
+                    <select id="reportType" onchange="calculateReportPrice()">
+                        <option value="">Select report type</option>
+                        <option value="30">Short Academic Report - KSh 30</option>
+                        <option value="50">Laboratory Report - KSh 50</option>
+                        <option value="70">Engineering Practical - KSh 70</option>
+                        <option value="70">Fieldwork Report - KSh 70</option>
+                        <option value="150">Industrial Attachment Report - KSh 150</option>
+                        <option value="200">Project Report - KSh 200</option>
+                        <option value="250">Research Report - KSh 250</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Upload manual / reference document</label>
+                    <input type="file" id="reportReference" accept=".pdf,.doc,.docx">
+                </div>
+
+                <div class="form-group">
+                    <label>Upload supporting data, readings or images</label>
+                    <input type="file" id="reportData" multiple>
+                </div>
+
+                <div class="form-group">
+                    <label>Instructions</label>
+                    <textarea id="reportInstructions" rows="4" placeholder="Describe how the report should be prepared..."></textarea>
+                </div>
+
+                <p class="price" id="reportPrice">Select a report type</p>
+
+                <button class="btn btn-primary" onclick="requestService('report')">
+                    Continue to Payment
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROJECT EXPLORER -->
+
+        <section class="page" id="projects">
+
+            <div class="page-heading">
+                <h2>💡 AI Project Explorer</h2>
+                <p>Explore practical project ideas and develop them into structured project workspaces.</p>
+            </div>
+
+            <div class="notice warning">
+                Project development costs KSh 200 per project, independently of subscription.
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-icon">⚡</div>
+                    <h3>Electrical Engineering</h3>
+                    <p>Power systems, electronics, instrumentation and control projects.</p>
+                    <button class="btn btn-outline" onclick="openProject('Electrical Engineering')">Explore</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">💻</div>
+                    <h3>Information Technology</h3>
+                    <p>Software, websites, networking and data projects.</p>
+                    <button class="btn btn-outline" onclick="openProject('Information Technology')">Explore</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🌱</div>
+                    <h3>Agriculture</h3>
+                    <p>Farming, agribusiness and agricultural technology.</p>
+                    <button class="btn btn-outline" onclick="openProject('Agriculture')">Explore</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🏥</div>
+                    <h3>Health Sciences</h3>
+                    <p>Health research and approved practical project areas.</p>
+                    <button class="btn btn-outline" onclick="openProject('Health Sciences')">Explore</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h3>Business</h3>
+                    <p>Entrepreneurship, finance and business management.</p>
+                    <button class="btn btn-outline" onclick="openProject('Business')">Explore</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🌍</div>
+                    <h3>Environment</h3>
+                    <p>Environmental management and sustainability projects.</p>
+                    <button class="btn btn-outline" onclick="openProject('Environment')">Explore</button>
+                </div>
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>Project Development Workspace</h3>
+                <p>Develop a selected idea into a proposal, research plan, methodology, budget and project chapters.</p>
+                <p class="price">KSh 200 / project</p>
+                <p class="small-text">Human supervisor approval remains necessary where required by the institution.</p>
+            </div>
+
+        </section>
+
+
+        <!-- AI ASSISTANT -->
+
+        <section class="page" id="assistant">
+
+            <div class="page-heading">
+                <h2>🤖 AI Learning Assistant</h2>
+                <p>Your academic tutor for explanations, revision and guided learning.</p>
+            </div>
+
+            <div class="notice warning">
+                This feature requires an active subscription and connection to an AI service.
+            </div>
+
+            <div class="card">
+                <h3>What would you like to learn today?</h3>
+
+                <div class="form-group">
+                    <label>Subject / Topic</label>
+                    <input id="aiTopic" placeholder="e.g. AC circuit analysis">
+                </div>
+
+                <div class="form-group">
+                    <label>Ask your question</label>
+                    <textarea id="aiQuestion" rows="5" placeholder="Type your academic question here..."></textarea>
+                </div>
+
+                <button class="btn btn-primary" onclick="askAssistant()">Ask AI Tutor</button>
+
+                <div id="aiResponse" class="notice" style="display:none;margin-top:20px"></div>
+            </div>
+
+            <br>
+
+            <div class="grid">
+                <div class="card"><h3>📘 Explain a Topic</h3><p>Learn difficult concepts step by step.</p></div>
+                <div class="card"><h3>🧮 Solve Problems</h3><p>Understand calculations and workings.</p></div>
+                <div class="card"><h3>🧠 Exam Preparation</h3><p>Practise with revision questions.</p></div>
+                <div class="card"><h3>📋 Create Revision Notes</h3><p>Organise important study material.</p></div>
+            </div>
+
+        </section>
+
+
+        <!-- QUIZZES -->
+
+        <section class="page" id="quizzes">
+
+            <div class="page-heading">
+                <h2>🧠 Quizzes & Tests</h2>
+                <p>Practise, assess your understanding and monitor your academic progress.</p>
+            </div>
+
+            <div class="grid">
+                <div class="card"><h3>Topic Quizzes</h3><p>Short quizzes for individual topics.</p></div>
+                <div class="card"><h3>Unit Assessments</h3><p>Test your understanding of complete units.</p></div>
+                <div class="card"><h3>Mock Examinations</h3><p>Prepare for upcoming examinations.</p></div>
+                <div class="card"><h3>Performance History</h3><p>Review previous scores and improvement areas.</p></div>
+            </div>
+
+            <br>
+
+            <div class="notice">
+                Quiz results and performance tracking will be connected to your student profile.
+            </div>
+
+        </section>
+
+
+        <!-- DOCUMENTS -->
+
+        <section class="page" id="documents">
+
+            <div class="page-heading">
+                <h2>📁 My Documents</h2>
+                <p>Your saved academic documents, reports, assignments and project files.</p>
+            </div>
+
+            <div class="notice success">
+                Under the approved subscription policy, previously saved work remains
+                available for viewing and downloading after subscription expiry.
+            </div>
+
+            <div class="card">
+                <h3>Upload a Document</h3>
+                <input type="file" id="myDocument">
+                <button class="btn btn-primary" onclick="saveDocument()">Save Document</button>
+            </div>
+
+            <br>
+
+            <div id="documentList" class="resource-list"></div>
+
+        </section>
+
+
+        <!-- CONTRIBUTIONS -->
+
+        <section class="page" id="contributions">
+
+            <div class="page-heading">
+                <h2>📤 My Contributions</h2>
+                <p>Share original and legally distributable academic materials with other students.</p>
+            </div>
+
+            <div class="notice">
+                Students may submit up to 10 documents in each academic section.
+                Documents must pass AI screening and any required content review.
+            </div>
+
+            <div class="card">
+                <h3>Submit Academic Material</h3>
+
+                <div class="form-group">
+                    <label>Institution</label>
+                    <input id="contributionInstitution" placeholder="Your institution">
+                </div>
+
+                <div class="form-group">
+                    <label>Programme / Course</label>
+                    <input id="contributionProgramme" placeholder="Your programme">
+                </div>
+
+                <div class="form-group">
+                    <label>Unit / Subject</label>
+                    <input id="contributionUnit" placeholder="Unit name">
+                </div>
+
+                <div class="form-group">
+                    <label>Document category</label>
+                    <select id="contributionCategory">
+                        <option>Lecture Notes</option>
+                        <option>Revision Notes</option>
+                        <option>Study Guide</option>
+                        <option>Practical Guide</option>
+                        <option>Original Questions</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Upload document</label>
+                    <input type="file" id="contributionFile">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="rightsDeclaration" style="width:auto">
+                        I confirm that I have the right to share this material.
+                    </label>
+                </div>
+
+                <button class="btn btn-primary" onclick="submitContribution()">Submit for Review</button>
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>Contribution Reward</h3>
+                <p>Students who submit 10 valid, approved documents in an academic section qualify for a free subscription extension, subject to the approved reward duration and verification rules.</p>
+            </div>
+
+        </section>
+
+
+        <!-- SUBSCRIPTION -->
+
+        <section class="page" id="subscription">
+
+            <div class="page-heading">
+                <h2>💳 Payments & Subscription</h2>
+                <p>Manage your academic subscription and payment history.</p>
+            </div>
+
+            <div class="notice">
+                Subscription payments are separate from AI reports, assignments,
+                project development and certificate downloads.
+            </div>
+
+            <div class="card">
+                <h3>My Current Subscription</h3>
+                <div id="subscriptionDetails">
+                    <span class="badge badge-orange">Not activated</span>
+                    <p>No active subscription found.</p>
+                </div>
+            </div>
+
+            <br>
+
+            <div class="section-title">
+                <h2>Choose Your Subscription Plan</h2>
+                <p>Subscription pricing approved for EduHub Kenya.</p>
+            </div>
+
+            <div class="grid">
+
+                <div class="card price-card">
+                    <span class="badge">Undergraduate</span>
+                    <div class="price">KSh 100</div>
+                    <p>Valid for four months.</p>
+                    <ul>
+                        <li>Institution library</li>
+                        <li>Approved national library</li>
+                        <li>AI Learning Assistant</li>
+                        <li>Quizzes and revision</li>
+                        <li>Academic dashboard</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="selectPlan('Undergraduate',100,4)">Choose Plan</button>
+                </div>
+
+                <div class="card price-card">
+                    <span class="badge">Diploma</span>
+                    <div class="price">KSh 100</div>
+                    <p>Valid for four months.</p>
+                    <ul>
+                        <li>Institution library</li>
+                        <li>Approved national library</li>
+                        <li>AI Learning Assistant</li>
+                        <li>Quizzes and revision</li>
+                        <li>Academic dashboard</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="selectPlan('Diploma',100,4)">Choose Plan</button>
+                </div>
+
+                <div class="card price-card">
+                    <span class="badge">Certificate</span>
+                    <div class="price">KSh 100</div>
+                    <p>Valid for four months.</p>
+                    <ul>
+                        <li>Institution library</li>
+                        <li>Approved national library</li>
+                        <li>AI Learning Assistant</li>
+                        <li>Quizzes and revision</li>
+                        <li>Academic dashboard</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="selectPlan('Certificate',100,4)">Choose Plan</button>
+                </div>
+
+                <div class="card price-card featured">
+                    <span class="badge badge-green">Postgraduate</span>
+                    <div class="price">KSh 500</div>
+                    <p>Valid for one semester.</p>
+                    <ul>
+                        <li>Institution library</li>
+                        <li>Approved national library</li>
+                        <li>AI Learning Assistant</li>
+                        <li>Research and revision resources</li>
+                        <li>Academic dashboard</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="selectPlan('Masters',500,0)">Choose Master's Plan</button>
+                </div>
+
+                <div class="card price-card">
+                    <span class="badge">PhD</span>
+                    <div class="price">KSh 500</div>
+                    <p>Valid for one semester.</p>
+                    <ul>
+                        <li>Institution library</li>
+                        <li>Approved national library</li>
+                        <li>AI Learning Assistant</li>
+                        <li>Research resources</li>
+                        <li>Academic dashboard</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="selectPlan('PhD',500,0)">Choose PhD Plan</button>
+                </div>
+
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>Subscription Renewal Rules</h3>
+                <ul style="padding-left:20px;font-size:13px">
+                    <li>No renewal while an active subscription is running.</li>
+                    <li>Renewal becomes available after expiry.</li>
+                    <li>No grace period after expiry.</li>
+                    <li>Renewal reminders are sent 3 days and 1 day before expiry.</li>
+                    <li>Failed renewal payments do not activate a new period.</li>
+                    <li>Automatic renewal is supported only where an approved M-Pesa product permits it and the student has consented.</li>
+                    <li>Students may cancel automatic renewal before the next billing date.</li>
+                    <li>Saved work remains accessible after expiry.</li>
+                </ul>
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>Payment History</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Service</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentHistory">
+                            <tr><td colspan="4">No payment records available.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- SHORT COURSES -->
+
+        <section class="page" id="courses">
+
+            <div class="page-heading">
+                <h2>🎓 EduHub Kenya Free Short Courses Academy</h2>
+                <p>Learn practical skills at your own pace. Courses are free for registered EduHub learners.</p>
+            </div>
+
+            <div class="notice success">
+                Learning courses are free. A qualifying course-completion certificate
+                is generated free; downloading its PDF costs KSh 50.
+            </div>
+
+            <div class="grid">
+
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h3>Microsoft Excel</h3>
+                    <p>Spreadsheets, formulas, charts and data analysis.</p>
+                    <span class="badge badge-green">AI-led / Instructor-led</span>
+                    <button class="btn btn-primary" onclick="startCourse('Microsoft Excel')">Start Learning</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📝</div>
+                    <h3>Microsoft Word</h3>
+                    <p>Document formatting, reports and professional writing.</p>
+                    <button class="btn btn-primary" onclick="startCourse('Microsoft Word')">Start Learning</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🌐</div>
+                    <h3>Web Development</h3>
+                    <p>HTML, CSS and JavaScript.</p>
+                    <button class="btn btn-primary" onclick="startCourse('Web Development')">Start Learning</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🐍</div>
+                    <h3>Python Programming</h3>
+                    <p>Programming fundamentals and practical projects.</p>
+                    <button class="btn btn-primary" onclick="startCourse('Python Programming')">Start Learning</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🎨</div>
+                    <h3>Graphic Design</h3>
+                    <p>Design using Canva and other creative tools.</p>
+                    <button class="btn btn-primary" onclick="startCourse('Graphic Design')">Start Learning</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📣</div>
+                    <h3>Digital Marketing</h3>
+                    <p>SEO, social media and online promotion.</p>
+                    <button class="btn btn-primary" onclick="startCourse('Digital Marketing')">Start Learning</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🤖</div>
+                    <h3>Artificial Intelligence Tools</h3>
+                    <p>Practical use of modern AI tools.</p>
+                    <button class="btn btn-primary" onclick="startCourse('Artificial Intelligence Tools')">Start Learning</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📈</div>
+                    <h3>Data Analytics</h3>
+                    <p>Data preparation, analysis and reporting.</p>
+                    <button class="btn btn-primary" onclick="startCourse('Data Analytics')">Start Learning</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">💼</div>
+                    <h3>Entrepreneurship</h3>
+                    <p>Business planning and online business.</p>
+                    <button class="btn btn-primary" onclick="startCourse('Entrepreneurship')">Start Learning</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">✍️</div>
+                    <h3>Professional Writing</h3>
+                    <p>CV writing, communication and reporting.</p>
+                    <button class="btn btn-primary" onclick="startCourse('Professional Writing')">Start Learning</button>
+                </div>
+
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>How the Academy Works</h3>
+                <ul style="padding-left:20px;font-size:13px">
+                    <li>Some courses are taught step by step by AI tutors.</li>
+                    <li>Other courses are delivered by verified human instructors.</li>
+                    <li>Lessons include practical activities, quizzes and assignments.</li>
+                    <li>Students can save progress and resume later.</li>
+                    <li>Practical assignments can be submitted for marking and feedback.</li>
+                    <li>Students must score at least 70% and meet course completion requirements to qualify for a certificate.</li>
+                    <li>Certificate PDF download costs KSh 50.</li>
+                </ul>
+            </div>
+
+        </section>
+
+
+        <!-- COMMUNITY -->
+
+        <section class="page" id="community">
+
+            <div class="page-heading">
+                <h2>👥 EduHub Community</h2>
+                <p>One shared community for registered students, lecturers and instructors across participating institutions.</p>
+            </div>
+
+            <div class="notice">
+                EduHub has one shared community feed. Members do not create separate groups.
+                Community participation requires registration and login.
+            </div>
+
+            <div class="card">
+                <h3>Create a Community Post</h3>
+                <textarea id="communityPost" rows="4" placeholder="Share an idea, question or experience..."></textarea>
+
+                <div class="action-row">
+                    <button class="btn btn-primary" onclick="publishPost()">Publish Post</button>
+                    <button class="btn btn-outline" onclick="createPoll()">Create Poll</button>
+                </div>
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>Community Feed</h3>
+                <div id="communityFeed">
+                    <p class="small-text">No community posts have been loaded yet.</p>
+                </div>
+            </div>
+
+            <br>
+
+            <div class="grid">
+                <div class="card"><h3>💬 Discussions</h3><p>Share experiences and discuss academic matters.</p></div>
+                <div class="card"><h3>✉️ Private Chat</h3><p>Communicate privately with other members.</p></div>
+                <div class="card"><h3>📊 Polls & Surveys</h3><p>Create polls, vote and discuss results.</p></div>
+                <div class="card"><h3>📅 Events</h3><p>Discover academic announcements and events.</p></div>
+            </div>
+
+        </section>
+
+
+        <!-- MARKETPLACE -->
+
+        <section class="page" id="marketplace">
+
+            <div class="page-heading">
+                <h2>💼 Student Skills & Services Marketplace</h2>
+                <p>A platform where students can advertise their skills and connect with potential clients.</p>
+            </div>
+
+            <div class="notice">
+                Marketplace transactions are separate from EduHub subscriptions and academic AI services.
+                Payment settlement, cancellation and refund procedures will be implemented securely.
+            </div>
+
+            <div class="grid">
+                <div class="card"><h3>🎨 Graphic Design</h3><p>Logos, posters, branding and graphics.</p></div>
+                <div class="card"><h3>💻 Web Development</h3><p>Websites, blogs and digital solutions.</p></div>
+                <div class="card"><h3>✍️ Technical Writing</h3><p>Reports and professional documentation.</p></div>
+                <div class="card"><h3>📊 Data Analysis</h3><p>Data entry, analytics and reporting.</p></div>
+                <div class="card"><h3>📷 Photography</h3><p>Photography and video services.</p></div>
+                <div class="card"><h3>📚 Tutoring</h3><p>Academic coaching and learning support.</p></div>
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>Advertise Your Service</h3>
+
+                <div class="form-group">
+                    <label>Service title</label>
+                    <input id="serviceTitle" placeholder="e.g. Professional Logo Design">
+                </div>
+
+                <div class="form-group">
+                    <label>Service category</label>
+                    <select id="serviceCategory">
+                        <option>Graphic Design</option>
+                        <option>Web Development</option>
+                        <option>Technical Writing</option>
+                        <option>Data Analysis</option>
+                        <option>Photography</option>
+                        <option>Tutoring</option>
+                        <option>Programming</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="serviceDescription" rows="3" placeholder="Describe your service..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Price in KSh</label>
+                    <input type="number" id="servicePrice" placeholder="Enter price">
+                </div>
+
+                <div class="form-group">
+                    <label>Portfolio / Sample work</label>
+                    <input type="file" id="serviceSample" multiple>
+                </div>
+
+                <button class="btn btn-primary" onclick="publishService()">Submit Service Listing</button>
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>Marketplace Listings</h3>
+                <div id="marketplaceListings">
+                    <p class="small-text">No service listings have been loaded yet.</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- PORTFOLIO -->
+
+        <section class="page" id="portfolio">
+
+            <div class="page-heading">
+                <h2>🏆 My Skills Portfolio</h2>
+                <p>Showcase your completed projects, demonstrated skills and certificates.</p>
+            </div>
+
+            <div class="card">
+                <h3>Add a Project to Your Portfolio</h3>
+
+                <div class="form-group">
+                    <label>Project title</label>
+                    <input id="portfolioTitle" placeholder="Enter project title">
+                </div>
+
+                <div class="form-group">
+                    <label>Skills demonstrated</label>
+                    <input id="portfolioSkills" placeholder="e.g. Python, Excel, Web Design">
+                </div>
+
+                <div class="form-group">
+                    <label>Project description</label>
+                    <textarea id="portfolioDescription" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Project file / evidence</label>
+                    <input type="file" id="portfolioFile">
+                </div>
+
+                <button class="btn btn-primary" onclick="addPortfolio()">Add to Portfolio</button>
+            </div>
+
+            <br>
+
+            <div id="portfolioList" class="resource-list"></div>
+
+        </section>
+
+
+        <!-- PROFILE -->
+
+        <section class="page" id="profile">
+
+            <div class="page-heading">
+                <h2>👤 My Profile</h2>
+                <p>Manage your academic information.</p>
+            </div>
+
+            <div class="card">
+                <div class="form-group">
+                    <label>Full name</label>
+                    <input id="profileName" placeholder="Full name">
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input id="profileEmail" type="email" placeholder="Email address">
+                </div>
+
+                <div class="form-group">
+                    <label>Institution</label>
+                    <input id="profileInstitution" placeholder="University / College / TVET / KMTC">
+                </div>
+
+                <div class="form-group">
+                    <label>Programme</label>
+                    <input id="profileProgramme" placeholder="Your programme">
+                </div>
+
+                <div class="form-group">
+                    <label>Academic level</label>
+                    <select id="profileLevel">
+                        <option>Certificate</option>
+                        <option>Diploma</option>
+                        <option>Undergraduate</option>
+                        <option>Masters</option>
+                        <option>PhD</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Academic year / level</label>
+                    <input id="profileYear" placeholder="e.g. Year 3">
+                </div>
+
+                <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+            </div>
+
+        </section>
+
+
+        <!-- SETTINGS -->
+
+        <section class="page" id="settings">
+
+            <div class="page-heading">
+                <h2>⚙️ Account Settings</h2>
+                <p>Manage your EduHub preferences.</p>
+            </div>
+
+            <div class="card">
+                <h3>Notifications</h3>
+                <label><input type="checkbox" checked style="width:auto"> In-app notifications</label>
+                <br>
+                <label><input type="checkbox" checked style="width:auto"> Email notifications</label>
+                <br>
+                <label><input type="checkbox" checked style="width:auto"> Subscription renewal reminders</label>
+            </div>
+
+            <br>
+
+            <div class="card">
+                <h3>Security</h3>
+                <p>Secure account management, password changes and session controls will be handled through the authentication backend.</p>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+</section>
+
+
+<!-- REGISTRATION MODAL -->
+
+<div class="modal" id="registerModal">
+    <div class="modal-content">
+
+        <button class="close-modal" onclick="closeModal('registerModal')">×</button>
+
+        <h2>Create Your EduHub Account</h2>
+
+        <div class="form-group">
+            <label>Full name</label>
+            <input id="regName" placeholder="Enter full name">
+        </div>
+
+        <div class="form-group">
+            <label>Email address</label>
+            <input type="email" id="regEmail" placeholder="Enter email">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="regPassword" placeholder="Create password">
+        </div>
+
+        <div class="form-group">
+            <label>Institution</label>
+            <input id="regInstitution" placeholder="Select your registered institution">
+        </div>
+
+        <div class="form-group">
+            <label>Programme</label>
+            <input id="regProgramme" placeholder="Enter programme">
+        </div>
+
+        <div class="form-group">
+            <label>Academic category</label>
+            <select id="regLevel">
+                <option>Undergraduate</option>
+                <option>Diploma</option>
+                <option>Certificate</option>
+                <option>Masters</option>
+                <option>PhD</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Academic year / level</label>
+            <input id="regYear" placeholder="e.g. Year 2">
+        </div>
+
+        <button class="btn btn-primary" style="width:100%" onclick="registerStudent()">
+            Create Account
+        </button>
+
+        <p class="small-text" style="margin-top:12px">
+            Actual registration will require email verification through the backend.
+        </p>
+
+    </div>
+</div>
+
+
+<!-- LOGIN MODAL -->
+
+<div class="modal" id="loginModal">
+    <div class="modal-content">
+
+        <button class="close-modal" onclick="closeModal('loginModal')">×</button>
+
+        <h2>Student Login</h2>
+
+        <div class="form-group">
+            <label>Email address</label>
+            <input type="email" id="loginEmail" placeholder="Enter your email">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter password">
+        </div>
+
+        <button class="btn btn-primary" style="width:100%" onclick="loginStudent()">
+            Login
+        </button>
+
+        <p class="small-text" style="margin-top:12px">
+            Production login must use secure authentication and password hashing.
+        </p>
+
+    </div>
+</div>
+
+
+<!-- PAYMENT MODAL -->
+
+<div class="modal" id="paymentModal">
+    <div class="modal-content">
+
+        <button class="close-modal" onclick="closeModal('paymentModal')">×</button>
+
+        <h2>Subscription Payment</h2>
+
+        <div id="paymentPlanInfo" class="notice"></div>
+
+        <div class="form-group">
+            <label>M-Pesa phone number</label>
+            <input id="paymentPhone" type="tel" placeholder="07XXXXXXXX">
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="autoRenew" style="width:auto">
+                I consent to automatic renewal if a supported recurring M-Pesa payment method is available.
+            </label>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%" onclick="simulatePayment()">
+            Proceed with Payment
+        </button>
+
+        <p class="small-text" style="margin-top:12px">
+            This prototype does not send a real M-Pesa STK Push.
+            Payment activation requires server-side transaction verification.
+        </p>
+
+    </div>
+</div>
+
+
+<!-- PROJECT MODAL -->
+
+<div class="modal" id="projectModal">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closeModal('projectModal')">×</button>
+        <h2>AI Project Explorer</h2>
+        <div id="projectDetails"></div>
+        <div class="notice warning">Project development fee: KSh 200 per project.</div>
+        <button class="btn btn-primary" onclick="alert('Project workspace requires backend integration.')">
+            Develop This Project
+        </button>
+    </div>
+</div>
+
+
+<!-- CHATBOT -->
+
+<button class="chat-toggle" onclick="toggleChat()">🤖</button>
+
+<div class="chatbox" id="chatbox">
+
+    <div class="chat-header">
+        EduHub AI Guide
+        <button onclick="toggleChat()" style="float:right;background:none;border:none;color:white">×</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-message">
+            Hello! 👋 Welcome to EduHub Kenya. How can I guide you today?
+            <br><br>
+            You can ask about registration, subscriptions, courses, academic resources and student services.
+        </div>
+    </div>
+
+    <div class="chat-input">
+        <input id="chatInput" placeholder="Ask something...">
+        <button class="btn btn-primary" onclick="sendChat()">Send</button>
+    </div>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer>
+    <div class="footer-grid">
+
+        <div>
+            <h3>EduHub Kenya</h3>
+            <p>Learn. Connect. Grow.</p>
+            <p>A nationwide academic and skills-development platform.</p>
+        </div>
+
+        <div>
+            <h3>Learning</h3>
+            <a href="#" onclick="showPage('library')">Academic Library</a>
+            <a href="#" onclick="showPage('assistant')">AI Learning Assistant</a>
+            <a href="#" onclick="showPage('courses')">Short Courses</a>
+        </div>
+
+        <div>
+            <h3>Community</h3>
+            <a href="#" onclick="showPage('community')">Student Community</a>
+            <a href="#" onclick="showPage('marketplace')">Marketplace</a>
+            <a href="#" onclick="showPage('portfolio')">Skills Portfolio</a>
+        </div>
+
+        <div>
+            <h3>Account</h3>
+            <a href="#" onclick="openModal('registerModal')">Register</a>
+            <a href="#" onclick="openModal('loginModal')">Login</a>
+            <a href="#" onclick="showPage('subscription')">Subscriptions</a>
+        </div>
+
+    </div>
+
+    <br>
+    <hr style="border-color:rgba(255,255,255,.2)">
+    <br>
+
+    <p style="text-align:center">
+        © <span id="currentYear"></span> EduHub Kenya. All rights reserved.
+    </p>
+</footer>
+
+
+<script>
+
+/* ============================
+   BASIC PLATFORM NAVIGATION
+============================ */
+
+let currentStudent = null;
+let selectedPlan = null;
+
+const pageIds = [
+    "overview",
+    "library",
+    "national",
+    "assignments",
+    "reports",
+    "projects",
+    "assistant",
+    "quizzes",
+    "documents",
+    "contributions",
+    "subscription",
+    "courses",
+    "community",
+    "marketplace",
+    "portfolio",
+    "profile",
+    "settings"
+];
+
+function showPage(page, button) {
+
+    document.getElementById("homePage").style.display = "none";
+    document.getElementById("dashboardPage").style.display = "block";
+
+    pageIds.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.classList.remove("active");
+    });
+
+    const selected = document.getElementById(page);
+
+    if (selected) {
+        selected.classList.add("active");
+    }
+
+    document.querySelectorAll(".sidebar button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    if (button) {
+        button.classList.add("active");
+    }
+
+    window.scrollTo({top:0,behavior:"smooth"});
+    document.getElementById("sidebar").classList.remove("open");
+}
+
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+
+
+/* ============================
+   MODALS
+============================ */
+
+function openModal(id) {
+    document.getElementById(id).style.display = "flex";
+}
+
+function closeModal(id) {
+    document.getElementById(id).style.display = "none";
+}
+
+window.onclick = function(event) {
+    document.querySelectorAll(".modal").forEach(modal => {
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+    });
+};
+
+
+/* ============================
+   REGISTRATION
+============================ */
+
+function registerStudent() {
+
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value;
+    const institution = document.getElementById("regInstitution").value.trim();
+    const programme = document.getElementById("regProgramme").value.trim();
+    const level = document.getElementById("regLevel").value;
+    const year = document.getElementById("regYear").value.trim();
+
+    if (!name || !email || !password || !institution || !programme) {
+        alert("Please complete all required fields.");
+        return;
+    }
+
+    if (password.length < 8) {
+        alert("Password must contain at least 8 characters.");
+        return;
+    }
+
+    currentStudent = {
+        name,
+        email,
+        institution,
+        programme,
+        level,
+        year
+    };
+
+    localStorage.setItem("eduhubStudent", JSON.stringify(currentStudent));
+
+    closeModal("registerModal");
+
+    updateDashboard();
+
+    alert("Demo registration successful. Real email verification requires backend integration.");
+
+    showPage("overview");
+}
+
+
+/* ============================
+   LOGIN
+============================ */
+
+function loginStudent() {
+
+    const email = document.getElementById("loginEmail").value.trim();
+
+    const saved = localStorage.getItem("eduhubStudent");
+
+    if (!saved) {
+        alert("No demo student profile found. Please register first.");
+        return;
+    }
+
+    const student = JSON.parse(saved);
+
+    if (email !== student.email) {
+        alert("Email not found in this browser's demo profile.");
+        return;
+    }
+
+    currentStudent = student;
+
+    closeModal("loginModal");
+
+    updateDashboard();
+
+    alert("Demo login successful.");
+
+    showPage("overview");
+}
+
+
+function logout() {
+
+    currentStudent = null;
+
+    document.getElementById("dashboardPage").style.display = "none";
+    document.getElementById("homePage").style.display = "block";
+
+    alert("You have logged out of the demo session.");
+}
+
+
+/* ============================
+   PROFILE
+============================ */
+
+function saveProfile() {
+
+    if (!currentStudent) {
+        alert("Please register or log in first.");
+        return;
+    }
+
+    currentStudent.name = document.getElementById("profileName").value;
+    currentStudent.email = document.getElementById("profileEmail").value;
+    currentStudent.institution = document.getElementById("profileInstitution").value;
+    currentStudent.programme = document.getElementById("profileProgramme").value;
+    currentStudent.level = document.getElementById("profileLevel").value;
+    currentStudent.year = document.getElementById("profileYear").value;
+
+    localStorage.setItem("eduhubStudent", JSON.stringify(currentStudent));
+
+    updateDashboard();
+
+    alert("Demo profile updated.");
+}
+
+
+function updateDashboard() {
+
+    if (!currentStudent) return;
+
+    document.getElementById("welcomeName").textContent = currentStudent.name;
+
+    document.getElementById("studentInstitution").textContent =
+        currentStudent.institution + " | " +
+        currentStudent.programme + " | " +
+        currentStudent.level;
+
+    document.getElementById("profileName").value = currentStudent.name;
+    document.getElementById("profileEmail").value = currentStudent.email;
+    document.getElementById("profileInstitution").value = currentStudent.institution;
+    document.getElementById("profileProgramme").value = currentStudent.programme;
+    document.getElementById("profileLevel").value = currentStudent.level;
+    document.getElementById("profileYear").value = currentStudent.year || "";
+
+    updateSubscriptionDisplay();
+}
+
+
+/* ============================
+   SUBSCRIPTIONS
+============================ */
+
+function selectPlan(name, amount, months) {
+
+    if (!currentStudent) {
+        alert("Please register or log in before selecting a subscription.");
+        openModal("registerModal");
+        return;
+    }
+
+    const active = JSON.parse(localStorage.getItem("eduhubSubscription") || "null");
+
+    if (active && new Date(active.expiry) > new Date()) {
+        alert("You already have an active subscription. Renewal is available only after expiry.");
+        return;
+    }
+
+    selectedPlan = {name, amount, months};
+
+    document.getElementById("paymentPlanInfo").innerHTML =
+        "<strong>" + name + " Subscription</strong><br>" +
+        "Amount: KSh " + amount + "<br>" +
+        "Validity: " + (months === 0 ? "One semester (configured by institution)" : "Four months");
+
+    openModal("paymentModal");
+}
+
+
+function simulatePayment() {
+
+    if (!selectedPlan) return;
+
+    const phone = document.getElementById("paymentPhone").value.trim();
+
+    if (!/^(\+254|254|0)?7\d{8}$/.test(phone)) {
+        alert("Enter a valid Kenyan mobile number.");
+        return;
+    }
+
+    alert("This is a frontend demonstration. No real M-Pesa payment has been sent or verified. Connect the secure payment backend before activating subscriptions.");
+
+    closeModal("paymentModal");
+}
+
+
+/* Called by the backend only after verified payment in production. */
+function activateSubscription(plan, amount, months, transactionCode) {
+
+    const now = new Date();
+    const expiry = new Date(now);
+
+    if (months > 0) {
+        expiry.setMonth(expiry.getMonth() + months);
+    } else {
+        alert("The institution's semester end date must be supplied by the academic calendar.");
+        return;
+    }
+
+    const subscription = {
+        plan,
+        amount,
+        activated: now.toISOString(),
+        expiry: expiry.toISOString(),
+        transactionCode,
+        status: "Active"
+    };
+
+    localStorage.setItem("eduhubSubscription", JSON.stringify(subscription));
+
+    updateSubscriptionDisplay();
+
+    addPaymentRecord("Subscription", amount, transactionCode);
+
+    alert("Subscription activated after payment verification.");
+}
+
+
+function updateSubscriptionDisplay() {
+
+    const subscription = JSON.parse(localStorage.getItem("eduhubSubscription") || "null");
+
+    const dashboard = document.getElementById("dashboardSubscription");
+    const details = document.getElementById("subscriptionDetails");
+
+    if (!subscription) {
+
+        dashboard.innerHTML =
+            '<span class="badge badge-orange">Not activated</span>' +
+            '<h3>No active subscription</h3>' +
+            '<p>Select a plan to unlock subscription-protected services.</p>';
+
+        details.innerHTML =
+            '<span class="badge badge-orange">Not activated</span>' +
+            '<p>No active subscription found.</p>';
+
+        return;
+    }
+
+    const expiry = new Date(subscription.expiry);
+    const now = new Date();
+    const active = expiry > now;
+
+    const remaining = active ?
+        Math.ceil((expiry - now) / (1000 * 60 * 60 * 24)) : 0;
+
+    const status = active ? "Active" : "Expired";
+
+    const html =
+        '<span class="badge ' + (active ? 'badge-green' : 'badge-orange') + '">' + status + '</span>' +
+        '<h3>' + subscription.plan + '</h3>' +
+        '<p>Amount paid: KSh ' + subscription.amount + '</p>' +
+        '<p>Expiry date: ' + expiry.toLocaleDateString() + '</p>' +
+        '<p>' + (active ? remaining + ' days remaining' : 'Renewal is now available.') + '</p>';
+
+    dashboard.innerHTML = html;
+
+    details.innerHTML = html +
+        (active ?
+        '<p class="small-text">Renewal becomes available after expiry.</p>' :
+        '<button class="btn btn-primary" onclick="showPage(\'subscription\')">Choose Renewal Plan</button>');
+}
+
+
+function checkSubscription(resource) {
+
+    const subscription = JSON.parse(localStorage.getItem("eduhubSubscription") || "null");
+
+    if (!subscription || new Date(subscription.expiry) <= new Date()) {
+        alert("An active subscription is required to access " + resource + ".");
+        showPage("subscription");
+        return;
+    }
+
+    alert("Subscription verified in the demo. Real resource access must be checked by the secure backend.");
+}
+
+
+/* ============================
+   PAYMENT HISTORY
+============================ */
+
+function addPaymentRecord(service, amount, reference) {
+
+    const records = JSON.parse(localStorage.getItem("eduhubPayments") || "[]");
+
+    records.push({
+        date: new Date().toLocaleDateString(),
+        service,
+        amount,
+        reference,
+        status: "Verified"
+    });
+
+    localStorage.setItem("eduhubPayments", JSON.stringify(records));
+
+    renderPayments();
+}
+
+
+function renderPayments() {
+
+    const records = JSON.parse(localStorage.getItem("eduhubPayments") || "[]");
+
+    const table = document.getElementById("paymentHistory");
+
+    if (!records.length) {
+        table.innerHTML = '<tr><td colspan="4">No payment records available.</td></tr>';
+        return;
+    }
+
+    table.innerHTML = records.map(record =>
+        '<tr>' +
+        '<td>' + record.date + '</td>' +
+        '<td>' + escapeHTML(record.service) + '</td>' +
+        '<td>KSh ' + record.amount + '</td>' +
+        '<td><span class="badge badge-green">' + escapeHTML(record.status) + '</span></td>' +
+        '</tr>'
+    ).join("");
+}
+
+
+/* ============================
+   REPORT PRICING
+============================ */
+
+function calculateReportPrice() {
+
+    const value = document.getElementById("reportType").value;
+
+    document.getElementById("reportPrice").textContent =
+        value ? "Report price: KSh " + value : "Select a report type";
+}
+
+
+/* ============================
+   ASSIGNMENT PRICING
+============================ */
+
+function calculateAssignmentPrice() {
+
+    const count = Number(document.getElementById("assignmentCount").value);
+
+    let price = 0;
+
+    if (count >= 1 && count <= 5) price = 20;
+    else if (count <= 10 && count > 5) price = 40;
+    else if (count <= 20 && count > 10) price = 70;
+    else if (count <= 30 && count > 20) price = 100;
+    else if (count > 30) price = 150;
+
+    document.getElementById("assignmentPrice").textContent =
+        "Estimated price: KSh " + price;
+}
+
+
+/* ============================
+   PAID SERVICES
+============================ */
+
+function requestService(type) {
+
+    if (!currentStudent) {
+        alert("Please log in first.");
+        openModal("loginModal");
+        return;
+    }
+
+    let message = "";
+
+    if (type === "report") {
+
+        if (!document.getElementById("reportTitle").value.trim() ||
+            !document.getElementById("reportType").value) {
+            alert("Enter the report title and select report type.");
+            return;
+        }
+
+        message = "Report request recorded in the demo. Payment and AI generation require backend integration.";
+
+    } else {
+
+        const count = Number(document.getElementById("assignmentCount").value);
+
+        if (!document.getElementById("assignmentTitle").value.trim() || count < 1) {
+            alert("Enter the assignment title and number of questions.");
+            return;
+        }
+
+        message = "Assignment request recorded in the demo. Payment and AI generation require backend integration.";
+    }
+
+    alert(message);
+}
+
+
+/* ============================
+   PROJECT EXPLORER
+============================ */
+
+function openProject(area) {
+
+    document.getElementById("projectDetails").innerHTML =
+        "<h3>" + escapeHTML(area) + "</h3>" +
+        "<p>Explore project ideas, objectives, methodology, estimated budget, equipment and expected outcomes.</p>" +
+        "<p>Selected projects can be developed into proposals and complete project workspaces.</p>";
+
+    openModal("projectModal");
+}
+
+
+/* ============================
+   AI ASSISTANT
+============================ */
+
+function askAssistant() {
+
+    if (!currentStudent) {
+        alert("Please log in first.");
+        return;
+    }
+
+    const subscription = JSON.parse(localStorage.getItem("eduhubSubscription") || "null");
+
+    if (!subscription || new Date(subscription.expiry) <= new Date()) {
+        alert("An active subscription is required for the AI Learning Assistant.");
+        showPage("subscription");
+        return;
+    }
+
+    const question = document.getElementById("aiQuestion").value.trim();
+
+    if (!question) {
+        alert("Enter your question.");
+        return;
+    }
+
+    document.getElementById("aiResponse").style.display = "block";
+
+    document.getElementById("aiResponse").textContent =
+        "Your question has been entered. Connect an AI provider through a secure backend to generate an actual answer. API keys must never be placed in this HTML file.";
+}
+
+
+/* ============================
+   SHORT COURSES
+============================ */
+
+function startCourse(course) {
+
+    if (!currentStudent) {
+        alert("Please register or log in to access the academy.");
+        openModal("loginModal");
+        return;
+    }
+
+    const enrolments = JSON.parse(localStorage.getItem("eduhubCourses") || "[]");
+
+    if (!enrolments.includes(course)) {
+        enrolments.push(course);
+        localStorage.setItem("eduhubCourses", JSON.stringify(enrolments));
+    }
+
+    document.getElementById("statCourses").textContent = enrolments.length;
+
+    alert(
+        "You selected " + course +
+        ". The full course lessons, AI tutor, practical assignments and assessments require the course backend."
+    );
+}
+
+
+/* ============================
+   DOCUMENTS
+============================ */
+
+function saveDocument() {
+
+    const file = document.getElementById("myDocument").files[0];
+
+    if (!file) {
+        alert("Choose a document first.");
+        return;
+    }
+
+    const documents = JSON.parse(localStorage.getItem("eduhubDocuments") || "[]");
+
+    documents.push({
+        name: file.name,
+        size: file.size,
+        date: new Date().toLocaleDateString()
+    });
+
+    localStorage.setItem("eduhubDocuments", JSON.stringify(documents));
+
+    renderDocuments();
+
+    alert("Document name recorded in this browser. Actual file storage requires secure cloud storage.");
+}
+
+
+function renderDocuments() {
+
+    const documents = JSON.parse(localStorage.getItem("eduhubDocuments") || "[]");
+
+    document.getElementById("documentList").innerHTML =
+        documents.length ? documents.map(doc =>
+            '<div class="resource">' +
+            '<div><h3>📄 ' + escapeHTML(doc.name) + '</h3>' +
+            '<p>Saved: ' + escapeHTML(doc.date) + '</p></div>' +
+            '</div>'
+        ).join("") : '<p class="small-text">No saved documents.</p>';
+
+    document.getElementById("statDocuments").textContent = documents.length;
+}
+
+
+/* ============================
+   CONTRIBUTIONS
+============================ */
+
+function submitContribution() {
+
+    if (!currentStudent) {
+        alert("Please log in first.");
+        return;
+    }
+
+    const file = document.getElementById("contributionFile").files[0];
+
+    if (!file || !document.getElementById("rightsDeclaration").checked) {
+        alert("Upload a document and confirm your sharing rights.");
+        return;
+    }
+
+    alert("Contribution submitted in the demo. AI screening, moderation and publishing require backend integration.");
+}
+
+
+/* ============================
+   COMMUNITY
+============================ */
+
+function publishPost() {
+
+    if (!currentStudent) {
+        alert("Please log in before posting.");
+        return;
+    }
+
+    const text = document.getElementById("communityPost").value.trim();
+
+    if (!text) {
+        alert("Write something before publishing.");
+        return;
+    }
+
+    const posts = JSON.parse(localStorage.getItem("eduhubPosts") || "[]");
+
+    posts.unshift({
+        author: currentStudent.name,
+        text,
+        date: new Date().toLocaleString()
+    });
+
+    localStorage.setItem("eduhubPosts", JSON.stringify(posts));
+
+    document.getElementById("communityPost").value = "";
+
+    renderCommunity();
+}
+
+
+function renderCommunity() {
+
+    const posts = JSON.parse(localStorage.getItem("eduhubPosts") || "[]");
+
+    document.getElementById("communityFeed").innerHTML =
+        posts.length ? posts.map(post =>
+            '<div class="resource">' +
+            '<div><h3>' + escapeHTML(post.author) + '</h3>' +
+            '<p>' + escapeHTML(post.date) + '</p>' +
+            '<p style="margin-top:8px;color:#172b4d">' + escapeHTML(post.text) + '</p>' +
+            '</div></div>'
+        ).join("") : '<p class="small-text">No posts available.</p>';
+}
+
+
+function createPoll() {
+
+    if (!currentStudent) {
+        alert("Please log in first.");
+        return;
+    }
+
+    const question = prompt("Enter your poll question:");
+
+    if (!question) return;
+
+    alert("Poll creation recorded in the demo. Voting controls, one-vote enforcement and moderation require backend integration.");
+}
+
+
+/* ============================
+   MARKETPLACE
+============================ */
+
+function publishService() {
+
+    if (!currentStudent) {
+        alert("Please log in before listing a service.");
+        return;
+    }
+
+    const title = document.getElementById("serviceTitle").value.trim();
+    const description = document.getElementById("serviceDescription").value.trim();
+    const price = Number(document.getElementById("servicePrice").value);
+    const category = document.getElementById("serviceCategory").value;
+
+    if (!title || !description || price <= 0) {
+        alert("Complete the service title, description and price.");
+        return;
+    }
+
+    const listings = JSON.parse(localStorage.getItem("eduhubListings") || "[]");
+
+    listings.unshift({
+        title,
+        description,
+        price,
+        category,
+        seller: currentStudent.name
+    });
+
+    localStorage.setItem("eduhubListings", JSON.stringify(listings));
+
+    renderMarketplace();
+
+    alert("Service listing added to the local demo.");
+}
+
+
+function renderMarketplace() {
+
+    const listings = JSON.parse(localStorage.getItem("eduhubListings") || "[]");
+
+    document.getElementById("marketplaceListings").innerHTML =
+        listings.length ? listings.map(item =>
+            '<div class="resource">' +
+            '<div><h3>' + escapeHTML(item.title) + '</h3>' +
+            '<p>' + escapeHTML(item.category) + ' | Seller: ' + escapeHTML(item.seller) + '</p>' +
+            '<p>' + escapeHTML(item.description) + '</p>' +
+            '<strong>KSh ' + item.price + '</strong></div>' +
+            '<button class="btn btn-outline" onclick="alert(\'Order processing requires marketplace backend integration.\')">View Service</button>' +
+            '</div>'
+        ).join("") : '<p class="small-text">No service listings available.</p>';
+}
+
+
+/* ============================
+   PORTFOLIO
+============================ */
+
+function addPortfolio() {
+
+    if (!currentStudent) {
+        alert("Please log in first.");
+        return;
+    }
+
+    const title = document.getElementById("portfolioTitle").value.trim();
+    const skills = document.getElementById("portfolioSkills").value.trim();
+    const description = document.getElementById("portfolioDescription").value.trim();
+
+    if (!title || !skills || !description) {
+        alert("Complete the project details.");
+        return;
+    }
+
+    const projects = JSON.parse(localStorage.getItem("eduhubPortfolio") || "[]");
+
+    projects.unshift({title,skills,description});
+
+    localStorage.setItem("eduhubPortfolio", JSON.stringify(projects));
+
+    renderPortfolio();
+}
+
+
+function renderPortfolio() {
+
+    const projects = JSON.parse(localStorage.getItem("eduhubPortfolio") || "[]");
+
+    document.getElementById("portfolioList").innerHTML =
+        projects.length ? projects.map(project =>
+            '<div class="resource"><div>' +
+            '<h3>' + escapeHTML(project.title) + '</h3>' +
+            '<p>Skills: ' + escapeHTML(project.skills) + '</p>' +
+            '<p>' + escapeHTML(project.description) + '</p>' +
+            '</div></div>'
+        ).join("") : '<p class="small-text">No portfolio projects added.</p>';
+
+    document.getElementById("statProjects").textContent = projects.length;
+}
+
+
+/* ============================
+   CHATBOT
+============================ */
+
+function toggleChat() {
+
+    const box = document.getElementById("chatbox");
+
+    box.style.display = box.style.display === "block" ? "none" : "block";
+}
+
+
+function sendChat() {
+
+    const input = document.getElementById("chatInput");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    const chat = document.getElementById("chatMessages");
+
+    chat.innerHTML +=
+        '<div class="chat-message"><strong>You:</strong> ' +
+        escapeHTML(message) + '</div>';
+
+    const lower = message.toLowerCase();
+
+    let answer =
+        "Welcome to EduHub Kenya. You can explore academic resources, subscriptions, AI services, short courses, community and marketplace features.";
+
+    if (lower.includes("price") || lower.includes("subscription")) {
+        answer = "Undergraduate, Diploma and Certificate subscriptions cost KSh 100 every four months. Master's and PhD subscriptions cost KSh 500 per semester.";
+    }
+
+    else if (lower.includes("report")) {
+        answer = "The AI Report Generator offers reports from KSh 30 to KSh 250 depending on report type.";
+    }
+
+    else if (lower.includes("assignment")) {
+        answer = "The AI Assignment Assistant costs between KSh 20 and KSh 150 depending on the number of questions.";
+    }
+
+    else if (lower.includes("course")) {
+        answer = "EduHub offers a free short courses academy covering digital, technical and professional skills. Certificate PDF downloads cost KSh 50.";
+    }
+
+    else if (lower.includes("marketplace")) {
+        answer = "The student marketplace allows students to advertise services, showcase portfolios and connect with clients.";
+    }
+
+    else if (lower.includes("register")) {
+        answer = "Click Register at the top of the page to create a demo student profile. Production registration will include email verification.";
+    }
+
+    chat.innerHTML +=
+        '<div class="chat-message"><strong>EduHub Guide:</strong> ' +
+        escapeHTML(answer) + '</div>';
+
+    input.value = "";
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+
+/* ============================
+   SEARCH
+============================ */
+
+function demoSearch(id) {
+
+    const value = document.getElementById(id).value.trim();
+
+    if (!value) {
+        alert("Enter something to search.");
+        return;
+    }
+
+    alert("Search for '" + value + "' requires the academic resource database.");
+}
+
+
+/* ============================
+   GENERAL HELPERS
+============================ */
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
+
+
+/* ============================
+   INITIALISE
+============================ */
+
+document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+currentStudent = JSON.parse(localStorage.getItem("eduhubStudent") || "null");
+
+if (currentStudent) {
+    updateDashboard();
+}
+
+renderPayments();
+renderDocuments();
+renderCommunity();
+renderMarketplace();
+renderPortfolio();
+
+</script>
+
+</body>
+</html>
