@@ -1,2 +1,0 @@
-# Eduhub-kenya
-education learning 
