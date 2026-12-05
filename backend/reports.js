@@ -335,7 +335,11 @@ router.post("/submit", (req, res) => {
         { name: "references", maxCount: 5 },
         { name: "dataFiles", maxCount: 5 }
     ])(req, res, async (uploadError) => {
+       
+const reportAccessToken = createReportAccessToken();
 
+const reportAccessTokenHash =
+    hashReportAccessToken(reportAccessToken);
         if (uploadError) {
             const message =
                 uploadError instanceof multer.MulterError
