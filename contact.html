@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Contact Us | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#29384d;line-height:1.6}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1000px;margin:28px auto;padding:0 16px}
+.hero{background:linear-gradient(120deg,#123b70,#1763a8);color:white;padding:30px;border-radius:12px;margin-bottom:20px}
+.hero h1{font-size:28px;margin:0 0 8px}
+.hero p{font-size:14px;color:#e1edfa;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:17px}
+.card{background:white;border:1px solid #e4eaf2;border-radius:11px;padding:21px;margin-bottom:17px}
+.card h2{font-size:18px;color:#123b70;margin:0 0 12px}
+.card p{font-size:13px;color:#667487}
+.contact-item{padding:12px 0;border-bottom:1px solid #edf0f5}
+.contact-item:last-child{border:0}
+.contact-item strong{display:block;color:#34465d;font-size:14px}
+.contact-item span{font-size:13px;color:#68778b}
+.contact-item a{color:#1763a8;text-decoration:none;font-weight:bold}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px;color:#34465d}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5deea;border-radius:7px;font-size:14px;background:white}
+textarea{min-height:130px;resize:vertical}
+button{width:100%;border:0;border-radius:7px;padding:13px;background:#1763a8;color:white;font-size:14px;font-weight:bold;margin-top:17px;cursor:pointer}
+button:hover{background:#123b70}
+.note{background:#eef5ff;padding:13px;border-radius:8px;font-size:12px;color:#49617d}
+footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:22px}.card{padding:17px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>EduHub Kenya</h2>
+<a href="index.html">Back to Home</a>
+</header>
+
+<main class="container">
+
+<section class="hero">
+<h1>Contact EduHub Kenya</h1>
+<p>We are here to help students, institutions, educators and platform users.</p>
+</section>
+
+<div class="grid">
+
+<section class="card">
+<h2>Get in Touch</h2>
+
+<div class="contact-item">
+<strong>WhatsApp Support</strong>
+<span>For general enquiries and assistance</span><br>
+<a href="https://wa.me/254799446312">0799 446 312</a>
+</div>
+
+<div class="contact-item">
+<strong>Support Availability</strong>
+<span>Send your enquiry through WhatsApp. Response times may vary.</span>
+</div>
+
+<div class="contact-item">
+<strong>Platform</strong>
+<span>EduHub Kenya — Learn, Connect, Grow</span>
+</div>
+</section>
+
+<section class="card">
+<h2>Choose the Right Support</h2>
+
+<div class="contact-item">
+<strong>Account and Registration</strong>
+<span>Registration, login, verification and account access.</span>
+</div>
+
+<div class="contact-item">
+<strong>Payments and Subscriptions</strong>
+<span>M-Pesa payments, failed transactions and subscription issues.</span>
+</div>
+
+<div class="contact-item">
+<strong>AI Academic Tools</strong>
+<span>Report Generator, Assignment Solver and project support.</span>
+</div>
+
+<div class="contact-item">
+<strong>Resources and Courses</strong>
+<span>Learning materials, contributions, lessons and certificates.</span>
+</div>
+
+<div class="contact-item">
+<strong>Privacy and Security</strong>
+<span>Personal information, account security and data requests.</span>
+</div>
+</section>
+
+</div>
+
+<section class="card">
+<h2>Send an Enquiry</h2>
+<p>Complete the form below. It will open WhatsApp with your enquiry prepared for sending.</p>
+
+<form id="contactForm">
+
+<label for="name">Full Name</label>
+<input id="name" type="text" placeholder="Enter your full name" required>
+
+<label for="phone">Phone Number</label>
+<input id="phone" type="tel" placeholder="e.g. 07XXXXXXXX" required>
+
+<label for="email">Email Address (Optional)</label>
+<input id="email" type="email" placeholder="Enter your email">
+
+<label for="category">Enquiry Category</label>
+<select id="category" required>
+<option value="">Select a category</option>
+<option>Account and Registration</option>
+<option>Payments and Subscriptions</option>
+<option>AI Report Generator</option>
+<option>AI Assignment Solver</option>
+<option>Academic Resources</option>
+<option>Short Courses and Certificates</option>
+<option>Community and Marketplace</option>
+<option>Privacy and Security</option>
+<option>Institutional Partnership</option>
+<option>Other Enquiry</option>
+</select>
+
+<label for="message">Your Message</label>
+<textarea id="message" placeholder="Explain how we can assist you..." required></textarea>
+
+<div class="note">
+Do not include your M-Pesa PIN, passwords, one-time codes or other confidential security information.
+</div>
+
+<button type="submit">Continue to WhatsApp</button>
+</form>
+</section>
+
+<section class="card">
+<h2>Important Information</h2>
+<p>For payment-related enquiries, include the M-Pesa transaction reference, amount and date. Never share your M-Pesa PIN or OTP.</p>
+<p>For account-related enquiries, describe the problem without sharing your password.</p>
+<p>For privacy requests, explain what information or action you are requesting so that your request can be assessed appropriately.</p>
+</section>
+
+<section class="card">
+<h2>Other Information</h2>
+<p><a href="help-center.html">Visit Help Center</a></p>
+<p><a href="privacy-policy.html">Read Privacy Policy</a></p>
+<p><a href="terms-of-service.html">Read Terms of Service</a></p>
+<p><a href="refund-policy.html">Read Refund Policy</a></p>
+</section>
+
+</main>
+
+<footer>
+EduHub Kenya · Contact and Support · 2026
+</footer>
+
+<script>
+document.getElementById("contactForm").addEventListener("submit",function(event){
+event.preventDefault();
+
+const name=document.getElementById("name").value.trim();
+const phone=document.getElementById("phone").value.trim();
+const email=document.getElementById("email").value.trim();
+const category=document.getElementById("category").value;
+const message=document.getElementById("message").value.trim();
+
+if(!name || !phone || !category || !message){
+alert("Please complete all required fields.");
+return;
+}
+
+const text=
+"Hello EduHub Kenya Support,\n\n"+
+"Name: "+name+"\n"+
+"Phone: "+phone+"\n"+
+"Email: "+(email || "Not provided")+"\n"+
+"Category: "+category+"\n\n"+
+"Message:\n"+message;
+
+const url="https://wa.me/254799446312?text="+encodeURIComponent(text);
+
+window.open(url,"_blank");
+});
+</script>
+
+</body>
+</html>
