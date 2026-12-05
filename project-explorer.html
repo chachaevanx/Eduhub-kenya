@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Project Explorer | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263548}
+header{background:#123b70;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none}
+.logo{font-size:21px;font-weight:bold}
+.container{max-width:1100px;margin:auto;padding:25px 16px}
+.hero{background:linear-gradient(120deg,#123b70,#1976b9);padding:28px 22px;color:white;border-radius:12px;margin-bottom:22px}
+.hero h1{font-size:25px;margin-bottom:10px}
+.hero p{font-size:14px;line-height:1.6}
+.panel{background:white;padding:20px;border-radius:11px;margin-bottom:22px;box-shadow:0 3px 12px rgba(0,0,0,.05)}
+h2{font-size:19px;color:#123b70;margin-bottom:15px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:7px;font-size:14px;margin-bottom:12px;background:white}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.card{background:white;padding:19px;border-radius:10px;border:1px solid #e3eaf2}
+.emoji{font-size:28px;margin-bottom:12px}
+.card h3{color:#123b70;font-size:16px;margin-bottom:9px}
+.card p{font-size:13px;color:#64748b;line-height:1.6;margin-bottom:13px}
+.tag{display:inline-block;background:#eaf2fb;color:#1769aa;padding:5px 9px;border-radius:15px;font-size:11px;margin-bottom:12px}
+button{background:#1769aa;color:white;border:0;padding:11px 14px;border-radius:6px;cursor:pointer}
+.secondary{background:#eaf2fb;color:#1769aa}
+.empty{text-align:center;padding:20px;color:#64748b;display:none}
+footer{background:#0d2d52;color:white;text-align:center;padding:18px;margin-top:35px;font-size:13px}
+@media(max-width:500px){.hero h1{font-size:21px}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">EduHub Kenya</div>
+    <a href="student-dashboard.html">← Dashboard</a>
+</header>
+
+<main class="container">
+
+<section class="hero">
+    <h1>Project Explorer</h1>
+    <p>Discover innovative project ideas, research topics and practical solutions to real-world problems.</p>
+</section>
+
+<section class="panel">
+    <h2>Find Project Ideas</h2>
+
+    <input type="search" id="search" placeholder="Search projects, topics or keywords...">
+
+    <div class="filters">
+        <select id="faculty">
+            <option value="">All fields</option>
+            <option>Engineering</option>
+            <option>Computing and IT</option>
+            <option>Business</option>
+            <option>Health Sciences</option>
+            <option>Agriculture</option>
+            <option>Education</option>
+            <option>Environmental Sciences</option>
+        </select>
+
+        <select id="level">
+            <option value="">All academic levels</option>
+            <option>Certificate</option>
+            <option>Diploma</option>
+            <option>Degree</option>
+            <option>Masters</option>
+            <option>PhD</option>
+        </select>
+
+        <select id="category">
+            <option value="">All project categories</option>
+            <option>Research</option>
+            <option>Software Development</option>
+            <option>Hardware Development</option>
+            <option>Design and Innovation</option>
+            <option>Data Analysis</option>
+        </select>
+    </div>
+</section>
+
+<h2 style="margin:25px 0 15px">Sample Project Ideas</h2>
+
+<section class="grid" id="projects">
+
+<article class="card" data-faculty="Engineering" data-level="Degree" data-category="Hardware Development">
+    <div class="emoji">⚡</div>
+    <span class="tag">Electrical Engineering</span>
+    <h3>Solar-Powered Smart Irrigation System</h3>
+    <p>Design a solar-powered irrigation system using sensors to monitor soil moisture and control water delivery.</p>
+    <button onclick="viewProject('Solar-Powered Smart Irrigation System')">View Idea</button>
+</article>
+
+<article class="card" data-faculty="Computing and IT" data-level="Degree" data-category="Software Development">
+    <div class="emoji">💻</div>
+    <span class="tag">Software Development</span>
+    <h3>Student Learning Management System</h3>
+    <p>Develop a platform that supports digital learning, student assessments and academic progress tracking.</p>
+    <button onclick="viewProject('Student Learning Management System')">View Idea</button>
+</article>
+
+<article class="card" data-faculty="Engineering" data-level="Diploma" data-category="Hardware Development">
+    <div class="emoji">🔌</div>
+    <span class="tag">Electronics</span>
+    <h3>Automatic Street Lighting System</h3>
+    <p>Build a lighting system that automatically responds to ambient light and movement.</p>
+    <button onclick="viewProject('Automatic Street Lighting System')">View Idea</button>
+</article>
+
+<article class="card" data-faculty="Environmental Sciences" data-level="Degree" data-category="Research">
+    <div class="emoji">🌱</div>
+    <span class="tag">Environmental Science</span>
+    <h3>Plastic Waste Management in Urban Areas</h3>
+    <p>Investigate practical approaches to reducing and managing plastic waste in urban communities.</p>
+    <button onclick="viewProject('Plastic Waste Management in Urban Areas')">View Idea</button>
+</article>
+
+<article class="card" data-faculty="Computing and IT" data-level="Masters" data-category="Data Analysis">
+    <div class="emoji">📊</div>
+    <span class="tag">Data Science</span>
+    <h3>Predictive Analysis of Student Performance</h3>
+    <p>Explore how data analysis can identify factors associated with academic performance.</p>
+    <button onclick="viewProject('Predictive Analysis of Student Performance')">View Idea</button>
+</article>
+
+<article class="card" data-faculty="Agriculture" data-level="Degree" data-category="Design and Innovation">
+    <div class="emoji">🌾</div>
+    <span class="tag">Agriculture</span>
+    <h3>Smart Greenhouse Monitoring System</h3>
+    <p>Design a system for monitoring temperature, humidity and other greenhouse conditions.</p>
+    <button onclick="viewProject('Smart Greenhouse Monitoring System')">View Idea</button>
+</article>
+
+</section>
+
+<p class="empty" id="empty">No matching project ideas found.</p>
+
+<section class="panel" style="margin-top:30px">
+    <h2>Generate a Project Idea with AI</h2>
+    <p style="font-size:14px;color:#64748b;line-height:1.6;margin-bottom:15px">
+        Describe your academic field and interests. The EduHub AI Project Explorer will later generate relevant project ideas and research directions.
+    </p>
+
+    <form id="ideaForm">
+        <input type="text" id="programme" placeholder="Your programme or course" required>
+
+        <select id="academicLevel" required>
+            <option value="">Select academic level</option>
+            <option>Certificate</option>
+            <option>Diploma</option>
+            <option>Degree</option>
+            <option>Masters</option>
+            <option>PhD</option>
+        </select>
+
+        <textarea id="interests" placeholder="Describe your interests or preferred project area..." rows="4" style="width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:7px;font-family:Arial;margin-bottom:12px" required></textarea>
+
+        <button type="submit">Generate Project Ideas</button>
+    </form>
+
+    <p style="font-size:12px;color:#64748b;margin-top:12px">
+        AI generation will be connected through the EduHub backend. The form is currently a frontend preview.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    © <span id="year"></span> EduHub Kenya. All Rights Reserved.
+    <br><br>
+    Support: <a href="https://wa.me/254799446312" style="color:white">WhatsApp 0799446312</a>
+</footer>
+
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+
+const search=document.getElementById("search");
+const faculty=document.getElementById("faculty");
+const level=document.getElementById("level");
+const category=document.getElementById("category");
+const cards=[...document.querySelectorAll(".card[data-faculty]")];
+
+function filterProjects(){
+    let visible=0;
+    cards.forEach(card=>{
+        const matchesText=card.innerText.toLowerCase().includes(search.value.toLowerCase());
+        const matchesFaculty=!faculty.value||card.dataset.faculty===faculty.value;
+        const matchesLevel=!level.value||card.dataset.level===level.value;
+        const matchesCategory=!category.value||card.dataset.category===category.value;
+        const show=matchesText&&matchesFaculty&&matchesLevel&&matchesCategory;
+
+        card.style.display=show?"block":"none";
+        if(show)visible++;
+    });
+
+    document.getElementById("empty").style.display=visible?"none":"block";
+}
+
+[search,faculty,level,category].forEach(element=>{
+    element.addEventListener("input",filterProjects);
+    element.addEventListener("change",filterProjects);
+});
+
+function viewProject(title){
+    alert("Project: "+title+"\n\nThis is a sample project idea. Detailed proposals, objectives, methodology and references will be available after the Project Explorer backend is connected.");
+}
+
+document.getElementById("ideaForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    alert("AI project generation is not connected yet. This feature will be activated when we connect the EduHub AI backend.");
+});
+</script>
+
+</body>
+</html>
