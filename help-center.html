@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Help Center | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263449}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1050px;margin:28px auto;padding:0 16px}
+h1{color:#123b70;margin:0 0 7px;font-size:27px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px;line-height:1.6}
+.hero{background:#123b70;color:white;padding:28px;border-radius:12px;margin-bottom:22px}
+.hero h1{color:white}
+.hero p{font-size:13px;line-height:1.7;color:#e1eaf7}
+.search{width:100%;padding:14px;border:1px solid #d6dfeb;border-radius:8px;font-size:14px;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.card{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:20px;margin-bottom:18px}
+.card h3{color:#123b70;margin:0 0 14px;font-size:17px}
+.topic{display:block;padding:12px;border:1px solid #edf0f5;border-radius:7px;margin-bottom:9px;color:#34445b;text-decoration:none;font-size:13px}
+.topic:hover{background:#f0f6ff;border-color:#b8cbe4}
+.faq{border-bottom:1px solid #edf0f5;padding:13px 0}
+.faq:last-child{border-bottom:0}
+.question{width:100%;border:0;background:none;text-align:left;font-size:13px;font-weight:bold;color:#123b70;cursor:pointer;padding:5px 0;display:flex;justify-content:space-between;gap:12px}
+.answer{display:none;color:#718096;font-size:12px;line-height:1.8;padding:9px 4px 4px}
+.answer.open{display:block}
+label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6dfeb;border-radius:7px;font-size:13px;background:white}
+textarea{resize:vertical}
+button.submit{width:100%;padding:13px;background:#1557a5;color:white;border:0;border-radius:7px;margin-top:15px;cursor:pointer;font-weight:bold}
+.contact{background:#eef5ff;border:1px solid #d7e5f7;padding:16px;border-radius:8px;font-size:13px;line-height:1.8}
+.contact a{color:#1557a5;font-weight:bold;text-decoration:none}
+.notice{background:#fff7e5;border:1px solid #f0dfb5;color:#765b20;padding:13px;border-radius:8px;font-size:12px;line-height:1.7;margin-bottom:20px}
+.result{font-size:12px;line-height:1.6;margin-top:12px}
+footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:21px}.card{padding:16px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>EduHub Kenya</h2>
+<a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+<section class="hero">
+<h1>How can we help you?</h1>
+<p>Find answers, understand EduHub services and get assistance when you need it.</p>
+<input class="search" id="faqSearch" placeholder="Search help topics and frequently asked questions...">
+</section>
+
+<div class="notice">
+<strong>Support notice:</strong> Never share your password, M-Pesa PIN, verification codes or other confidential information with anyone claiming to provide EduHub support.
+</div>
+
+<div class="grid">
+
+<section class="card">
+<h3>Help Topics</h3>
+
+<a class="topic" href="#account">Account Registration and Login</a>
+<a class="topic" href="#payments">Subscriptions and M-Pesa Payments</a>
+<a class="topic" href="#resources">Academic Resource Library</a>
+<a class="topic" href="#ai-tools">AI Report Generator and Assignment Solver</a>
+<a class="topic" href="#courses">Short Courses and Certificates</a>
+<a class="topic" href="#community">Community and Messaging</a>
+<a class="topic" href="#privacy">Privacy and Account Security</a>
+</section>
+
+<section class="card">
+<h3>Quick Support</h3>
+
+<div class="contact">
+<strong>EduHub Kenya Support</strong><br>
+WhatsApp: 0799446312<br>
+<a href="https://wa.me/254799446312?text=Hello%20EduHub%20Kenya%2C%20I%20need%20technical%20support." target="_blank" rel="noopener">Chat with Support on WhatsApp</a>
+<br><br>
+<strong>When contacting support, provide:</strong>
+<ul>
+<li>A short description of the problem</li>
+<li>The page where the problem occurred</li>
+<li>An error message, if available</li>
+</ul>
+Do not send passwords or M-Pesa PINs.
+</div>
+</section>
+
+</div>
+
+<section class="card" id="account">
+<h3>Account Registration and Login</h3>
+
+<div class="faq">
+<button class="question">How do I create an EduHub account? <span>+</span></button>
+<div class="answer">Open the registration page, enter your personal and academic details, create a secure password and follow the verification instructions when account verification becomes available.</div>
+</div>
+
+<div class="faq">
+<button class="question">What if I forget my password? <span>+</span></button>
+<div class="answer">Use the password recovery feature when it is connected. You will need access to your registered email or another approved recovery method.</div>
+</div>
+
+<div class="faq">
+<button class="question">Can I use EduHub without registering? <span>+</span></button>
+<div class="answer">The AI Report Generator and AI Assignment Solver are intended to be accessible without creating an account. Other student services may require registration and login.</div>
+</div>
+
+<div class="faq">
+<button class="question">Can I change my institution or programme? <span>+</span></button>
+<div class="answer">Academic profile changes should be made through your account settings. Some changes may require verification or approval by an authorised administrator.</div>
+</div>
+</section>
+
+<section class="card" id="payments">
+<h3>Subscriptions and M-Pesa Payments</h3>
+
+<div class="faq">
+<button class="question">How much does an EduHub subscription cost? <span>+</span></button>
+<div class="answer">The planned subscription is KSh 100 for four months for undergraduate, diploma and certificate students, and KSh 500 per semester for Master's and PhD students.</div>
+</div>
+
+<div class="faq">
+<button class="question">How do I pay using M-Pesa? <span>+</span></button>
+<div class="answer">Where payment is enabled, enter your Safaricom M-Pesa number and request an STK Push. Confirm the payment on your phone. Subscription activation should happen only after the server verifies the Safaricom payment callback.</div>
+</div>
+
+<div class="faq">
+<button class="question">What if money is deducted but my service is not activated? <span>+</span></button>
+<div class="answer">Keep your M-Pesa confirmation message and transaction code. Contact EduHub support with the transaction reference and the service you were paying for. Never send your M-Pesa PIN.</div>
+</div>
+
+<div class="faq">
+<button class="question">Can I download a payment receipt? <span>+</span></button>
+<div class="answer">The planned payment history page will provide receipts for payments confirmed by the payment system.</div>
+</div>
+</section>
+
+<section class="card" id="resources">
+<h3>Academic Resource Library</h3>
+
+<div class="faq">
+<button class="question">How do I access academic resources? <span>+</span></button>
+<div class="answer">Open the Resource Library and search or filter materials by academic category and institution. Access rules may depend on resource permissions and subscription requirements.</div>
+</div>
+
+<div class="faq">
+<button class="question">Can I contribute notes and past papers? <span>+</span></button>
+<div class="answer">Yes, the planned contribution system allows students to submit relevant academic resources for review. Each student may have up to 10 approved documents per academic section.</div>
+</div>
+
+<div class="faq">
+<button class="question">Why has my resource not appeared in the library? <span>+</span></button>
+<div class="answer">Submitted materials must pass the required checks and receive approval from an authorised Content Manager before publication.</div>
+</div>
+</section>
+
+<section class="card" id="ai-tools">
+<h3>AI Report Generator and Assignment Solver</h3>
+
+<div class="faq">
+<button class="question">Do I need an account to use the AI tools? <span>+</span></button>
+<div class="answer">No account is intended to be required for the two public AI tools on the homepage.</div>
+</div>
+
+<div class="faq">
+<button class="question">Can I preview my generated work before paying? <span>+</span></button>
+<div class="answer">The planned workflow provides a free preview and displays the applicable price before payment. Full PDF access should be unlocked only after server-side M-Pesa payment verification.</div>
+</div>
+
+<div class="faq">
+<button class="question">Will the AI invent experimental results? <span>+</span></button>
+<div class="answer">The report generator is designed to use the information and data supplied. Missing information should be identified rather than replaced with invented experimental results.</div>
+</div>
+
+<div class="faq">
+<button class="question">What if my uploaded document cannot be processed? <span>+</span></button>
+<div class="answer">Check that the file is supported, readable and not corrupted. If the problem continues, contact support and describe the error without sharing confidential academic or personal records unnecessarily.</div>
+</div>
+</section>
+
+<section class="card" id="courses">
+<h3>Short Courses and Certificates</h3>
+
+<div class="faq">
+<button class="question">Are EduHub short courses free? <span>+</span></button>
+<div class="answer">The planned short-course learning content is free to access.</div>
+</div>
+
+<div class="faq">
+<button class="question">What is the certificate eligibility mark? <span>+</span></button>
+<div class="answer">The planned minimum assessment score for certificate eligibility is 70%.</div>
+</div>
+
+<div class="faq">
+<button class="question">How much does a certificate cost? <span>+</span></button>
+<div class="answer">The planned certificate download fee is KSh 100, subject to verified course completion and payment.</div>
+</div>
+</section>
+
+<section class="card" id="community">
+<h3>Community and Messaging</h3>
+
+<div class="faq">
+<button class="question">Who can participate in the EduHub community? <span>+</span></button>
+<div class="answer">The planned community is a shared space for registered members to exchange academic ideas, participate in polls, collaborate and communicate.</div>
+</div>
+
+<div class="faq">
+<button class="question">Can I report inappropriate content? <span>+</span></button>
+<div class="answer">The platform is designed to include reporting and moderation tools. Use the reporting feature when available and provide clear details about the content.</div>
+</div>
+
+<div class="faq">
+<button class="question">Are private messages visible to everyone? <span>+</span></button>
+<div class="answer">Private messaging is intended for the selected participants. The production system must enforce access controls so unauthorised users cannot read private conversations.</div>
+</div>
+</section>
+
+<section class="card" id="privacy">
+<h3>Privacy and Account Security</h3>
+
+<div class="faq">
+<button class="question">Is my academic information public? <span>+</span></button>
+<div class="answer">Private academic and personal information should only be accessible to authorised users and services. Public portfolio features should expose only information you choose to share.</div>
+</div>
+
+<div class="faq">
+<button class="question">Should I share my password with support? <span>+</span></button>
+<div class="answer">No. EduHub support should never ask you to disclose your password, M-Pesa PIN or one-time verification codes.</div>
+</div>
+
+<div class="faq">
+<button class="question">How can I report a security problem? <span>+</span></button>
+<div class="answer">Contact EduHub support and describe the issue, the affected page and any non-sensitive error details. Avoid sharing passwords, PINs or private documents.</div>
+</div>
+</section>
+
+<section class="card">
+<h3>Contact Support</h3>
+<p class="subtitle">Send a support enquiry through WhatsApp. This form prepares a message; it does not submit a support ticket to a database.</p>
+
+<form id="supportForm">
+
+<label for="supportName">Your Name</label>
+<input id="supportName" required maxlength="100" placeholder="Enter your name">
+
+<label for="supportEmail">Email Address (optional)</label>
+<input id="supportEmail" type="email" placeholder="Enter your email">
+
+<label for="supportCategory">Support Category</label>
+<select id="supportCategory" required>
+<option value="">Select a category</option>
+<option>Account and Login</option>
+<option>M-Pesa Payment</option>
+<option>Subscription</option>
+<option>AI Tools</option>
+<option>Academic Resources</option>
+<option>Courses and Certificates</option>
+<option>Community and Messaging</option>
+<option>Technical Problem</option>
+<option>Other</option>
+</select>
+
+<label for="supportMessage">Describe Your Problem</label>
+<textarea id="supportMessage" rows="5" required maxlength="1500" placeholder="Explain the problem you are experiencing..."></textarea>
+
+<button class="submit" type="submit">Continue to WhatsApp Support</button>
+
+<div class="result" id="supportResult" aria-live="polite"></div>
+
+</form>
+</section>
+
+</main>
+
+<footer>EduHub Kenya · Help Center · 2026</footer>
+
+<script>
+const faqSearch = document.getElementById("faqSearch");
+
+document.querySelectorAll(".question").forEach(button => {
+  button.addEventListener("click",() => {
+    const answer = button.nextElementSibling;
+    const open = answer.classList.toggle("open");
+    button.querySelector("span").textContent = open ? "−" : "+";
+  });
+});
+
+faqSearch.addEventListener("input",() => {
+  const query = faqSearch.value.toLowerCase().trim();
+
+  document.querySelectorAll(".faq").forEach(item => {
+    const question = item.querySelector(".question");
+    const answer = item.querySelector(".answer");
+
+    const matches =
+      question.textContent.toLowerCase().includes(query) ||
+      answer.textContent.toLowerCase().includes(query);
+
+    item.style.display = matches ? "" : "none";
+
+    if(query && matches) {
+      answer.classList.add("open");
+      question.querySelector("span").textContent = "−";
+    } else if(!query) {
+      answer.classList.remove("open");
+      question.querySelector("span").textContent = "+";
+    }
+  });
+});
+
+document.getElementById("supportForm").addEventListener("submit",event => {
+  event.preventDefault();
+
+  const name = document.getElementById("supportName").value.trim();
+  const email = document.getElementById("supportEmail").value.trim();
+  const category = document.getElementById("supportCategory").value;
+  const message = document.getElementById("supportMessage").value.trim();
+
+  if(!name || !category || !message) {
+    document.getElementById("supportResult").textContent =
+      "Please complete all required fields.";
+    return;
+  }
+
+  const text =
+    "Hello EduHub Kenya Support.%0A%0A" +
+    "Name: " + encodeURIComponent(name) + "%0A" +
+    "Email: " + encodeURIComponent(email || "Not provided") + "%0A" +
+    "Category: " + encodeURIComponent(category) + "%0A" +
+    "Problem: " + encodeURIComponent(message);
+
+  const url = "https://wa.me/254799446312?text=" + text;
+
+  document.getElementById("supportResult").textContent =
+    "Opening WhatsApp. Review your message and send it there.";
+
+  window.open(url,"_blank","noopener,noreferrer");
+});
+</script>
+
+</body>
+  </html>
+  
