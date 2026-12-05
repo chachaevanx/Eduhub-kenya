@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Academic Resource Library | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263548}
+header{background:#123b70;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:white;text-decoration:none}
+.logo{font-size:21px;font-weight:bold}
+.container{max-width:1100px;margin:auto;padding:25px 16px}
+.hero{background:linear-gradient(120deg,#123b70,#1976b9);padding:27px 22px;color:white;border-radius:12px;margin-bottom:22px}
+.hero h1{font-size:25px;margin-bottom:10px}
+.hero p{font-size:14px;line-height:1.6}
+.panel{background:white;padding:20px;border-radius:11px;margin-bottom:20px;box-shadow:0 3px 12px rgba(0,0,0,.05)}
+h2{font-size:19px;color:#123b70;margin-bottom:15px}
+.search{width:100%;padding:13px;border:1px solid #ccd5e0;border-radius:7px;font-size:15px;margin-bottom:14px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+select{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:7px;background:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.resource{background:white;padding:19px;border-radius:10px;border:1px solid #e3eaf2}
+.resource .emoji{font-size:28px;margin-bottom:12px}
+.resource h3{font-size:16px;color:#123b70;margin-bottom:9px}
+.resource p{font-size:13px;color:#64748b;line-height:1.5;margin-bottom:13px}
+.tag{display:inline-block;background:#eaf2fb;color:#1769aa;padding:5px 9px;border-radius:15px;font-size:11px;margin-bottom:12px}
+.resource button,.upload button{background:#1769aa;color:white;padding:10px 13px;border:0;border-radius:6px;cursor:pointer}
+.upload input,.upload textarea{width:100%;padding:11px;border:1px solid #ccd5e0;border-radius:6px;margin:10px 0;font-family:Arial}
+.upload textarea{min-height:90px;resize:vertical}
+.note{font-size:12px;color:#64748b;line-height:1.6;margin-top:12px}
+.empty{padding:20px;text-align:center;color:#64748b;display:none}
+footer{background:#0d2d52;color:white;text-align:center;padding:18px;font-size:13px;margin-top:30px}
+@media(max-width:500px){.hero h1{font-size:21px}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">EduHub Kenya</div>
+    <a href="student-dashboard.html">← Dashboard</a>
+</header>
+
+<main class="container">
+
+<section class="hero">
+    <h1>Academic Resource Library</h1>
+    <p>Discover academic notes, past examination papers, textbooks, research materials and learning resources.</p>
+</section>
+
+<section class="panel">
+    <h2>Find Learning Materials</h2>
+
+    <input class="search" type="search" id="search"
+    placeholder="Search for notes, past papers, subjects or topics...">
+
+    <div class="filters">
+        <select id="institution">
+            <option value="">All institutions</option>
+            <option>University</option>
+            <option>College</option>
+            <option>TVET Institution</option>
+            <option>KMTC</option>
+        </select>
+
+        <select id="level">
+            <option value="">All academic levels</option>
+            <option>Certificate</option>
+            <option>Diploma</option>
+            <option>Degree</option>
+            <option>Masters</option>
+            <option>PhD</option>
+        </select>
+
+        <select id="type">
+            <option value="">All resource types</option>
+            <option>Lecture Notes</option>
+            <option>Past Papers</option>
+            <option>Textbooks</option>
+            <option>Research Materials</option>
+            <option>Study Guides</option>
+        </select>
+    </div>
+</section>
+
+<h2 style="margin:25px 0 15px">Resource Categories</h2>
+
+<section class="grid" id="resources">
+
+    <article class="resource" data-type="Lecture Notes">
+        <div class="emoji">📘</div>
+        <span class="tag">Lecture Notes</span>
+        <h3>Lecture Notes</h3>
+        <p>Find notes and study materials for different academic subjects.</p>
+        <button onclick="selectCategory('Lecture Notes')">Explore</button>
+    </article>
+
+    <article class="resource" data-type="Past Papers">
+        <div class="emoji">📝</div>
+        <span class="tag">Past Papers</span>
+        <h3>Past Examination Papers</h3>
+        <p>Prepare for examinations using previous examination papers.</p>
+        <button onclick="selectCategory('Past Papers')">Explore</button>
+    </article>
+
+    <article class="resource" data-type="Textbooks">
+        <div class="emoji">📚</div>
+        <span class="tag">Textbooks</span>
+        <h3>Textbooks and References</h3>
+        <p>Discover textbooks and authorised academic reference materials.</p>
+        <button onclick="selectCategory('Textbooks')">Explore</button>
+    </article>
+
+    <article class="resource" data-type="Research Materials">
+        <div class="emoji">🔬</div>
+        <span class="tag">Research</span>
+        <h3>Research Materials</h3>
+        <p>Access research guides, publications and academic resources.</p>
+        <button onclick="selectCategory('Research Materials')">Explore</button>
+    </article>
+
+    <article class="resource" data-type="Study Guides">
+        <div class="emoji">📖</div>
+        <span class="tag">Study Guides</span>
+        <h3>Study Guides</h3>
+        <p>Improve your understanding with learning guides and tutorials.</p>
+        <button onclick="selectCategory('Study Guides')">Explore</button>
+    </article>
+
+</section>
+
+<p class="empty" id="empty">No matching categories found.</p>
+
+<section class="panel upload" style="margin-top:30px">
+    <h2>Contribute Academic Resources</h2>
+    <p style="font-size:14px;line-height:1.6;color:#64748b">
+        Share useful academic materials with other students. Submitted documents will undergo relevance, quality and approval checks before publication.
+    </p>
+
+    <form id="uploadForm">
+        <input type="text" id="resourceTitle" placeholder="Resource title" required>
+
+        <select id="resourceCategory" required>
+            <option value="">Select resource category</option>
+            <option>Lecture Notes</option>
+            <option>Past Papers</option>
+            <option>Textbooks</option>
+            <option>Research Materials</option>
+            <option>Study Guides</option>
+        </select>
+
+        <textarea id="description" placeholder="Briefly describe the resource" required></textarea>
+
+        <input type="file" id="resourceFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" required>
+
+        <button type="submit">Submit Resource</button>
+    </form>
+
+    <p class="note">
+        Upload and approval functionality will be activated after backend and secure file storage integration. Only upload materials you have permission to share.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    © <span id="year"></span> EduHub Kenya. All Rights Reserved.
+    <br><br>
+    Support: <a href="https://wa.me/254799446312" style="color:white">WhatsApp 0799446312</a>
+</footer>
+
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+
+const search=document.getElementById("search");
+const type=document.getElementById("type");
+const cards=[...document.querySelectorAll(".resource")];
+
+function filterResources(){
+    const term=search.value.toLowerCase();
+    const selectedType=type.value;
+    let visible=0;
+
+    cards.forEach(card=>{
+        const matchesText=card.innerText.toLowerCase().includes(term);
+        const matchesType=!selectedType || card.dataset.type===selectedType;
+        const show=matchesText && matchesType;
+
+        card.style.display=show?"block":"none";
+        if(show)visible++;
+    });
+
+    document.getElementById("empty").style.display=visible?"none":"block";
+}
+
+search.addEventListener("input",filterResources);
+type.addEventListener("change",filterResources);
+
+function selectCategory(category){
+    type.value=category;
+    filterResources();
+    window.scrollTo({top:150,behavior:"smooth"});
+}
+
+document.getElementById("uploadForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    alert("Resource submission will be available after the backend and secure file storage are connected.");
+});
+</script>
+
+</body>
+</html>
