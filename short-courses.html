@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Short Courses Academy | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263548}
+header{background:#123b70;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none}
+.logo{font-size:21px;font-weight:bold}
+.container{max-width:1100px;margin:auto;padding:25px 16px}
+.hero{background:linear-gradient(120deg,#123b70,#1976b9);padding:28px 22px;color:white;border-radius:12px;margin-bottom:23px}
+.hero h1{font-size:25px;margin-bottom:10px}
+.hero p{font-size:14px;line-height:1.6}
+.section-title{font-size:19px;color:#123b70;margin:25px 0 15px}
+.filters{background:white;padding:17px;border-radius:10px;margin-bottom:20px}
+input,select{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:7px;font-size:14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.course{background:white;padding:20px;border-radius:11px;border:1px solid #e3eaf2}
+.emoji{font-size:30px;margin-bottom:12px}
+.course h3{font-size:16px;color:#123b70;margin-bottom:9px}
+.course p{font-size:13px;color:#64748b;line-height:1.6;margin-bottom:13px}
+.tag{display:inline-block;background:#eaf2fb;color:#1769aa;padding:5px 9px;border-radius:15px;font-size:11px;margin-bottom:12px}
+button{background:#1769aa;color:white;border:0;padding:11px 14px;border-radius:6px;cursor:pointer}
+.empty{display:none;text-align:center;padding:20px;color:#64748b}
+.panel{background:white;padding:20px;border-radius:11px;margin-top:25px;box-shadow:0 3px 12px rgba(0,0,0,.05)}
+.panel p{font-size:14px;line-height:1.6;color:#64748b;margin-bottom:12px}
+.note{font-size:12px!important;color:#64748b}
+footer{background:#0d2d52;color:white;text-align:center;padding:18px;margin-top:35px;font-size:13px}
+@media(max-width:500px){.hero h1{font-size:21px}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">EduHub Kenya</div>
+    <a href="student-dashboard.html">← Dashboard</a>
+</header>
+
+<main class="container">
+
+<section class="hero">
+    <h1>EduHub Short Courses Academy</h1>
+    <p>Learn practical skills, develop your abilities and prepare yourself for opportunities in the modern workplace.</p>
+</section>
+
+<section class="filters">
+    <input type="search" id="search" placeholder="Search for a course...">
+
+    <select id="category">
+        <option value="">All course categories</option>
+        <option>Computer Skills</option>
+        <option>Programming</option>
+        <option>Web Development</option>
+        <option>Artificial Intelligence</option>
+        <option>Data Science</option>
+        <option>Digital Skills</option>
+    </select>
+</section>
+
+<h2 class="section-title">Available Short Courses</h2>
+
+<section class="grid" id="courses">
+
+<article class="course" data-category="Computer Skills">
+    <div class="emoji">🖥️</div>
+    <span class="tag">Computer Skills</span>
+    <h3>Computer Packages</h3>
+    <p>Learn computer basics, Microsoft Word, Excel, PowerPoint and general computer applications.</p>
+    <button onclick="openCourse('Computer Packages')">Start Learning</button>
+</article>
+
+<article class="course" data-category="Programming">
+    <div class="emoji">🐍</div>
+    <span class="tag">Programming</span>
+    <h3>Python Programming</h3>
+    <p>Learn Python fundamentals, variables, conditions, loops, functions and practical applications.</p>
+    <button onclick="openCourse('Python Programming')">Start Learning</button>
+</article>
+
+<article class="course" data-category="Web Development">
+    <div class="emoji">🌐</div>
+    <span class="tag">Web Development</span>
+    <h3>Web Design and Development</h3>
+    <p>Learn HTML, CSS and JavaScript to create responsive websites.</p>
+    <button onclick="openCourse('Web Design and Development')">Start Learning</button>
+</article>
+
+<article class="course" data-category="Artificial Intelligence">
+    <div class="emoji">🤖</div>
+    <span class="tag">Artificial Intelligence</span>
+    <h3>Introduction to Artificial Intelligence</h3>
+    <p>Understand AI concepts, machine learning applications and responsible AI use.</p>
+    <button onclick="openCourse('Introduction to Artificial Intelligence')">Start Learning</button>
+</article>
+
+<article class="course" data-category="Data Science">
+    <div class="emoji">📊</div>
+    <span class="tag">Data Science</span>
+    <h3>Data Science with Python</h3>
+    <p>Explore data handling, analysis, visualisation and introductory statistics using Python.</p>
+    <button onclick="openCourse('Data Science with Python')">Start Learning</button>
+</article>
+
+<article class="course" data-category="Digital Skills">
+    <div class="emoji">📱</div>
+    <span class="tag">Digital Skills</span>
+    <h3>Digital Marketing</h3>
+    <p>Learn social media marketing, online branding, content creation and digital promotion.</p>
+    <button onclick="openCourse('Digital Marketing')">Start Learning</button>
+</article>
+
+</section>
+
+<p class="empty" id="empty">No matching courses found.</p>
+
+<section class="panel">
+    <h2 class="section-title" style="margin-top:0">Course Assessment and Certificates</h2>
+    <p>
+        Each course will contain structured lessons, practical exercises, quizzes and a final assessment.
+        Students who achieve at least 70% will qualify for a certificate.
+    </p>
+    <p>
+        <strong>Certificate download fee: KSh 100.</strong>
+    </p>
+    <p>
+        Certificate payments will use verified M-Pesa STK Push. Certificates will have unique verification codes.
+    </p>
+    <p class="note">
+        Lessons, assessments, progress tracking, certificate generation and payments will be activated through the backend.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    © <span id="year"></span> EduHub Kenya. All Rights Reserved.
+    <br><br>
+    Support: <a href="https://wa.me/254799446312" style="color:white">WhatsApp 0799446312</a>
+</footer>
+
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+
+const search=document.getElementById("search");
+const category=document.getElementById("category");
+const courses=[...document.querySelectorAll(".course")];
+
+function filterCourses(){
+    let visible=0;
+
+    courses.forEach(course=>{
+        const matchesText=course.innerText.toLowerCase().includes(search.value.toLowerCase());
+        const matchesCategory=!category.value||course.dataset.category===category.value;
+        const show=matchesText&&matchesCategory;
+
+        course.style.display=show?"block":"none";
+        if(show)visible++;
+    });
+
+    document.getElementById("empty").style.display=visible?"none":"block";
+}
+
+search.addEventListener("input",filterCourses);
+category.addEventListener("change",filterCourses);
+
+function openCourse(name){
+    alert(name+"\n\nThe course learning module, lessons, quizzes and progress tracking will be connected in the next development stages.");
+}
+</script>
+
+</body>
+</html>
