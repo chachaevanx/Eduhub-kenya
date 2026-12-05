@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Payment History | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263449}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1100px;margin:28px auto;padding:0 16px}
+h1{color:#123b70;margin:0 0 7px;font-size:26px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
+.notice{background:#fff7e5;border:1px solid #f0dfb5;color:#765b20;padding:12px;border-radius:8px;font-size:12px;line-height:1.6;margin-bottom:20px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.card{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:18px;box-shadow:0 2px 8px #102b4d06}
+.card p{margin:0 0 10px;color:#718096;font-size:12px}
+.card h2{margin:0;color:#123b70;font-size:23px}
+.card small{color:#8995a6;font-size:11px}
+.section{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:19px;margin-bottom:20px}
+.section h3{margin:0 0 15px;color:#123b70;font-size:17px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.filters input,.filters select{padding:11px;border:1px solid #d6dfeb;border-radius:7px;font-size:13px;flex:1;min-width:150px;background:white}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #edf0f5;font-size:12px}
+th{background:#f7f9fc;color:#526176;font-weight:600}
+td{color:#39485d}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:bold}
+.success{background:#e5f7ed;color:#187344}
+.pending{background:#fff3d9;color:#946300}
+.failed{background:#fde9e9;color:#b42323}
+.receipt-btn{border:0;background:#eaf1fc;color:#1557a5;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:11px}
+.empty{text-align:center;padding:30px;color:#8995a6;font-size:13px}
+.help{font-size:13px;color:#718096;line-height:1.7}
+.help a{color:#1557a5}
+footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+.receipt-modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}
+.receipt{background:white;width:100%;max-width:440px;padding:25px;border-radius:12px}
+.receipt h2{text-align:center;color:#123b70;margin:0 0 5px}
+.receipt .tagline{text-align:center;color:#8995a6;font-size:11px;margin-bottom:20px}
+.receipt-line{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px solid #edf0f5;font-size:12px}
+.receipt-line strong{text-align:right;overflow-wrap:anywhere}
+.receipt-actions{display:flex;gap:10px;margin-top:20px}
+.receipt-actions button{flex:1;padding:11px;border:0;border-radius:7px;cursor:pointer}
+.print{background:#1557a5;color:white}
+.close{background:#edf2f8}
+@media(max-width:800px){.summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.summary{grid-template-columns:1fr 1fr}.card{padding:13px}.card h2{font-size:19px}.container{margin:20px auto}}
+@media print{
+body *{visibility:hidden}
+#receiptContent,#receiptContent *{visibility:visible}
+#receiptContent{position:absolute;left:0;top:0;width:100%;max-width:none}
+.receipt-actions{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>EduHub Kenya</h2>
+  <a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+<h1>Payment History</h1>
+<p class="subtitle">View your EduHub Kenya payments and transaction records.</p>
+
+<div class="notice">
+  Demonstration page: the transactions below are sample records. Actual M-Pesa payments, payment verification and downloadable receipts will be connected through the EduHub backend.
+</div>
+
+<!-- SUMMARY -->
+<section class="summary">
+
+  <div class="card">
+    <p>Total Amount Paid</p>
+    <h2 id="totalPaid">KSh 770</h2>
+    <small>Sample successful transactions</small>
+  </div>
+
+  <div class="card">
+    <p>Successful Payments</p>
+    <h2 id="successfulCount">4</h2>
+    <small>Completed transactions</small>
+  </div>
+
+  <div class="card">
+    <p>Pending Payments</p>
+    <h2 id="pendingCount">1</h2>
+    <small>Awaiting confirmation</small>
+  </div>
+
+  <div class="card">
+    <p>Failed Payments</p>
+    <h2 id="failedCount">1</h2>
+    <small>Unsuccessful transactions</small>
+  </div>
+
+</section>
+
+<!-- TRANSACTIONS -->
+<section class="section">
+
+<h3>Transaction Records</h3>
+
+<div class="filters">
+  <input type="search" id="searchPayment" placeholder="Search transaction, service or reference...">
+
+  <select id="statusFilter">
+    <option value="all">All Payment Statuses</option>
+    <option value="Successful">Successful</option>
+    <option value="Pending">Pending</option>
+    <option value="Failed">Failed</option>
+  </select>
+
+  <select id="categoryFilter">
+    <option value="all">All Categories</option>
+    <option value="Subscription">Subscription</option>
+    <option value="AI Report">AI Report</option>
+    <option value="Assignment Solver">Assignment Solver</option>
+    <option value="Certificate">Certificate</option>
+    <option value="Project Ideas">Project Ideas</option>
+  </select>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Transaction ID</th>
+<th>Description</th>
+<th>Amount</th>
+<th>Method</th>
+<th>Status</th>
+<th>Receipt</th>
+</tr>
+</thead>
+
+<tbody id="paymentTable"></tbody>
+</table>
+</div>
+
+<div id="noPayments" class="empty" style="display:none">
+  No matching transactions found.
+</div>
+
+</section>
+
+<!-- PAYMENT SUPPORT -->
+<section class="section">
+<h3>Payment Support</h3>
+<p class="help">
+  If your M-Pesa payment was deducted but your EduHub service has not been activated, contact the EduHub support team.
+  <br><br>
+  WhatsApp: <a href="https://wa.me/254799446312" target="_blank" rel="noopener">0799446312</a>
+  <br>
+  Always provide your M-Pesa transaction reference when reporting a payment issue.
+</p>
+</section>
+
+</main>
+
+<footer>EduHub Kenya · Secure Student Payment Records · 2026</footer>
+
+<!-- RECEIPT MODAL -->
+<div class="receipt-modal" id="receiptModal">
+  <div class="receipt" id="receiptContent">
+    <h2>EduHub Kenya</h2>
+    <div class="tagline">PAYMENT RECEIPT · DEMONSTRATION</div>
+
+    <div id="receiptDetails"></div>
+
+    <div class="receipt-actions">
+      <button class="close" id="closeReceipt">Close</button>
+      <button class="print" id="printReceipt">Print Receipt</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const payments = [
+  {
+    date:"2026-12-01",
+    id:"EDU-DEMO-001",
+    description:"Student Subscription - 4 Months",
+    category:"Subscription",
+    amount:100,
+    method:"M-Pesa",
+    reference:"DEMO123456",
+    status:"Successful"
+  },
+  {
+    date:"2026-12-02",
+    id:"EDU-DEMO-002",
+    description:"AI Academic Report",
+    category:"AI Report",
+    amount:100,
+    method:"M-Pesa",
+    reference:"DEMO234567",
+    status:"Successful"
+  },
+  {
+    date:"2026-12-03",
+    id:"EDU-DEMO-003",
+    description:"AI Assignment Solver",
+    category:"Assignment Solver",
+    amount:80,
+    method:"M-Pesa",
+    reference:"DEMO345678",
+    status:"Successful"
+  },
+  {
+    date:"2026-12-04",
+    id:"EDU-DEMO-004",
+    description:"Short Course Certificate",
+    category:"Certificate",
+    amount:100,
+    method:"M-Pesa",
+    reference:"DEMO456789",
+    status:"Successful"
+  },
+  {
+    date:"2026-12-05",
+    id:"EDU-DEMO-005",
+    description:"Project Idea Generation",
+    category:"Project Ideas",
+    amount:200,
+    method:"M-Pesa",
+    reference:"Awaiting confirmation",
+    status:"Pending"
+  },
+  {
+    date:"2026-12-05",
+    id:"EDU-DEMO-006",
+    description:"AI Academic Report",
+    category:"AI Report",
+    amount:190,
+    method:"M-Pesa",
+    reference:"Not confirmed",
+    status:"Failed"
+  }
+];
+
+const table = document.getElementById("paymentTable");
+
+function formatDate(date) {
+  return new Date(date + "T00:00:00").toLocaleDateString("en-KE", {
+    day:"2-digit",
+    month:"short",
+    year:"numeric"
+  });
+}
+
+function updateSummary() {
+  const successful = payments.filter(p => p.status === "Successful");
+  const pending = payments.filter(p => p.status === "Pending");
+  const failed = payments.filter(p => p.status === "Failed");
+
+  const total = successful.reduce((sum,p) => sum + p.amount, 0);
+
+  document.getElementById("totalPaid").textContent =
+    "KSh " + total.toLocaleString("en-KE");
+
+  document.getElementById("successfulCount").textContent = successful.length;
+  document.getElementById("pendingCount").textContent = pending.length;
+  document.getElementById("failedCount").textContent = failed.length;
+}
+
+function renderPayments() {
+  const search = document.getElementById("searchPayment").value.toLowerCase();
+  const status = document.getElementById("statusFilter").value;
+  const category = document.getElementById("categoryFilter").value;
+
+  table.replaceChildren();
+
+  const filtered = payments.filter(payment => {
+    const matchesSearch =
+      payment.id.toLowerCase().includes(search) ||
+      payment.description.toLowerCase().includes(search) ||
+      payment.reference.toLowerCase().includes(search);
+
+    const matchesStatus = status === "all" || payment.status === status;
+    const matchesCategory = category === "all" || payment.category === category;
+
+    return matchesSearch && matchesStatus && matchesCategory;
+  });
+
+  filtered.forEach(payment => {
+    const row = document.createElement("tr");
+
+    const values = [
+      formatDate(payment.date),
+      payment.id,
+      payment.description,
+      "KSh " + payment.amount,
+      payment.method
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    const statusCell = document.createElement("td");
+    const badge = document.createElement("span");
+
+    badge.className = "status " + (
+      payment.status === "Successful" ? "success" :
+      payment.status === "Pending" ? "pending" : "failed"
+    );
+
+    badge.textContent = payment.status;
+    statusCell.appendChild(badge);
+    row.appendChild(statusCell);
+
+    const receiptCell = document.createElement("td");
+    const receiptButton = document.createElement("button");
+
+    receiptButton.className = "receipt-btn";
+    receiptButton.textContent = "View Receipt";
+
+    receiptButton.addEventListener("click", () => {
+      showReceipt(payment);
+    });
+
+    receiptCell.appendChild(receiptButton);
+    row.appendChild(receiptCell);
+
+    table.appendChild(row);
+  });
+
+  document.getElementById("noPayments").style.display =
+    filtered.length ? "none" : "block";
+}
+
+function showReceipt(payment) {
+  const details = document.getElementById("receiptDetails");
+  details.replaceChildren();
+
+  const rows = [
+    ["Transaction ID",payment.id],
+    ["Date",formatDate(payment.date)],
+    ["Description",payment.description],
+    ["Category",payment.category],
+    ["Amount","KSh " + payment.amount],
+    ["Payment Method",payment.method],
+    ["M-Pesa Reference",payment.reference],
+    ["Payment Status",payment.status]
+  ];
+
+  rows.forEach(item => {
+    const line = document.createElement("div");
+    line.className = "receipt-line";
+
+    const label = document.createElement("span");
+    label.textContent = item[0];
+
+    const value = document.createElement("strong");
+    value.textContent = item[1];
+
+    line.append(label,value);
+    details.appendChild(line);
+  });
+
+  document.getElementById("receiptModal").style.display = "flex";
+}
+
+document.getElementById("searchPayment").addEventListener("input",renderPayments);
+document.getElementById("statusFilter").addEventListener("change",renderPayments);
+document.getElementById("categoryFilter").addEventListener("change",renderPayments);
+
+document.getElementById("closeReceipt").addEventListener("click",function() {
+  document.getElementById("receiptModal").style.display = "none";
+});
+
+document.getElementById("printReceipt").addEventListener("click",function() {
+  window.print();
+});
+
+document.getElementById("receiptModal").addEventListener("click",function(event) {
+  if(event.target === this) {
+    this.style.display = "none";
+  }
+});
+
+updateSummary();
+renderPayments();
+</script>
+
+</body>
+</html>
