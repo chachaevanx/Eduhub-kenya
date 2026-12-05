@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Academic Calendar | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263449}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1150px;margin:28px auto;padding:0 16px}
+h1{color:#123b70;margin:0 0 7px;font-size:26px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
+.notice{background:#fff7e5;border:1px solid #f0dfb5;color:#765b20;padding:13px;border-radius:8px;font-size:12px;line-height:1.7;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.card{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:20px;margin-bottom:18px}
+.card h3{color:#123b70;margin:0 0 15px;font-size:17px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.controls button,.action{border:0;border-radius:6px;padding:10px 13px;cursor:pointer;font-weight:bold}
+.controls button{background:#eaf1fa;color:#123b70}
+.month{font-weight:bold;color:#123b70;font-size:19px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day-name{text-align:center;padding:8px 2px;font-size:11px;font-weight:bold;color:#718096}
+.day{min-height:72px;border:1px solid #edf0f5;border-radius:6px;padding:7px;font-size:12px;background:#fff}
+.day.muted{color:#b4bdc9;background:#f9fafc}
+.day.today{border:2px solid #1557a5;background:#eff6ff}
+.day.has-event{background:#f0f6ff}
+.day-number{font-weight:bold}
+.event-dot{display:block;margin-top:5px;font-size:9px;color:#1557a5;line-height:1.3;overflow-wrap:anywhere}
+.event-list{display:flex;flex-direction:column;gap:11px}
+.event{border-left:4px solid #1557a5;background:#f7f9fc;padding:12px;border-radius:5px}
+.event h4{margin:0 0 5px;font-size:13px;color:#123b70}
+.event p{margin:0;font-size:11px;color:#718096;line-height:1.6}
+.event .type{font-weight:bold;color:#1557a5}
+label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d6dfeb;border-radius:7px;font-size:13px;background:white}
+textarea{resize:vertical}
+.action{width:100%;padding:12px;background:#1557a5;color:white;margin-top:15px}
+.action:hover{background:#0d4386}
+.filter-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.empty{text-align:center;color:#8995a6;padding:20px;font-size:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#718096;margin-top:14px}
+.legend span{display:flex;align-items:center;gap:5px}
+.swatch{height:9px;width:9px;border-radius:50%;display:inline-block}
+footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}.day{min-height:58px;padding:5px}.event-dot{font-size:8px}.calendar{gap:3px}}
+@media(max-width:420px){.day{min-height:48px;font-size:10px}.day-name{font-size:9px}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>EduHub Kenya</h2>
+  <a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+<h1>Academic Calendar</h1>
+<p class="subtitle">Keep track of academic dates, examinations, assignments and important events.</p>
+
+<div class="notice">
+  <strong>Calendar information:</strong>
+  Events displayed below are demonstration entries. Official dates must be confirmed by each institution and published by authorised administrators.
+</div>
+
+<div class="grid">
+
+<section>
+
+<div class="card">
+  <div class="controls">
+    <button type="button" id="previousMonth">← Previous</button>
+    <div class="month" id="monthLabel"></div>
+    <button type="button" id="nextMonth">Next →</button>
+  </div>
+
+  <div class="calendar" id="calendarGrid"></div>
+
+  <div class="legend">
+    <span><i class="swatch" style="background:#1557a5"></i>Academic event</span>
+    <span><i class="swatch" style="background:#d99a21"></i>Deadline</span>
+    <span><i class="swatch" style="background:#26965d"></i>Examination</span>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Events for Selected Date</h3>
+  <div id="selectedEvents" class="event-list">
+    <div class="empty">Select a date on the calendar.</div>
+  </div>
+</div>
+
+</section>
+
+<aside>
+
+<div class="card">
+  <h3>Filter Calendar</h3>
+
+  <label for="institutionFilter">Institution</label>
+  <input id="institutionFilter" placeholder="All institutions">
+
+  <label for="eventFilter">Event Category</label>
+  <select id="eventFilter">
+    <option value="all">All Events</option>
+    <option value="Academic">Academic Events</option>
+    <option value="Deadline">Deadlines</option>
+    <option value="Examination">Examinations</option>
+    <option value="Holiday">Holidays</option>
+    <option value="Other">Other Events</option>
+  </select>
+
+  <label for="searchEvent">Search Events</label>
+  <input id="searchEvent" placeholder="Search by event title...">
+</div>
+
+<div class="card">
+  <h3>Upcoming Events</h3>
+  <div class="event-list" id="upcomingEvents">
+    <div class="empty">Loading events...</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Personal Reminder</h3>
+
+  <form id="reminderForm">
+    <label for="reminderTitle">Reminder Title</label>
+    <input id="reminderTitle" required maxlength="100" placeholder="Example: Submit assignment">
+
+    <label for="reminderDate">Date</label>
+    <input id="reminderDate" type="date" required>
+
+    <label for="reminderTime">Time (optional)</label>
+    <input id="reminderTime" type="time">
+
+    <label for="reminderNotes">Notes</label>
+    <textarea id="reminderNotes" rows="3" placeholder="Add reminder details"></textarea>
+
+    <button class="action" type="submit">Save Reminder</button>
+  </form>
+
+  <div id="reminderMessage" class="help"></div>
+</div>
+
+</aside>
+</div>
+
+<div class="card">
+  <h3>My Personal Reminders</h3>
+  <div id="myReminders" class="event-list">
+    <div class="empty">No personal reminders saved.</div>
+  </div>
+</div>
+
+</main>
+
+<footer>EduHub Kenya · Academic Calendar · 2026</footer>
+
+<script>
+const calendarGrid = document.getElementById("calendarGrid");
+const monthLabel = document.getElementById("monthLabel");
+const selectedEvents = document.getElementById("selectedEvents");
+const upcomingEvents = document.getElementById("upcomingEvents");
+
+let currentDate = new Date();
+let selectedDate = new Date();
+let reminders = [];
+
+const events = [
+  {
+    title:"Semester Registration",
+    date:"2026-12-08",
+    type:"Academic",
+    institution:"All Institutions",
+    description:"Confirm semester registration with your institution."
+  },
+  {
+    title:"Assignment Submission",
+    date:"2026-12-12",
+    type:"Deadline",
+    institution:"All Institutions",
+    description:"Demonstration assignment submission deadline."
+  },
+  {
+    title:"End of Semester Examinations",
+    date:"2026-12-16",
+    type:"Examination",
+    institution:"All Institutions",
+    description:"Demonstration examination period."
+  },
+  {
+    title:"Academic Review Meeting",
+    date:"2026-12-20",
+    type:"Other",
+    institution:"All Institutions",
+    description:"Demonstration academic review event."
+  },
+  {
+    title:"Semester Break",
+    date:"2026-12-25",
+    type:"Holiday",
+    institution:"All Institutions",
+    description:"Demonstration holiday entry."
+  }
+];
+
+function dateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth()+1).padStart(2,"0");
+  const day = String(date.getDate()).padStart(2,"0");
+  return `${year}-${month}-${day}`;
+}
+
+function filteredEvents() {
+  const institution = document.getElementById("institutionFilter").value.toLowerCase().trim();
+  const category = document.getElementById("eventFilter").value;
+  const search = document.getElementById("searchEvent").value.toLowerCase().trim();
+
+  return events.filter(event => {
+    const institutionMatch =
+      !institution ||
+      event.institution.toLowerCase().includes(institution);
+
+    const categoryMatch =
+      category === "all" || event.type === category;
+
+    const searchMatch =
+      !search ||
+      event.title.toLowerCase().includes(search) ||
+      event.description.toLowerCase().includes(search);
+
+    return institutionMatch && categoryMatch && searchMatch;
+  });
+}
+
+function makeEventCard(event) {
+  const card = document.createElement("div");
+  card.className = "event";
+
+  const title = document.createElement("h4");
+  title.textContent = event.title;
+
+  const details = document.createElement("p");
+  details.textContent =
+    event.date + " · " + event.institution;
+
+  const category = document.createElement("p");
+  category.className = "type";
+  category.textContent = event.type;
+
+  const description = document.createElement("p");
+  description.textContent = event.description;
+
+  card.append(title,details,category,description);
+  return card;
+}
+
+function renderCalendar() {
+  calendarGrid.replaceChildren();
+
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
+  monthLabel.textContent = currentDate.toLocaleDateString("en-KE",{
+    month:"long",
+    year:"numeric"
+  });
+
+  const weekdays = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+  weekdays.forEach(day => {
+    const heading = document.createElement("div");
+    heading.className = "day-name";
+    heading.textContent = day;
+    calendarGrid.appendChild(heading);
+  });
+
+  const firstDay = new Date(year,month,1).getDay();
+  const daysInMonth = new Date(year,month+1,0).getDate();
+  const previousMonthDays = new Date(year,month,0).getDate();
+
+  for(let i=0;i<42;i++) {
+    let dayNumber;
+    let date;
+    let muted = false;
+
+    if(i < firstDay) {
+      dayNumber = previousMonthDays - firstDay + i + 1;
+      date = new Date(year,month-1,dayNumber);
+      muted = true;
+    } else if(i >= firstDay + daysInMonth) {
+      dayNumber = i - firstDay - daysInMonth + 1;
+      date = new Date(year,month+1,dayNumber);
+      muted = true;
+    } else {
+      dayNumber = i - firstDay + 1;
+      date = new Date(year,month,dayNumber);
+    }
+
+    const key = dateKey(date);
+    const dayEvents = filteredEvents().filter(event => event.date === key);
+
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "day";
+
+    if(muted) cell.classList.add("muted");
+    if(key === dateKey(new Date())) cell.classList.add("today");
+    if(dayEvents.length) cell.classList.add("has-event");
+
+    cell.style.textAlign = "left";
+    cell.style.cursor = "pointer";
+
+    const number = document.createElement("div");
+    number.className = "day-number";
+    number.textContent = dayNumber;
+    cell.appendChild(number);
+
+    dayEvents.slice(0,2).forEach(event => {
+      const dot = document.createElement("span");
+      dot.className = "event-dot";
+      dot.textContent = event.title;
+      cell.appendChild(dot);
+    });
+
+    cell.addEventListener("click",() => {
+      selectedDate = date;
+      renderSelectedEvents();
+    });
+
+    calendarGrid.appendChild(cell);
+  }
+}
+
+function renderSelectedEvents() {
+  const key = dateKey(selectedDate);
+  const dayEvents = filteredEvents().filter(event => event.date === key);
+
+  selectedEvents.replaceChildren();
+
+  const heading = document.createElement("p");
+  heading.className = "help";
+  heading.textContent = selectedDate.toLocaleDateString("en-KE",{
+    weekday:"long",
+    day:"numeric",
+    month:"long",
+    year:"numeric"
+  });
+  selectedEvents.appendChild(heading);
+
+  if(dayEvents.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No published demonstration events for this date.";
+    selectedEvents.appendChild(empty);
+    return;
+  }
+
+  dayEvents.forEach(event => {
+    selectedEvents.appendChild(makeEventCard(event));
+  });
+}
+
+function renderUpcoming() {
+  upcomingEvents.replaceChildren();
+
+  const today = dateKey(new Date());
+
+  const list = filteredEvents()
+    .filter(event => event.date >= today)
+    .sort((a,b) => a.date.localeCompare(b.date))
+    .slice(0,6);
+
+  if(list.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No upcoming events found.";
+    upcomingEvents.appendChild(empty);
+    return;
+  }
+
+  list.forEach(event => {
+    upcomingEvents.appendChild(makeEventCard(event));
+  });
+}
+
+function renderReminders() {
+  const container = document.getElementById("myReminders");
+  container.replaceChildren();
+
+  if(reminders.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No personal reminders saved.";
+    container.appendChild(empty);
+    return;
+  }
+
+  reminders.sort((a,b) => a.date.localeCompare(b.date));
+
+  reminders.forEach((reminder,index) => {
+    const card = document.createElement("div");
+    card.className = "event";
+
+    const title = document.createElement("h4");
+    title.textContent = reminder.title;
+
+    const details = document.createElement("p");
+    details.textContent =
+      reminder.date + (reminder.time ? " · " + reminder.time : "");
+
+    const notes = document.createElement("p");
+    notes.textContent = reminder.notes || "No additional notes.";
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete reminder";
+    remove.style.cssText =
+      "margin-top:9px;padding:7px 10px;border:0;border-radius:5px;background:#fde9e9;color:#b42323;cursor:pointer";
+
+    remove.addEventListener("click",() => {
+      reminders.splice(index,1);
+      renderReminders();
+    });
+
+    card.append(title,details,notes,remove);
+    container.appendChild(card);
+  });
+}
+
+document.getElementById("previousMonth").addEventListener("click",() => {
+  currentDate.setMonth(currentDate.getMonth()-1);
+  renderCalendar();
+});
+
+document.getElementById("nextMonth").addEventListener("click",() => {
+  currentDate.setMonth(currentDate.getMonth()+1);
+  renderCalendar();
+});
+
+["institutionFilter","eventFilter","searchEvent"].forEach(id => {
+  document.getElementById(id).addEventListener("input",() => {
+    renderCalendar();
+    renderSelectedEvents();
+    renderUpcoming();
+  });
+});
+
+document.getElementById("reminderForm").addEventListener("submit",event => {
+  event.preventDefault();
+
+  reminders.push({
+    title:document.getElementById("reminderTitle").value.trim(),
+    date:document.getElementById("reminderDate").value,
+    time:document.getElementById("reminderTime").value,
+    notes:document.getElementById("reminderNotes").value.trim()
+  });
+
+  document.getElementById("reminderForm").reset();
+
+  document.getElementById("reminderMessage").textContent =
+    "Reminder saved in this browser session.";
+
+  renderReminders();
+});
+
+renderCalendar();
+renderSelectedEvents();
+renderUpcoming();
+renderReminders();
+</script>
+
+</body>
+</html>
