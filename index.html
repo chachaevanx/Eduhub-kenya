@@ -10,448 +10,419 @@
 
 <style>
 :root {
-    --navy: #071b35;
-    --blue: #1769df;
-    --green: #0b9b72;
-    --white: #ffffff;
-    --light: #f3f7fc;
-    --text: #26364b;
-    --muted: #64748b;
+    --navy:#071b35;
+    --blue:#1769df;
+    --green:#0b9b72;
+    --white:#ffffff;
+    --light:#f3f7fc;
+    --text:#26364b;
+    --muted:#64748b;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--light);
+    color:var(--text);
+    min-height:100vh;
 }
 
-html {
-    scroll-behavior: smooth;
+a{text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+
+header{
+    background:var(--navy);
+    color:white;
+    padding:15px 0;
 }
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: var(--light);
-    color: var(--text);
-    min-height: 100vh;
+.container{
+    width:min(1150px,92%);
+    margin:auto;
 }
 
-a {
-    text-decoration: none;
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
 }
 
-button {
-    font-family: inherit;
-    cursor: pointer;
+.logo{
+    color:white;
+    font-size:24px;
+    font-weight:800;
+    letter-spacing:-1px;
 }
 
-/* HEADER */
+.logo span{color:#42d6a1}
 
-header {
-    background: var(--navy);
-    color: white;
-    padding: 15px 0;
+.nav-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
 }
 
-.container {
-    width: min(1150px, 92%);
-    margin: auto;
+.nav-btn{
+    display:inline-block;
+    padding:10px 17px;
+    border-radius:7px;
+    font-size:14px;
+    font-weight:bold;
+    transition:.2s;
 }
 
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
+.login-btn{
+    color:white;
+    border:1px solid #ffffff80;
 }
 
-.logo {
-    color: white;
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -1px;
+.join-btn{
+    background:var(--green);
+    color:white;
 }
 
-.logo span {
-    color: #42d6a1;
+.nav-btn:hover{
+    opacity:.85;
+    transform:translateY(-2px);
 }
 
-.nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+/* HERO */
+
+.hero{
+    background:linear-gradient(135deg,#071b35,#123e76);
+    color:white;
+    padding:65px 0 55px;
+    min-height:370px;
+    display:flex;
+    align-items:center;
+    text-align:center;
 }
 
-.nav-btn {
-    display: inline-block;
-    padding: 10px 17px;
-    border-radius: 7px;
-    font-size: 14px;
-    font-weight: bold;
-    transition: .2s;
+.hero-content{
+    max-width:850px;
+    margin:auto;
 }
 
-.login-btn {
-    color: white;
-    border: 1px solid #ffffff80;
+.hero-label{
+    display:inline-block;
+    background:#ffffff18;
+    border:1px solid #ffffff35;
+    padding:7px 15px;
+    border-radius:30px;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:1px;
+    margin-bottom:20px;
+    color:#75e5bb;
 }
 
-.join-btn {
-    background: var(--green);
-    color: white;
+.hero h1{
+    font-size:clamp(32px,5vw,52px);
+    line-height:1.15;
+    margin-bottom:18px;
 }
 
-.nav-btn:hover {
-    opacity: .85;
-    transform: translateY(-2px);
-}
+.hero h1 span{color:#42d6a1}
 
-/* HERO COVER */
-
-.hero {
-    background: linear-gradient(135deg, #071b35, #123e76);
-    color: white;
-    padding: 65px 0 55px;
-    min-height: 370px;
-    display: flex;
-    align-items: center;
-    text-align: center;
-}
-
-.hero-content {
-    max-width: 850px;
-    margin: auto;
-}
-
-.hero-label {
-    display: inline-block;
-    background: #ffffff18;
-    border: 1px solid #ffffff35;
-    padding: 7px 15px;
-    border-radius: 30px;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    margin-bottom: 20px;
-    color: #75e5bb;
-}
-
-.hero h1 {
-    font-size: clamp(32px, 5vw, 52px);
-    line-height: 1.15;
-    margin-bottom: 18px;
-}
-
-.hero h1 span {
-    color: #42d6a1;
-}
-
-.hero p {
-    max-width: 690px;
-    margin: auto;
-    color: #d3e1f3;
-    font-size: 16px;
-    line-height: 1.8;
+.hero p{
+    max-width:690px;
+    margin:auto;
+    color:#d3e1f3;
+    font-size:16px;
+    line-height:1.8;
 }
 
 /* AI TOOLS */
 
-.tools-section {
-    padding: 45px 0 65px;
+.tools-section{padding:45px 0 65px}
+
+.section-heading{
+    text-align:center;
+    margin-bottom:28px;
 }
 
-.section-heading {
-    text-align: center;
-    margin-bottom: 28px;
+.section-heading h2{
+    color:var(--navy);
+    font-size:27px;
+    margin-bottom:8px;
 }
 
-.section-heading h2 {
-    color: var(--navy);
-    font-size: 27px;
-    margin-bottom: 8px;
+.section-heading p{
+    color:var(--muted);
+    font-size:14px;
 }
 
-.section-heading p {
-    color: var(--muted);
-    font-size: 14px;
+.tools-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:25px;
+    max-width:850px;
+    margin:auto;
 }
 
-.tools-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 25px;
-    max-width: 850px;
-    margin: auto;
+.tool-card{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    border:1px solid #e2eaf4;
+    box-shadow:0 8px 25px #102a4d0c;
+    transition:.25s;
+    text-align:center;
 }
 
-.tool-card {
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
-    border: 1px solid #e2eaf4;
-    box-shadow: 0 8px 25px #102a4d0c;
-    transition: .25s;
-    text-align: center;
+.tool-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 12px 30px #102a4d18;
 }
 
-.tool-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 30px #102a4d18;
+.tool-icon{
+    width:70px;
+    height:70px;
+    margin:0 auto 17px;
+    display:grid;
+    place-items:center;
+    border-radius:18px;
+    font-size:34px;
+    background:#eaf2ff;
 }
 
-.tool-icon {
-    width: 70px;
-    height: 70px;
-    margin: 0 auto 17px;
-    display: grid;
-    place-items: center;
-    border-radius: 18px;
-    font-size: 34px;
-    background: #eaf2ff;
+.assignment-icon{background:#e5f8f1}
+
+.tool-card h3{
+    color:var(--navy);
+    font-size:21px;
+    margin-bottom:10px;
 }
 
-.assignment-icon {
-    background: #e5f8f1;
+.tool-card p{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.7;
+    min-height:70px;
+    margin-bottom:20px;
 }
 
-.tool-card h3 {
-    color: var(--navy);
-    font-size: 21px;
-    margin-bottom: 10px;
+.tool-btn{
+    display:inline-block;
+    width:100%;
+    padding:13px 15px;
+    border-radius:8px;
+    color:white;
+    background:var(--blue);
+    font-weight:bold;
+    font-size:14px;
+    transition:.2s;
 }
 
-.tool-card p {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.7;
-    min-height: 70px;
-    margin-bottom: 20px;
-}
+.assignment-btn{background:var(--green)}
+.tool-btn:hover{opacity:.88}
 
-.tool-btn {
-    display: inline-block;
-    width: 100%;
-    padding: 13px 15px;
-    border-radius: 8px;
-    color: white;
-    background: var(--blue);
-    font-weight: bold;
-    font-size: 14px;
-    transition: .2s;
-}
-
-.assignment-btn {
-    background: var(--green);
-}
-
-.tool-btn:hover {
-    opacity: .88;
-}
-
-/* SMALL TRUST MESSAGE */
-
-.trust-message {
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-    padding: 0 15px 35px;
+.trust-message{
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    padding:0 15px 35px;
 }
 
 /* FOOTER */
 
-footer {
-    background: var(--navy);
-    color: white;
-    text-align: center;
-    padding: 27px 15px;
+footer{
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:30px 15px 22px;
 }
 
-footer h3 {
-    font-size: 20px;
-    margin-bottom: 8px;
+footer h3{
+    font-size:21px;
+    margin-bottom:8px;
 }
 
-footer p {
-    color: #c4d2e4;
-    font-size: 13px;
-    line-height: 1.8;
+footer p{
+    color:#c4d2e4;
+    font-size:13px;
+    line-height:1.8;
 }
 
-footer a {
-    color: #42d6a1;
+footer a{color:#42d6a1}
+
+.footer-contact{margin:12px 0}
+
+.footer-links{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:11px 20px;
+    margin:20px auto;
+    max-width:800px;
 }
 
-.footer-contact {
-    margin: 12px 0;
+.footer-links a{
+    font-size:13px;
+    color:#d9e7f7;
+    transition:.2s;
 }
 
-.copyright {
-    margin-top: 16px;
-    padding-top: 15px;
-    border-top: 1px solid #ffffff25;
-    font-size: 12px;
+.footer-links a:hover{color:#42d6a1}
+
+.footer-divider{
+    border:0;
+    border-top:1px solid #ffffff25;
+    margin:20px 0;
 }
 
-/* WHATSAPP BUTTON */
-
-.whatsapp-button {
-    position: fixed;
-    left: 18px;
-    bottom: 20px;
-    z-index: 1000;
-    background: #20bd68;
-    color: white;
-    border-radius: 40px;
-    padding: 13px 17px;
-    font-weight: bold;
-    font-size: 14px;
-    box-shadow: 0 5px 18px #0003;
+.copyright{
+    margin-top:12px;
+    font-size:12px;
+    color:#c4d2e4;
 }
 
-/* AI CHATBOT BUTTON */
+/* WHATSAPP */
 
-.chat-button {
-    position: fixed;
-    right: 18px;
-    bottom: 20px;
-    z-index: 1000;
-    background: var(--blue);
-    color: white;
-    border: none;
-    border-radius: 40px;
-    padding: 14px 18px;
-    font-weight: bold;
-    font-size: 14px;
-    box-shadow: 0 5px 18px #0003;
+.whatsapp-button{
+    position:fixed;
+    left:18px;
+    bottom:20px;
+    z-index:1000;
+    background:#20bd68;
+    color:white;
+    border-radius:40px;
+    padding:13px 17px;
+    font-weight:bold;
+    font-size:14px;
+    box-shadow:0 5px 18px #0003;
 }
 
-.chat-panel {
-    display: none;
-    position: fixed;
-    right: 18px;
-    bottom: 85px;
-    width: min(350px, calc(100% - 36px));
-    background: white;
-    border-radius: 14px;
-    overflow: hidden;
-    z-index: 1001;
-    box-shadow: 0 8px 35px #0003;
+/* CHATBOT */
+
+.chat-button{
+    position:fixed;
+    right:18px;
+    bottom:20px;
+    z-index:1000;
+    background:var(--blue);
+    color:white;
+    border:none;
+    border-radius:40px;
+    padding:14px 18px;
+    font-weight:bold;
+    font-size:14px;
+    box-shadow:0 5px 18px #0003;
 }
 
-.chat-header {
-    background: var(--navy);
-    color: white;
-    padding: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.chat-panel{
+    display:none;
+    position:fixed;
+    right:18px;
+    bottom:85px;
+    width:min(350px,calc(100% - 36px));
+    background:white;
+    border-radius:14px;
+    overflow:hidden;
+    z-index:1001;
+    box-shadow:0 8px 35px #0003;
 }
 
-.chat-header h3 {
-    font-size: 16px;
+.chat-header{
+    background:var(--navy);
+    color:white;
+    padding:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
 }
 
-.chat-close {
-    border: none;
-    background: transparent;
-    color: white;
-    font-size: 23px;
+.chat-header h3{font-size:16px}
+
+.chat-close{
+    border:none;
+    background:transparent;
+    color:white;
+    font-size:23px;
 }
 
-.chat-body {
-    padding: 18px;
+.chat-body{padding:18px}
+
+.chat-message{
+    background:#edf3fb;
+    color:var(--text);
+    padding:13px;
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.7;
 }
 
-.chat-message {
-    background: #edf3fb;
-    color: var(--text);
-    padding: 13px;
-    border-radius: 10px;
-    font-size: 13px;
-    line-height: 1.7;
-}
-
-.chat-status {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 12px;
+.chat-status{
+    font-size:11px;
+    color:var(--muted);
+    margin-top:12px;
 }
 
 /* MOBILE */
 
-@media(max-width: 650px) {
-    .navbar {
-        flex-wrap: wrap;
+@media(max-width:650px){
+
+    .navbar{flex-wrap:wrap}
+
+    .logo{font-size:20px}
+
+    .nav-btn{
+        padding:9px 11px;
+        font-size:12px;
     }
 
-    .logo {
-        font-size: 20px;
+    .hero{
+        padding:55px 0 45px;
+        min-height:320px;
     }
 
-    .nav-btn {
-        padding: 9px 11px;
-        font-size: 12px;
+    .hero h1{font-size:34px}
+    .hero p{font-size:14px}
+
+    .tools-section{padding:35px 0 45px}
+
+    .section-heading h2{font-size:23px}
+
+    .tools-grid{
+        grid-template-columns:1fr;
+        gap:17px;
     }
 
-    .hero {
-        padding: 55px 0 45px;
-        min-height: 320px;
+    .tool-card{padding:25px 20px}
+    .tool-card p{min-height:auto}
+
+    .footer-links{
+        gap:13px 17px;
+        padding:0 10px;
     }
 
-    .hero h1 {
-        font-size: 34px;
+    .whatsapp-button{
+        left:10px;
+        bottom:12px;
+        padding:12px;
+        font-size:12px;
     }
 
-    .hero p {
-        font-size: 14px;
+    .chat-button{
+        right:10px;
+        bottom:12px;
+        padding:12px;
+        font-size:12px;
     }
 
-    .tools-section {
-        padding: 35px 0 45px;
-    }
-
-    .section-heading h2 {
-        font-size: 23px;
-    }
-
-    .tools-grid {
-        grid-template-columns: 1fr;
-        gap: 17px;
-    }
-
-    .tool-card {
-        padding: 25px 20px;
-    }
-
-    .tool-card p {
-        min-height: auto;
-    }
-
-    .whatsapp-button {
-        left: 10px;
-        bottom: 12px;
-        padding: 12px;
-        font-size: 12px;
-    }
-
-    .chat-button {
-        right: 10px;
-        bottom: 12px;
-        padding: 12px;
-        font-size: 12px;
-    }
-
-    .chat-panel {
-        right: 10px;
-        bottom: 68px;
+    .chat-panel{
+        right:10px;
+        bottom:68px;
     }
 }
 </style>
 </head>
 
 <body>
-
-<!-- HEADER -->
 
 <header>
     <div class="container navbar">
@@ -461,19 +432,12 @@ footer a {
         </a>
 
         <div class="nav-actions">
-            <a href="login.html" class="nav-btn login-btn">
-                Login
-            </a>
-
-            <a href="register.html" class="nav-btn join-btn">
-                Join EduHub
-            </a>
+            <a href="login.html" class="nav-btn login-btn">Login</a>
+            <a href="register.html" class="nav-btn join-btn">Join EduHub</a>
         </div>
 
     </div>
 </header>
-
-<!-- MAIN COVER -->
 
 <main>
 
@@ -499,28 +463,18 @@ footer a {
         </div>
     </section>
 
-    <!-- TWO MAIN AI TOOLS -->
-
     <section class="tools-section">
-
         <div class="container">
 
             <div class="section-heading">
                 <h2>Explore Our AI Academic Tools</h2>
-                <p>
-                    Choose the tool you need and get started.
-                </p>
+                <p>Choose the tool you need and get started.</p>
             </div>
 
             <div class="tools-grid">
 
-                <!-- REPORT GENERATOR -->
-
                 <div class="tool-card">
-
-                    <div class="tool-icon">
-                        📄
-                    </div>
+                    <div class="tool-icon">📄</div>
 
                     <h3>AI Report Generator</h3>
 
@@ -533,16 +487,10 @@ footer a {
                     <a href="report-generator.html" class="tool-btn">
                         Open Report Generator →
                     </a>
-
                 </div>
 
-                <!-- ASSIGNMENT SOLVER -->
-
                 <div class="tool-card">
-
-                    <div class="tool-icon assignment-icon">
-                        ✍️
-                    </div>
+                    <div class="tool-icon assignment-icon">✍️</div>
 
                     <h3>AI Assignment Solver</h3>
 
@@ -556,13 +504,10 @@ footer a {
                        class="tool-btn assignment-btn">
                         Open Assignment Solver →
                     </a>
-
                 </div>
 
             </div>
-
         </div>
-
     </section>
 
     <div class="trust-message">
@@ -572,34 +517,34 @@ footer a {
 
 </main>
 
-<!-- FOOTER -->
-
 <footer>
 
     <div class="container">
 
         <h3>EduHub Kenya</h3>
 
-        <p>
-            Your learning and academic support partner.
-        </p>
+        <p>Your learning and academic support partner.</p>
 
         <p class="footer-contact">
             WhatsApp:
             <a href="https://wa.me/254799446312"
-               target="_blank"
-               rel="noopener">
+               target="_blank" rel="noopener">
                 0799446312
             </a>
         </p>
 
-        <p>
-            <a href="https://wa.me/254799446312"
-               target="_blank"
-               rel="noopener">
-                Contact EduHub
-            </a>
-        </p>
+        <hr class="footer-divider">
+
+        <nav class="footer-links" aria-label="Footer navigation">
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact Us</a>
+            <a href="help-center.html">Help Center</a>
+            <a href="privacy-policy.html">Privacy Policy</a>
+            <a href="terms-of-service.html">Terms of Service</a>
+            <a href="refund-policy.html">Refund Policy</a>
+            <a href="register.html">Join EduHub</a>
+            <a href="login.html">Student Login</a>
+        </nav>
 
         <div class="copyright">
             © <span id="year"></span> EduHub Kenya.
@@ -610,8 +555,6 @@ footer a {
 
 </footer>
 
-<!-- WHATSAPP FLOATING BUTTON -->
-
 <a class="whatsapp-button"
    href="https://wa.me/254799446312"
    target="_blank"
@@ -620,20 +563,15 @@ footer a {
     WhatsApp
 </a>
 
-<!-- EDUHUB AI CHATBOT BUTTON -->
-
 <button class="chat-button"
         id="chatButton"
         type="button">
     💬 EduHub AI
 </button>
 
-<!-- CHATBOT WINDOW -->
-
 <div class="chat-panel" id="chatPanel">
 
     <div class="chat-header">
-
         <h3>EduHub AI Assistant</h3>
 
         <button class="chat-close"
@@ -642,7 +580,6 @@ footer a {
                 aria-label="Close chatbot">
             ×
         </button>
-
     </div>
 
     <div class="chat-body">
@@ -666,37 +603,26 @@ footer a {
         </p>
 
     </div>
-
 </div>
 
 <script>
-
-// AUTOMATIC COPYRIGHT YEAR
-
 document.getElementById("year").textContent =
     new Date().getFullYear();
-
-// CHATBOT OPEN AND CLOSE
 
 const chatButton = document.getElementById("chatButton");
 const chatPanel = document.getElementById("chatPanel");
 const chatClose = document.getElementById("chatClose");
 
-chatButton.addEventListener("click", function () {
-
-    if (chatPanel.style.display === "block") {
-        chatPanel.style.display = "none";
-    } else {
-        chatPanel.style.display = "block";
-    }
-
+chatButton.addEventListener("click",function(){
+    chatPanel.style.display =
+        chatPanel.style.display === "block" ? "none" : "block";
 });
 
-chatClose.addEventListener("click", function () {
+chatClose.addEventListener("click",function(){
     chatPanel.style.display = "none";
 });
-
 </script>
 
 </body>
-</html>
+    </html>
+    
