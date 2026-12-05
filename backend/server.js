@@ -10,12 +10,19 @@ const academicProfileRoutes = require("./academic-profile");
 const mpesaRoutes = require("./mpesa");
 const reportsRoutes = require("./reports");
 const reportPdfRoutes = require("./report-pdf");
+const reportPaymentRoutes = require("./report-payments");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
 
+/* =========================================
+   CORS CONFIGURATION
+========================================= */
+
 app.use(cors({
-    origin: ["https://chachaevanx.github.io"],
+    origin: [
+        "https://chachaevanx.github.io"
+    ],
     methods: [
         "GET",
         "POST",
@@ -31,12 +38,24 @@ app.use(cors({
     ]
 }));
 
-app.use(express.json({ limit: "10mb" }));
+/* =========================================
+   REQUEST BODY
+========================================= */
+
+app.use(express.json({
+    limit: "10mb"
+}));
+
+/* =========================================
+   NEON DATABASE CONNECTION
+========================================= */
 
 const pool = process.env.DATABASE_URL
     ? new Pool({
         connectionString: process.env.DATABASE_URL,
-        ssl: { rejectUnauthorized: false },
+        ssl: {
+            rejectUnauthorized: false
+        },
         max: 10,
         idleTimeoutMillis: 30000,
         connectionTimeoutMillis: 10000
@@ -44,6 +63,10 @@ const pool = process.env.DATABASE_URL
     : null;
 
 app.locals.pool = pool;
+
+/* =========================================
+   ROOT ENDPOINT
+========================================= */
 
 app.get("/", (req, res) => {
     res.json({
@@ -53,15 +76,26 @@ app.get("/", (req, res) => {
     });
 });
 
+/* =========================================
+   API HEALTH CHECK
+========================================= */
+
 app.get("/api/health", (req, res) => {
     res.json({
         service: "EduHub Kenya API",
         status: "online",
-        database: pool ? "configured" : "not configured"
+        database: pool
+            ? "configured"
+            : "not configured"
     });
 });
 
+/* =========================================
+   DATABASE HEALTH CHECK
+========================================= */
+
 app.get("/api/db-health", async (req, res) => {
+
     if (!pool) {
         return res.status(503).json({
             status: "error",
@@ -70,75 +104,160 @@ app.get("/api/db-health", async (req, res) => {
     }
 
     try {
+
         const result = await pool.query(
-            "SELECT NOW() AS server_time, current_database() AS database"
+            `SELECT
+                NOW() AS server_time,
+                current_database() AS database`
         );
 
-        res.json({
+        return res.json({
             status: "connected",
             database: result.rows[0].database,
             server_time: result.rows[0].server_time
         });
+
     } catch (error) {
+
         console.error(
             "Database connection failed:",
             error.message
         );
 
-        res.status(503).json({
+        return res.status(503).json({
             status: "error",
             message: "Database connection failed."
         });
     }
 });
 
-app.use("/api/auth", authRoutes);
-app.use("/api/student", profileRoutes);
+/* =========================================
+   AUTHENTICATION ROUTES
+========================================= */
+
+app.use(
+    "/api/auth",
+    authRoutes
+);
+
+/* =========================================
+   STUDENT PROFILE ROUTES
+========================================= */
+
+app.use(
+    "/api/student",
+    profileRoutes
+);
+
+/* =========================================
+   STUDENT ACADEMIC PROFILE ROUTES
+========================================= */
 
 app.use(
     "/api/student/academic-profile",
     academicProfileRoutes
 );
 
-app.use("/api/payments/mpesa", mpesaRoutes);
+/* =========================================
+   STUDENT SUBSCRIPTION M-PESA ROUTES
+========================================= */
 
-// Existing AI report routes
-app.use("/api/reports", reportsRoutes);
+app.use(
+    "/api/payments/mpesa",
+    mpesaRoutes
+);
 
-// New PDF preparation and secure download routes
-app.use("/api/reports", reportPdfRoutes);
+/* =========================================
+   REPORT PAYMENT ROUTES
+   Separate from student subscriptions
+========================================= */
+
+app.use(
+    "/api/reports/payments",
+    reportPaymentRoutes
+);
+
+/* =========================================
+   AI REPORT GENERATION ROUTES
+========================================= */
+
+app.use(
+    "/api/reports",
+    reportsRoutes
+);
+
+/* =========================================
+   REPORT PDF PREPARATION AND DOWNLOAD
+========================================= */
+
+app.use(
+    "/api/reports",
+    reportPdfRoutes
+);
+
+/* =========================================
+   404 HANDLER
+========================================= */
 
 app.use((req, res) => {
+
     res.status(404).json({
         error: "API endpoint not found."
     });
+
 });
 
+/* =========================================
+   GLOBAL ERROR HANDLER
+========================================= */
+
 app.use((error, req, res, next) => {
-    console.error("Server error:", error.message);
+
+    console.error(
+        "Server error:",
+        error.message
+    );
 
     res.status(500).json({
         error: "An internal server error occurred."
     });
+
 });
 
+/* =========================================
+   START SERVER
+========================================= */
+
 const server = app.listen(PORT, "0.0.0.0", () => {
+
     console.log(
         `EduHub Kenya API running on port ${PORT}`
     );
+
 });
 
+/* =========================================
+   GRACEFUL SHUTDOWN
+========================================= */
+
 async function shutdown() {
-    console.log("Shutting down EduHub Kenya API...");
+
+    console.log(
+        "Shutting down EduHub Kenya API..."
+    );
 
     server.close(async () => {
+
         if (pool) {
             await pool.end();
         }
 
         process.exit(0);
+
     });
+
 }
 
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
+             
