@@ -8,6 +8,7 @@ const authRoutes = require("./auth");
 const profileRoutes = require("./profile");
 const academicProfileRoutes = require("./academic-profile");
 const mpesaRoutes = require("./mpesa");
+const reportsRoutes = require("./reports");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -80,6 +81,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/student", profileRoutes);
 app.use("/api/student/academic-profile", academicProfileRoutes);
 app.use("/api/payments/mpesa", mpesaRoutes);
+app.use("/api/reports", reportsRoutes);
 
 app.use((req, res) => {
     res.status(404).json({
