@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Notifications | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#253247}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1050px;margin:28px auto;padding:0 17px}
+h1{color:#123b70;margin:0 0 8px;font-size:26px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}
+.card,.panel{background:white;border:1px solid #e3e9f2;border-radius:11px;padding:17px;box-shadow:0 3px 12px #102b4d08}
+.card small{color:#718096}
+.card h2{font-size:25px;color:#1557a5;margin:9px 0 0}
+.panel{margin-bottom:18px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+button,select{cursor:pointer}
+.filter{border:1px solid #d9e2ef;background:white;color:#45566d;padding:9px 13px;border-radius:7px}
+.filter.active{background:#1557a5;color:white;border-color:#1557a5}
+.primary{background:#1557a5;color:white;border:0;padding:10px 14px;border-radius:7px}
+.secondary{background:#edf2f8;color:#34445a;border:0;padding:10px 14px;border-radius:7px}
+.notification{display:flex;gap:13px;padding:16px 10px;border-bottom:1px solid #e9eef5;align-items:flex-start}
+.notification:last-child{border-bottom:0}
+.notification.unread{background:#f3f7ff}
+.notif-icon{width:42px;height:42px;min-width:42px;border-radius:50%;background:#eaf2ff;display:grid;place-items:center;font-size:19px}
+.notif-content{flex:1;min-width:0}
+.notif-content strong{display:block;color:#243c5b;font-size:14px;margin-bottom:5px}
+.notif-content p{margin:0 0 7px;color:#66758a;font-size:13px;line-height:1.5}
+.notif-content small{color:#8995a6;font-size:11px}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:#1557a5;display:inline-block;margin-left:6px}
+.notif-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.notif-actions button{border:0;background:#edf2f8;color:#34445a;padding:6px 9px;border-radius:5px;font-size:11px}
+.empty{text-align:center;padding:35px 15px;color:#8995a6;font-size:14px}
+.category-title{font-size:15px;color:#123b70;margin:18px 0 5px}
+footer{text-align:center;padding:25px;color:#8995a6;font-size:12px}
+@media(max-width:600px){
+.container{margin:20px auto}
+.notification{gap:9px;padding:13px 5px}
+.notif-icon{width:35px;height:35px;min-width:35px;font-size:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>EduHub Kenya</h2>
+  <a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+<h1>Notifications</h1>
+<p class="subtitle">Stay updated with your learning activities and EduHub Kenya announcements.</p>
+
+<div class="summary">
+  <div class="card">
+    <small>Total Notifications</small>
+    <h2 id="totalCount">8</h2>
+  </div>
+  <div class="card">
+    <small>Unread</small>
+    <h2 id="unreadCount">6</h2>
+  </div>
+  <div class="card">
+    <small>Read</small>
+    <h2 id="readCount">2</h2>
+  </div>
+</div>
+
+<div class="panel">
+
+  <div class="toolbar">
+    <div class="filters">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="unread">Unread</button>
+      <button class="filter" data-filter="read">Read</button>
+    </div>
+
+    <div>
+      <button class="secondary" id="markAll">Mark All Read</button>
+      <button class="secondary" id="clearAll">Clear All</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <select id="categoryFilter" class="filter">
+      <option value="all">All Categories</option>
+      <option value="announcement">Announcements</option>
+      <option value="course">Courses</option>
+      <option value="assessment">Assessments</option>
+      <option value="payment">Payments</option>
+      <option value="community">Community</option>
+      <option value="subscription">Subscriptions</option>
+    </select>
+
+    <input id="searchNotifications" type="search"
+      placeholder="Search notifications..."
+      style="padding:10px;border:1px solid #d9e2ef;border-radius:7px;min-width:180px">
+  </div>
+
+  <div id="notificationList">
+
+    <div class="notification unread" data-category="announcement" data-read="false">
+      <div class="notif-icon">📢</div>
+      <div class="notif-content">
+        <strong>Welcome to EduHub Kenya</strong>
+        <p>Welcome to your learning platform. Explore academic resources, courses, AI learning tools and the student community.</p>
+        <small>Platform announcement · Sample notification</small>
+        <div class="notif-actions">
+          <button data-action="read">Mark as read</button>
+        </div>
+      </div>
+      <span class="unread-dot"></span>
+    </div>
+
+    <div class="notification unread" data-category="course" data-read="false">
+      <div class="notif-icon">📚</div>
+      <div class="notif-content">
+        <strong>New short course available</strong>
+        <p>Python Programming is listed in the EduHub Kenya Short Courses Academy.</p>
+        <small>Course update · Sample notification</small>
+        <div class="notif-actions">
+          <button data-action="read">Mark as read</button>
+        </div>
+      </div>
+      <span class="unread-dot"></span>
+    </div>
+
+    <div class="notification unread" data-category="assessment" data-read="false">
+      <div class="notif-icon">📝</div>
+      <div class="notif-content">
+        <strong>Assessment reminder</strong>
+        <p>Remember to complete your pending course assessments before the applicable deadline.</p>
+        <small>Learning reminder · Sample notification</small>
+        <div class="notif-actions">
+          <button data-action="read">Mark as read</button>
+        </div>
+      </div>
+      <span class="unread-dot"></span>
+    </div>
+
+    <div class="notification unread" data-category="payment" data-read="false">
+      <div class="notif-icon">💳</div>
+      <div class="notif-content">
+        <strong>Payment information</strong>
+        <p>Your M-Pesa payment history and transaction confirmations will appear here after payment integration.</p>
+        <small>Payment update · Sample notification</small>
+        <div class="notif-actions">
+          <button data-action="read">Mark as read</button>
+        </div>
+      </div>
+      <span class="unread-dot"></span>
+    </div>
+
+    <div class="notification unread" data-category="community" data-read="false">
+      <div class="notif-icon">💬</div>
+      <div class="notif-content">
+        <strong>Student community</strong>
+        <p>Visit the community to participate in discussions, polls and academic collaboration.</p>
+        <small>Community update · Sample notification</small>
+        <div class="notif-actions">
+          <button data-action="read">Mark as read</button>
+        </div>
+      </div>
+      <span class="unread-dot"></span>
+    </div>
+
+    <div class="notification unread" data-category="subscription" data-read="false">
+      <div class="notif-icon">⏳</div>
+      <div class="notif-content">
+        <strong>Subscription information</strong>
+        <p>Your subscription status and renewal reminders will appear here once subscription management is connected.</p>
+        <small>Account update · Sample notification</small>
+        <div class="notif-actions">
+          <button data-action="read">Mark as read</button>
+        </div>
+      </div>
+      <span class="unread-dot"></span>
+    </div>
+
+    <div class="notification" data-category="course" data-read="true">
+      <div class="notif-icon">🎓</div>
+      <div class="notif-content">
+        <strong>Short Courses Academy</strong>
+        <p>EduHub Kenya offers learning opportunities in computer packages, web development, AI and other digital skills.</p>
+        <small>Course information · Sample notification</small>
+        <div class="notif-actions">
+          <button data-action="unread">Mark as unread</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="notification" data-category="announcement" data-read="true">
+      <div class="notif-icon">🌐</div>
+      <div class="notif-content">
+        <strong>EduHub student community</strong>
+        <p>Connect with students from universities, colleges, TVET institutions and KMTC.</p>
+        <small>Platform information · Sample notification</small>
+        <div class="notif-actions">
+          <button data-action="unread">Mark as unread</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="emptyMessage" class="empty" style="display:none">
+    No notifications match your selection.
+  </div>
+
+</div>
+
+<div class="panel">
+  <h3 style="color:#123b70">Notification Information</h3>
+  <p style="font-size:13px;color:#66758a;line-height:1.7">
+    EduHub Kenya will use this notification centre for important academic updates,
+    account alerts, course announcements, M-Pesa payment confirmations,
+    subscription reminders and community activity.
+  </p>
+</div>
+
+<footer>EduHub Kenya · Student Notification Centre · 2026</footer>
+
+</div>
+
+<script>
+const list = document.getElementById("notificationList");
+const filterButtons = document.querySelectorAll("[data-filter]");
+const categoryFilter = document.getElementById("categoryFilter");
+const searchInput = document.getElementById("searchNotifications");
+
+let currentFilter = "all";
+
+function getNotifications() {
+  return Array.from(list.querySelectorAll(".notification"));
+}
+
+function updateCounts() {
+  const items = getNotifications();
+  const unread = items.filter(item => item.dataset.read === "false").length;
+  const read = items.length - unread;
+
+  document.getElementById("totalCount").textContent = items.length;
+  document.getElementById("unreadCount").textContent = unread;
+  document.getElementById("readCount").textContent = read;
+}
+
+function refreshNotifications() {
+  const category = categoryFilter.value;
+  const query = searchInput.value.toLowerCase();
+  let visible = 0;
+
+  getNotifications().forEach(item => {
+    const isRead = item.dataset.read === "true";
+    const matchesRead =
+      currentFilter === "all" ||
+      (currentFilter === "read" && isRead) ||
+      (currentFilter === "unread" && !isRead);
+
+    const matchesCategory =
+      category === "all" || item.dataset.category === category;
+
+    const matchesSearch =
+      item.textContent.toLowerCase().includes(query);
+
+    const show = matchesRead && matchesCategory && matchesSearch;
+
+    item.style.display = show ? "flex" : "none";
+
+    if (show) visible++;
+  });
+
+  document.getElementById("emptyMessage").style.display =
+    visible === 0 ? "block" : "none";
+
+  updateCounts();
+}
+
+function setRead(item, read) {
+  item.dataset.read = read ? "true" : "false";
+  item.classList.toggle("unread", !read);
+
+  const dot = item.querySelector(".unread-dot");
+  if (read) {
+    if (dot) dot.remove();
+  } else if (!dot) {
+    const newDot = document.createElement("span");
+    newDot.className = "unread-dot";
+    item.appendChild(newDot);
+  }
+
+  const actionButton = item.querySelector("[data-action]");
+  if (actionButton) {
+    actionButton.dataset.action = read ? "unread" : "read";
+    actionButton.textContent = read ? "Mark as unread" : "Mark as read";
+  }
+}
+
+filterButtons.forEach(button => {
+  button.addEventListener("click", function() {
+    currentFilter = this.dataset.filter;
+
+    filterButtons.forEach(item => item.classList.remove("active"));
+    this.classList.add("active");
+
+    refreshNotifications();
+  });
+});
+
+categoryFilter.addEventListener("change", refreshNotifications);
+searchInput.addEventListener("input", refreshNotifications);
+
+// Mark individual notifications read or unread
+list.addEventListener("click", function(event) {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  const item = button.closest(".notification");
+  if (!item) return;
+
+  if (button.dataset.action === "read") {
+    setRead(item, true);
+  } else {
+    setRead(item, false);
+  }
+
+  refreshNotifications();
+});
+
+// Mark all as read
+document.getElementById("markAll").addEventListener("click", function() {
+  getNotifications().forEach(item => setRead(item, true));
+  refreshNotifications();
+});
+
+// Clear all notifications
+document.getElementById("clearAll").addEventListener("click", function() {
+  if (!confirm("Are you sure you want to clear all notifications in this preview?")) {
+    return;
+  }
+
+  getNotifications().forEach(item => item.remove());
+  refreshNotifications();
+});
+
+updateCounts();
+refreshNotifications();
+</script>
+
+</body>
+          </html>
+  
