@@ -1,20 +1,19 @@
+
 const express = require("express");
 const jwt = require("jsonwebtoken");
 
 const router = express.Router();
 
-function authenticate(req, res, next) {
+// Login is optional for report requests.
+function getOptionalUserId(req) {
     try {
         const header = req.headers.authorization || "";
-        const token = header.startsWith("Bearer ")
-            ? header.substring(7)
-            : null;
 
-        if (!token) {
-            return res.status(401).json({
-                error: "Please log in to submit a report request."
-            });
+        if (!header.startsWith("Bearer ")) {
+            return null;
         }
+
+        const token = header.substring(7);
 
         const decoded = jwt.verify(
             token,
@@ -22,23 +21,14 @@ function authenticate(req, res, next) {
             { issuer: "eduhub-kenya" }
         );
 
-        if (!decoded.sub) {
-            return res.status(401).json({
-                error: "Invalid authentication token."
-            });
-        }
+        return decoded.sub || null;
 
-        req.userId = decoded.sub;
-        next();
-
-    } catch (error) {
-        return res.status(401).json({
-            error: "Your session has expired. Please log in again."
-        });
+    } catch {
+        return null;
     }
 }
 
-router.post("/submit", authenticate, async (req, res) => {
+router.post("/submit", async (req, res) => {
     const pool = req.app.locals.pool;
 
     if (!pool) {
@@ -69,7 +59,10 @@ router.post("/submit", authenticate, async (req, res) => {
         };
 
         for (const [field, value] of Object.entries(fields)) {
-            if (typeof value !== "string" || !value.trim()) {
+            if (
+                typeof value !== "string" ||
+                !value.trim()
+            ) {
                 return res.status(400).json({
                     error: `The ${field} field is required.`
                 });
@@ -91,6 +84,8 @@ router.post("/submit", authenticate, async (req, res) => {
             });
         }
 
+        const userId = getOptionalUserId(req);
+
         const result = await pool.query(
             `INSERT INTO report_requests (
                 user_id,
@@ -107,7 +102,7 @@ router.post("/submit", authenticate, async (req, res) => {
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'submitted')
             RETURNING id, report_title, status, created_at`,
             [
-                req.userId,
+                userId,
                 fullName.trim(),
                 registrationNumber.trim(),
                 institution.trim(),
@@ -120,9 +115,10 @@ router.post("/submit", authenticate, async (req, res) => {
         );
 
         return res.status(201).json({
-            message: "Your report request has been submitted successfully.",
+            message: "Your report request has been received.",
             request: result.rows[0],
-            next_step: "AI generation, file upload and payment are not yet connected."
+            account_type: userId ? "registered_student" : "guest",
+            next_step: "AI generation, file uploads and payment are not yet connected."
         });
 
     } catch (error) {
@@ -135,4 +131,3 @@ router.post("/submit", authenticate, async (req, res) => {
 });
 
 module.exports = router;
-                
