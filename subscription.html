@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Subscriptions | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263449}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1100px;margin:28px auto;padding:0 16px}
+h1{color:#123b70;margin:0 0 7px;font-size:26px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
+.notice{background:#fff7e5;border:1px solid #f0dfb5;color:#765b20;padding:13px;border-radius:8px;font-size:12px;line-height:1.6;margin-bottom:20px}
+.status-card{background:white;border:1px solid #e5eaf2;border-radius:11px;padding:20px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.status-card h3{margin:0 0 8px;color:#123b70}
+.status-card p{margin:5px 0;color:#718096;font-size:13px}
+.status-pill{background:#fff3d9;color:#946300;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:bold}
+.plans{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:22px}
+.plan{background:white;border:1px solid #e5eaf2;border-radius:11px;padding:22px}
+.plan h3{color:#123b70;margin:0 0 8px}
+.plan .price{font-size:29px;font-weight:bold;color:#1557a5;margin:15px 0 5px}
+.plan .duration{color:#718096;font-size:12px}
+.plan ul{padding-left:19px;color:#5c6b80;font-size:13px;line-height:2}
+.plan button,.primary{width:100%;padding:12px;border:0;border-radius:7px;background:#1557a5;color:white;font-weight:bold;cursor:pointer}
+.plan button:hover,.primary:hover{background:#0d4386}
+.section{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:20px;margin-bottom:20px}
+.section h3{margin:0 0 15px;color:#123b70}
+label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #d6dfeb;border-radius:7px;font-size:13px;background:white}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.help{font-size:12px;color:#718096;line-height:1.7;margin-top:12px}
+.history{width:100%;border-collapse:collapse;min-width:600px}
+.history th,.history td{text-align:left;padding:12px;border-bottom:1px solid #edf0f5;font-size:12px}
+.history th{background:#f7f9fc;color:#526176}
+.table-wrap{overflow-x:auto}
+.pending{background:#fff3d9;color:#946300;padding:5px 9px;border-radius:20px;font-size:10px}
+.empty{color:#8995a6;text-align:center;padding:20px;font-size:13px}
+footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+@media(max-width:650px){.plans{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.container{margin:20px auto}.status-card{align-items:flex-start}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>EduHub Kenya</h2>
+  <a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+<h1>Student Subscription</h1>
+<p class="subtitle">Manage your learning access and renew your EduHub membership.</p>
+
+<div class="notice">
+  This is the subscription interface preview. M-Pesa payments, subscription activation and expiry calculations will only become operational after secure backend integration.
+</div>
+
+<!-- CURRENT STATUS -->
+<section class="status-card">
+  <div>
+    <h3>Current Subscription</h3>
+    <p>Plan: <strong id="currentPlan">Not Activated</strong></p>
+    <p>Expiry date: <strong id="expiryDate">Not available</strong></p>
+    <p>Student account: <strong>Demonstration account</strong></p>
+  </div>
+  <span class="status-pill" id="subscriptionStatus">NOT ACTIVE</span>
+</section>
+
+<!-- SUBSCRIPTION PLANS -->
+<h2 style="color:#123b70;font-size:20px">Available Plans</h2>
+
+<div class="plans">
+
+  <div class="plan">
+    <h3>Undergraduate Membership</h3>
+    <div class="price">KSh 100</div>
+    <div class="duration">Every 4 months</div>
+    <ul>
+      <li>For undergraduate students</li>
+      <li>Diploma and Certificate students</li>
+      <li>Access to student learning resources</li>
+      <li>Community and student services</li>
+      <li>Learning progress features</li>
+    </ul>
+    <button class="choose-plan" data-plan="Undergraduate / Diploma / Certificate" data-price="100" data-duration="4 months">
+      Choose This Plan
+    </button>
+  </div>
+
+  <div class="plan">
+    <h3>Postgraduate Membership</h3>
+    <div class="price">KSh 500</div>
+    <div class="duration">Every semester</div>
+    <ul>
+      <li>For Master's students</li>
+      <li>For PhD students</li>
+      <li>Access to student learning resources</li>
+      <li>Community and student services</li>
+      <li>Learning progress features</li>
+    </ul>
+    <button class="choose-plan" data-plan="Master's / PhD" data-price="500" data-duration="1 semester">
+      Choose This Plan
+    </button>
+  </div>
+
+</div>
+
+<!-- PAYMENT FORM -->
+<section class="section" id="paymentSection">
+
+<h3>Subscription Payment</h3>
+
+<form id="subscriptionForm">
+
+  <div class="form-grid">
+    <div>
+      <label for="studentName">Full Names</label>
+      <input id="studentName" required placeholder="Enter your full names">
+    </div>
+
+    <div>
+      <label for="studentPhone">M-Pesa Phone Number</label>
+      <input id="studentPhone" required type="tel" placeholder="07XXXXXXXX or 2547XXXXXXXX">
+    </div>
+  </div>
+
+  <label for="academicLevel">Academic Level</label>
+  <select id="academicLevel" required>
+    <option value="">Select your academic level</option>
+    <option value="Certificate">Certificate</option>
+    <option value="Diploma">Diploma</option>
+    <option value="Degree">Undergraduate Degree</option>
+    <option value="Masters">Master's</option>
+    <option value="PhD">PhD</option>
+  </select>
+
+  <label for="selectedPlan">Selected Subscription</label>
+  <select id="selectedPlan" required>
+    <option value="">Select a subscription plan</option>
+    <option value="undergraduate">Undergraduate / Diploma / Certificate - KSh 100</option>
+    <option value="postgraduate">Master's / PhD - KSh 500</option>
+  </select>
+
+  <label for="paymentAmount">Amount to Pay</label>
+  <input id="paymentAmount" readonly placeholder="Select a plan first">
+
+  <p class="help">
+    Ensure the M-Pesa number is correct. The final payment must be confirmed by the EduHub payment server before your subscription is activated.
+  </p>
+
+  <button type="submit" class="primary" id="payButton">Continue to M-Pesa Payment</button>
+
+</form>
+
+<p id="paymentMessage" class="help" aria-live="polite"></p>
+
+</section>
+
+<!-- SUBSCRIPTION HISTORY -->
+<section class="section">
+<h3>Subscription History</h3>
+
+<div class="table-wrap">
+<table class="history">
+<thead>
+<tr>
+<th>Date</th>
+<th>Plan</th>
+<th>Amount</th>
+<th>Duration</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="historyTable">
+<tr>
+<td colspan="5" class="empty">No verified subscription records available in this demonstration.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- SUPPORT -->
+<section class="section">
+<h3>Subscription Assistance</h3>
+<p class="help">
+  For subscription and payment assistance, contact EduHub Kenya through WhatsApp.
+  <br><br>
+  <a href="https://wa.me/254799446312" target="_blank" rel="noopener">WhatsApp Support: 0799446312</a>
+</p>
+</section>
+
+</main>
+
+<footer>EduHub Kenya · Student Subscription Management · 2026</footer>
+
+<script>
+const plans = {
+  undergraduate: {
+    name:"Undergraduate / Diploma / Certificate",
+    price:100,
+    duration:"4 months"
+  },
+  postgraduate: {
+    name:"Master's / PhD",
+    price:500,
+    duration:"1 semester"
+  }
+};
+
+const selectedPlan = document.getElementById("selectedPlan");
+const paymentAmount = document.getElementById("paymentAmount");
+const academicLevel = document.getElementById("academicLevel");
+const paymentMessage = document.getElementById("paymentMessage");
+
+function updateAmount() {
+  const plan = plans[selectedPlan.value];
+
+  paymentAmount.value = plan
+    ? "KSh " + plan.price
+    : "";
+}
+
+selectedPlan.addEventListener("change",updateAmount);
+
+document.querySelectorAll(".choose-plan").forEach(button => {
+  button.addEventListener("click",function() {
+    const postgraduate = this.dataset.price === "500";
+
+    selectedPlan.value = postgraduate ? "postgraduate" : "undergraduate";
+    updateAmount();
+
+    document.getElementById("paymentSection").scrollIntoView({
+      behavior:"smooth"
+    });
+  });
+});
+
+// Keep the plan consistent with the student's academic level.
+academicLevel.addEventListener("change",function() {
+  if(this.value === "Masters" || this.value === "PhD") {
+    selectedPlan.value = "postgraduate";
+  } else if(this.value) {
+    selectedPlan.value = "undergraduate";
+  }
+
+  updateAmount();
+});
+
+document.getElementById("subscriptionForm").addEventListener("submit",function(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("studentName").value.trim();
+  const phone = document.getElementById("studentPhone").value.trim();
+  const level = academicLevel.value;
+  const planKey = selectedPlan.value;
+  const plan = plans[planKey];
+
+  if(!name || !phone || !level || !plan) {
+    paymentMessage.textContent = "Please complete all required fields.";
+    return;
+  }
+
+  const phonePattern = /^(?:07|01)\d{8}$|^254(?:7|1)\d{8}$/;
+
+  if(!phonePattern.test(phone)) {
+    paymentMessage.textContent =
+      "Enter a valid Kenyan mobile number, for example 0712345678 or 254712345678.";
+    return;
+  }
+
+  const isPostgraduate = level === "Masters" || level === "PhD";
+
+  if(isPostgraduate && planKey !== "postgraduate") {
+    paymentMessage.textContent =
+      "Master's and PhD students must select the postgraduate plan.";
+    return;
+  }
+
+  if(!isPostgraduate && planKey !== "undergraduate") {
+    paymentMessage.textContent =
+      "Certificate, Diploma and Degree students must select the undergraduate plan.";
+    return;
+  }
+
+  paymentMessage.textContent =
+    "Subscription details validated. M-Pesa STK Push is not connected on this demonstration page. No payment has been initiated and no subscription has been activated.";
+});
+</script>
+
+</body>
+</html>
