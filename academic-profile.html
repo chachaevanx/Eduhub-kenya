@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Academic Profile | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263449}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:950px;margin:28px auto;padding:0 16px}
+h1{color:#123b70;margin:0 0 7px;font-size:26px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
+.notice{background:#fff7e5;border:1px solid #f0dfb5;color:#765b20;padding:13px;border-radius:8px;font-size:12px;line-height:1.6;margin-bottom:20px}
+.section{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:22px;margin-bottom:20px}
+.section h3{color:#123b70;margin:0 0 16px;font-size:17px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6dfeb;border-radius:7px;font-size:13px;background:white}
+input:focus,select:focus,textarea:focus{outline:2px solid #c6dafa;border-color:#1557a5}
+input[readonly]{background:#f3f6fb}
+.primary{width:100%;padding:13px;background:#1557a5;color:white;border:0;border-radius:7px;margin-top:18px;cursor:pointer;font-weight:bold}
+.primary:hover{background:#0d4386}
+.progress-box{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:18px;margin-bottom:20px}
+.progress-header{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:10px}
+.progress{height:9px;background:#e8edf4;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;background:#16845a;width:0;transition:width .2s}
+.help{font-size:12px;color:#718096;line-height:1.7}
+.result{font-size:13px;margin-top:12px;line-height:1.6}
+footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.container{margin:20px auto}.section{padding:16px}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>EduHub Kenya</h2>
+  <a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+<h1>Academic Profile</h1>
+<p class="subtitle">Manage the academic information associated with your EduHub student account.</p>
+
+<div class="notice">
+  Your academic profile helps EduHub organise learning resources, courses and student services according to your institution and programme. Do not enter false academic information.
+</div>
+
+<div class="progress-box">
+  <div class="progress-header">
+    <strong>Academic Profile Completion</strong>
+    <strong id="completionText">0%</strong>
+  </div>
+  <div class="progress">
+    <span id="completionBar"></span>
+  </div>
+  <p class="help" id="completionMessage">Complete your academic details to improve your profile.</p>
+</div>
+
+<form id="academicForm">
+
+<section class="section">
+
+<h3>1. Institution Information</h3>
+
+<label for="institutionType">Institution Type</label>
+<select id="institutionType" required>
+  <option value="">Select institution type</option>
+  <option value="University">University</option>
+  <option value="College">College</option>
+  <option value="TVET">TVET Institution</option>
+  <option value="KMTC">KMTC Institution</option>
+</select>
+
+<label for="institutionName">Institution Name</label>
+<select id="institutionName" required>
+  <option value="">Select institution type first</option>
+</select>
+
+<label for="campus">Campus</label>
+<input id="campus" placeholder="Enter your campus name" required>
+
+<div class="form-grid">
+  <div>
+    <label for="county">County</label>
+    <input id="county" placeholder="Enter county" required>
+  </div>
+
+  <div>
+    <label for="registrationNumber">Registration / Admission Number</label>
+    <input id="registrationNumber" placeholder="Enter your registration number" required>
+  </div>
+</div>
+
+</section>
+
+<section class="section">
+
+<h3>2. Academic Programme</h3>
+
+<label for="academicLevel">Academic Level</label>
+<select id="academicLevel" required>
+  <option value="">Select academic level</option>
+  <option>Certificate</option>
+  <option>Diploma</option>
+  <option>Degree</option>
+  <option>Masters</option>
+  <option>PhD</option>
+</select>
+
+<label for="faculty">Faculty / School</label>
+<input id="faculty" placeholder="Example: Faculty of Engineering" required>
+
+<label for="department">Department</label>
+<input id="department" placeholder="Example: Electrical Engineering" required>
+
+<label for="programme">Programme of Study</label>
+<input id="programme" placeholder="Example: BSc Electrical Engineering" required>
+
+<div class="form-grid">
+  <div>
+    <label for="yearOfStudy">Current Year of Study</label>
+    <select id="yearOfStudy" required>
+      <option value="">Select year</option>
+      <option>Year 1</option>
+      <option>Year 2</option>
+      <option>Year 3</option>
+      <option>Year 4</option>
+      <option>Year 5</option>
+      <option>Year 6</option>
+      <option>Year 7</option>
+      <option>Other</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="studyMode">Mode of Study</label>
+    <select id="studyMode" required>
+      <option value="">Select mode</option>
+      <option>Full-time</option>
+      <option>Part-time</option>
+      <option>Distance Learning</option>
+      <option>Online</option>
+      <option>Evening</option>
+    </select>
+  </div>
+</div>
+
+<div class="form-grid">
+  <div>
+    <label for="academicYear">Academic Year</label>
+    <input id="academicYear" placeholder="Example: 2026/2027" required>
+  </div>
+
+  <div>
+    <label for="semester">Current Semester</label>
+    <select id="semester" required>
+      <option value="">Select semester</option>
+      <option>Semester 1</option>
+      <option>Semester 2</option>
+      <option>Semester 3</option>
+      <option>Trimester 1</option>
+      <option>Trimester 2</option>
+      <option>Trimester 3</option>
+      <option>Not Applicable</option>
+    </select>
+  </div>
+</div>
+
+</section>
+
+<section class="section">
+
+<h3>3. Academic Contact Information</h3>
+
+<div class="form-grid">
+  <div>
+    <label for="academicEmail">Institutional Email</label>
+    <input id="academicEmail" type="email" placeholder="student@institution.ac.ke">
+  </div>
+
+  <div>
+    <label for="academicPhone">Student Phone Number</label>
+    <input id="academicPhone" type="tel" placeholder="07XXXXXXXX">
+  </div>
+</div>
+
+<label for="academicNotes">Additional Academic Information</label>
+<textarea id="academicNotes" rows="4" placeholder="Optional information about your academic programme"></textarea>
+
+<p class="help">
+  Your registration number and academic information should only be accessible to authorised EduHub services and personnel.
+</p>
+
+<button type="submit" class="primary">Save Academic Profile</button>
+
+<div class="result" id="saveResult" aria-live="polite"></div>
+
+</section>
+
+</form>
+
+</main>
+
+<footer>EduHub Kenya · Academic Profile Management · 2026</footer>
+
+<script>
+const institutionsByType = {
+  University: [
+    "Egerton University",
+    "University of Nairobi",
+    "Kenyatta University",
+    "Jomo Kenyatta University of Agriculture and Technology",
+    "Maseno University",
+    "Technical University of Kenya"
+  ],
+  College: [
+    "Kenya Institute of Highways and Building Technology",
+    "Migori Teachers Training College"
+  ],
+  TVET: [
+    "Rift Valley Institute of Science and Technology",
+    "Eldoret National Polytechnic",
+    "Kenya Coast National Polytechnic",
+    "Meru National Polytechnic"
+  ],
+  KMTC: [
+    "Kenya Medical Training College - Nairobi",
+    "Kenya Medical Training College - Nakuru",
+    "Kenya Medical Training College - Migori"
+  ]
+};
+
+const typeSelect = document.getElementById("institutionType");
+const institutionSelect = document.getElementById("institutionName");
+
+typeSelect.addEventListener("change",function() {
+  institutionSelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select institution";
+  institutionSelect.appendChild(placeholder);
+
+  const institutions = institutionsByType[this.value] || [];
+
+  institutions.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    institutionSelect.appendChild(option);
+  });
+
+  const other = document.createElement("option");
+  other.value = "Other";
+  other.textContent = "Other institution - enter manually";
+  institutionSelect.appendChild(other);
+});
+
+institutionSelect.addEventListener("change",function() {
+  if(this.value === "Other") {
+    const custom = prompt("Enter your institution's official name:");
+
+    if(custom && custom.trim()) {
+      const option = document.createElement("option");
+      option.value = custom.trim();
+      option.textContent = custom.trim();
+      option.selected = true;
+      this.insertBefore(option,this.lastElementChild);
+    } else {
+      this.value = "";
+    }
+  }
+});
+
+const form = document.getElementById("academicForm");
+
+const fieldIds = [
+  "institutionType",
+  "institutionName",
+  "campus",
+  "county",
+  "registrationNumber",
+  "academicLevel",
+  "faculty",
+  "department",
+  "programme",
+  "yearOfStudy",
+  "studyMode",
+  "academicYear",
+  "semester"
+];
+
+function updateCompletion() {
+  const completed = fieldIds.filter(id => {
+    return document.getElementById(id).value.trim() !== "";
+  }).length;
+
+  const percentage = Math.round(completed / fieldIds.length * 100);
+
+  document.getElementById("completionText").textContent = percentage + "%";
+  document.getElementById("completionBar").style.width = percentage + "%";
+
+  document.getElementById("completionMessage").textContent =
+    percentage === 100
+      ? "All required academic profile fields are complete."
+      : "You have completed " + completed + " of " + fieldIds.length + " required academic fields.";
+}
+
+fieldIds.forEach(id => {
+  document.getElementById(id).addEventListener("input",updateCompletion);
+  document.getElementById(id).addEventListener("change",updateCompletion);
+});
+
+form.addEventListener("submit",function(event) {
+  event.preventDefault();
+
+  if(!form.reportValidity()) return;
+
+  const profile = {};
+
+  fieldIds.forEach(id => {
+    profile[id] = document.getElementById(id).value.trim();
+  });
+
+  profile.academicEmail = document.getElementById("academicEmail").value.trim();
+  profile.academicPhone = document.getElementById("academicPhone").value.trim();
+  profile.academicNotes = document.getElementById("academicNotes").value.trim();
+
+  try {
+    localStorage.setItem("eduhubAcademicProfile",JSON.stringify(profile));
+
+    document.getElementById("saveResult").textContent =
+      "Academic profile saved in this browser demonstration. It has not yet been submitted to the EduHub server.";
+
+    document.getElementById("saveResult").style.color = "#187344";
+  } catch(error) {
+    document.getElementById("saveResult").textContent =
+      "Unable to save the profile in this browser. Please try again.";
+    document.getElementById("saveResult").style.color = "#b42323";
+  }
+
+  updateCompletion();
+});
+
+// Restore demonstration data saved in this browser.
+try {
+  const saved = JSON.parse(localStorage.getItem("eduhubAcademicProfile") || "null");
+
+  if(saved) {
+    Object.keys(saved).forEach(id => {
+      const element = document.getElementById(id);
+
+      if(element && id !== "institutionName") {
+        element.value = saved[id];
+      }
+    });
+
+    if(saved.institutionType) {
+      typeSelect.dispatchEvent(new Event("change"));
+
+      const optionExists = Array.from(institutionSelect.options)
+        .some(option => option.value === saved.institutionName);
+
+      if(saved.institutionName && !optionExists) {
+        const option = document.createElement("option");
+        option.value = saved.institutionName;
+        option.textContent = saved.institutionName;
+        institutionSelect.insertBefore(option,institutionSelect.lastElementChild);
+      }
+
+      institutionSelect.value = saved.institutionName || "";
+    }
+
+    updateCompletion();
+  }
+} catch(error) {
+  console.log("No saved academic profile available.");
+}
+
+updateCompletion();
+</script>
+
+</body>
+</html>
