@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Content Manager | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#243247}
+header{background:#123b70;color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header p{margin:5px 0 0;color:#dce8f8;font-size:13px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.layout{display:flex;min-height:calc(100vh - 75px)}
+aside{width:235px;background:white;border-right:1px solid #e1e7f0;padding:18px 12px}
+aside button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:13px 12px;margin:3px 0;border-radius:7px;color:#34445a;font-size:14px;cursor:pointer}
+aside button.active,aside button:hover{background:#eaf2ff;color:#1557a5;font-weight:bold}
+main{flex:1;padding:25px;min-width:0}
+h1{font-size:25px;margin:0 0 8px;color:#123b70}
+.subtitle{color:#66758a;font-size:14px;margin:0 0 22px}
+.section{display:none}
+.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px;margin:20px 0}
+.card,.panel{background:white;border:1px solid #e5eaf2;border-radius:11px;padding:18px;box-shadow:0 3px 12px #102b4d08}
+.card small{color:#6c7a90}
+.card h2{font-size:27px;margin:10px 0;color:#1557a5}
+.panel{margin-bottom:18px}
+.panel h3{margin:0 0 15px;color:#123b70}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e8edf4;font-size:13px}
+th{background:#f5f8fc;color:#40516a}
+.table-wrap{overflow-x:auto}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff3d8;color:#895d00;font-size:11px}
+.approved{background:#e2f6e9;color:#176b39}
+.rejected{background:#ffe6e6;color:#a52b2b}
+button,.btn{cursor:pointer}
+.action{border:0;border-radius:6px;padding:8px 10px;margin:2px;font-size:12px}
+.approve{background:#e2f6e9;color:#176b39}
+.reject{background:#ffe6e6;color:#a52b2b}
+.view{background:#eaf2ff;color:#1557a5}
+.primary{background:#1557a5;color:white;border:0;padding:11px 16px;border-radius:7px}
+.secondary{background:#edf2f8;color:#31445d;border:0;padding:11px 16px;border-radius:7px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:bold;color:#43536a}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d5deea;border-radius:7px;font-size:14px;background:white}
+textarea{min-height:95px;resize:vertical}
+.notice{padding:13px;background:#fff7e5;border:1px solid #f1dca7;border-radius:8px;color:#755719;font-size:13px;line-height:1.6;margin-bottom:18px}
+.empty{color:#718096;font-size:13px;padding:15px 0}
+.profile{display:flex;align-items:center;gap:14px}
+.avatar{width:48px;height:48px;border-radius:50%;background:#eaf2ff;color:#1557a5;display:grid;place-items:center;font-weight:bold}
+footer{text-align:center;color:#8491a4;padding:20px;font-size:12px}
+@media(max-width:760px){
+.layout{display:block}
+aside{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #e1e7f0;padding:8px}
+aside button{white-space:nowrap;width:auto;flex-shrink:0}
+main{padding:17px}
+form{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+header{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h2>EduHub Kenya</h2>
+    <p>Content Management Centre</p>
+  </div>
+  <a href="admin-dashboard.html">Admin Dashboard</a>
+</header>
+
+<div class="layout">
+
+<aside>
+  <button class="active" data-section="overview">Overview</button>
+  <button data-section="pending">Pending Resources</button>
+  <button data-section="library">Content Library</button>
+  <button data-section="courses">Manage Courses</button>
+  <button data-section="lessons">Lessons</button>
+  <button data-section="assessments">Quizzes & Assessments</button>
+  <button data-section="certificates">Certificates</button>
+  <button data-section="screening">AI Screening</button>
+  <button data-section="activity">Activity Reports</button>
+  <button data-section="profile">My Profile</button>
+</aside>
+
+<main>
+
+<!-- OVERVIEW -->
+<section class="section active" id="overview">
+  <h1>Content Manager Overview</h1>
+  <p class="subtitle">Manage educational materials and learning content on EduHub Kenya.</p>
+
+  <div class="notice">
+    <strong>Role reminder:</strong> Content Managers handle learning resources and educational content only. Student accounts, M-Pesa payments, subscriptions and global platform settings are restricted to authorised administrators.
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <small>Pending Resources</small>
+      <h2 id="pendingCount">3</h2>
+      <small>Demo records</small>
+    </div>
+    <div class="card">
+      <small>Published Resources</small>
+      <h2 id="publishedCount">12</h2>
+      <small>Demo records</small>
+    </div>
+    <div class="card">
+      <small>Short Courses</small>
+      <h2 id="courseCount">6</h2>
+      <small>Sample courses</small>
+    </div>
+    <div class="card">
+      <small>Lessons</small>
+      <h2 id="lessonCount">18</h2>
+      <small>Sample lessons</small>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Content Management Responsibilities</h3>
+    <ul>
+      <li>Review student-submitted learning resources.</li>
+      <li>Approve or reject resource contributions.</li>
+      <li>Organise resources by institution, faculty and programme.</li>
+      <li>Create and update short courses and lessons.</li>
+      <li>Prepare quizzes and assessments.</li>
+      <li>Review AI screening flags before publication.</li>
+      <li>Monitor educational content quality.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PENDING RESOURCES -->
+<section class="section" id="pending">
+  <h1>Pending Resources</h1>
+  <p class="subtitle">Review learning materials submitted by students.</p>
+
+  <div class="panel">
+    <div class="notice">These are sample submissions for interface demonstration. Actual student uploads will appear after backend integration.</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Resource</th>
+            <th>Category</th>
+            <th>Institution</th>
+            <th>Submitted By</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="pendingTable">
+          <tr>
+            <td>Electrical Machines Notes</td>
+            <td>Lecture Notes</td>
+            <td>University</td>
+            <td>Student A</td>
+            <td><span class="status">Pending</span></td>
+            <td>
+              <button class="action view" data-action="preview">Preview</button>
+              <button class="action approve" data-action="approve">Approve</button>
+              <button class="action reject" data-action="reject">Reject</button>
+            </td>
+          </tr>
+          <tr>
+            <td>Engineering Mathematics II</td>
+            <td>Past Papers</td>
+            <td>University</td>
+            <td>Student B</td>
+            <td><span class="status">Pending</span></td>
+            <td>
+              <button class="action view" data-action="preview">Preview</button>
+              <button class="action approve" data-action="approve">Approve</button>
+              <button class="action reject" data-action="reject">Reject</button>
+            </td>
+          </tr>
+          <tr>
+            <td>Computer Programming Guide</td>
+            <td>Study Guide</td>
+            <td>College</td>
+            <td>Student C</td>
+            <td><span class="status">Pending</span></td>
+            <td>
+              <button class="action view" data-action="preview">Preview</button>
+              <button class="action approve" data-action="approve">Approve</button>
+              <button class="action reject" data-action="reject">Reject</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENT LIBRARY -->
+<section class="section" id="library">
+  <h1>Content Library</h1>
+  <p class="subtitle">Organise published educational materials.</p>
+
+  <div class="panel">
+    <div class="field">
+      <label for="resourceSearch">Search resources</label>
+      <input id="resourceSearch" placeholder="Search by resource title or category...">
+    </div>
+    <br>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Resource</th>
+            <th>Category</th>
+            <th>Academic Level</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="libraryTable">
+          <tr><td>Introduction to Python</td><td>Study Guide</td><td>Certificate</td><td><span class="status approved">Published</span></td></tr>
+          <tr><td>Power Systems Notes</td><td>Lecture Notes</td><td>Degree</td><td><span class="status approved">Published</span></td></tr>
+          <tr><td>Research Methods</td><td>Research Material</td><td>Masters</td><td><span class="status approved">Published</span></td></tr>
+          <tr><td>Database Management</td><td>Lecture Notes</td><td>Diploma</td><td><span class="status approved">Published</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section class="section" id="courses">
+  <h1>Manage Short Courses</h1>
+  <p class="subtitle">Create and organise EduHub Kenya short courses.</p>
+
+  <div class="panel">
+    <h3>Create a Course</h3>
+    <form id="courseForm">
+      <div class="field full">
+        <label for="courseTitle">Course Title</label>
+        <input id="courseTitle" required placeholder="e.g. Introduction to Web Design">
+      </div>
+      <div class="field">
+        <label for="courseCategory">Category</label>
+        <select id="courseCategory" required>
+          <option value="">Select category</option>
+          <option>Computer Packages</option>
+          <option>Programming</option>
+          <option>Artificial Intelligence</option>
+          <option>Data Science</option>
+          <option>Digital Skills</option>
+          <option>Engineering</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="courseLevel">Course Level</label>
+        <select id="courseLevel">
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="courseDescription">Course Description</label>
+        <textarea id="courseDescription" required placeholder="Describe what students will learn..."></textarea>
+      </div>
+      <div class="field full">
+        <button class="primary" type="submit">Add Course Preview</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Course List</h3>
+    <ul id="courseList">
+      <li>Computer Packages</li>
+      <li>Python Programming</li>
+      <li>Web Design and Development</li>
+      <li>Introduction to Artificial Intelligence</li>
+      <li>Data Science with Python</li>
+      <li>Digital Marketing</li>
+    </ul>
+  </div>
+</section>
+
+<!-- LESSONS -->
+<section class="section" id="lessons">
+  <h1>Manage Lessons</h1>
+  <p class="subtitle">Prepare course learning materials and lesson content.</p>
+
+  <div class="panel">
+    <h3>Add a Lesson Preview</h3>
+    <form id="lessonForm">
+      <div class="field full">
+        <label for="lessonCourse">Course</label>
+        <select id="lessonCourse">
+          <option>Computer Packages</option>
+          <option>Python Programming</option>
+          <option>Web Design and Development</option>
+          <option>Introduction to Artificial Intelligence</option>
+          <option>Data Science with Python</option>
+          <option>Digital Marketing</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="lessonTitle">Lesson Title</label>
+        <input id="lessonTitle" required placeholder="Enter lesson title">
+      </div>
+      <div class="field full">
+        <label for="lessonContent">Lesson Content</label>
+        <textarea id="lessonContent" required placeholder="Write the lesson content..."></textarea>
+      </div>
+      <div class="field full">
+        <label for="lessonVideo">Optional Video URL</label>
+        <input id="lessonVideo" type="url" placeholder="https://...">
+      </div>
+      <div class="field full">
+        <button class="primary" type="submit">Add Lesson Preview</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Lesson Previews</h3>
+    <div id="lessonList" class="empty">No new lesson previews added in this session.</div>
+  </div>
+</section>
+
+<!-- ASSESSMENTS -->
+<section class="section" id="assessments">
+  <h1>Quizzes & Assessments</h1>
+  <p class="subtitle">Prepare assessments for students enrolled in short courses.</p>
+
+  <div class="panel">
+    <h3>Create a Quiz Question Preview</h3>
+    <form id="quizForm">
+      <div class="field full">
+        <label for="quizCourse">Course</label>
+        <select id="quizCourse">
+          <option>Computer Packages</option>
+          <option>Python Programming</option>
+          <option>Web Design and Development</option>
+          <option>Introduction to Artificial Intelligence</option>
+          <option>Data Science with Python</option>
+          <option>Digital Marketing</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="quizQuestion">Question</label>
+        <textarea id="quizQuestion" required placeholder="Enter the assessment question"></textarea>
+      </div>
+      <div class="field">
+        <label for="optionA">Option A</label>
+        <input id="optionA" required>
+      </div>
+      <div class="field">
+        <label for="optionB">Option B</label>
+        <input id="optionB" required>
+      </div>
+      <div class="field">
+        <label for="optionC">Option C</label>
+        <input id="optionC" required>
+      </div>
+      <div class="field">
+        <label for="optionD">Option D</label>
+        <input id="optionD" required>
+      </div>
+      <div class="field full">
+        <label for="correctAnswer">Correct Answer</label>
+        <select id="correctAnswer">
+          <option value="A">Option A</option>
+          <option value="B">Option B</option>
+          <option value="C">Option C</option>
+          <option value="D">Option D</option>
+        </select>
+      </div>
+      <div class="field full">
+        <button class="primary" type="submit">Create Question Preview</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Prepared Questions</h3>
+    <div id="quizList" class="empty">No question previews added in this session.</div>
+  </div>
+</section>
+
+<!-- CERTIFICATES -->
+<section class="section" id="certificates">
+  <h1>Certificates</h1>
+  <p class="subtitle">Review certificate eligibility rules for short courses.</p>
+
+  <div class="notice">
+    Students should attain at least <strong>70%</strong> in the required course assessments to qualify for a certificate. Certificate download is planned at KSh100, subject to verified payment.
+  </div>
+
+  <div class="panel">
+    <h3>Certificate Rules</h3>
+    <ul>
+      <li>Student must complete the required course lessons.</li>
+      <li>Student must complete the required assessments.</li>
+      <li>Minimum assessment score: 70%.</li>
+      <li>Certificate must have a unique verification number.</li>
+      <li>Certificate payment must be confirmed before paid download.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h3>Certificate Records</h3>
+    <p class="empty">Actual student eligibility and certificate records will appear after backend integration.</p>
+  </div>
+</section>
+
+<!-- AI SCREENING -->
+<section class="section" id="screening">
+  <h1>AI Content Screening</h1>
+  <p class="subtitle">Review automated content quality and relevance checks.</p>
+
+  <div class="notice">
+    AI screening is planned to assist Content Managers. It will not independently publish or permanently reject student contributions.
+  </div>
+
+  <div class="panel">
+    <h3>Planned Screening Checks</h3>
+    <ul>
+      <li>Relevance to the selected academic subject.</li>
+      <li>Duplicate or substantially similar documents.</li>
+      <li>Document readability and completeness.</li>
+      <li>Incorrect category or academic level.</li>
+      <li>Potentially harmful or inappropriate material.</li>
+      <li>Quality flags for human review.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h3>Screening Queue</h3>
+    <p class="empty">No live AI screening results are available yet. AI integration will be added through the backend.</p>
+  </div>
+</section>
+
+<!-- ACTIVITY -->
+<section class="section" id="activity">
+  <h1>Activity Reports</h1>
+  <p class="subtitle">Monitor content management activities.</p>
+
+  <div class="panel">
+    <h3>Activity Summary</h3>
+    <p>Resource approvals: <strong>Not connected</strong></p>
+    <p>Course updates: <strong>Not connected</strong></p>
+    <p>Lesson updates: <strong>Not connected</strong></p>
+    <p>AI screening records: <strong>Not connected</strong></p>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section class="section" id="profile">
+  <h1>My Profile</h1>
+  <p class="subtitle">Content Manager account information.</p>
+
+  <div class="panel">
+    <div class="profile">
+      <div class="avatar">CM</div>
+      <div>
+        <strong>Content Manager</strong>
+        <p class="empty">EduHub Kenya Content Team</p>
+      </div>
+    </div>
+    <hr style="border:0;border-top:1px solid #e8edf4;margin:20px 0">
+    <p><strong>Role:</strong> Content Manager</p>
+    <p><strong>Permissions:</strong> Educational content management</p>
+    <p><strong>Restricted:</strong> Payments, student account administration and global settings</p>
+    <p class="empty">Your actual profile will load after account authentication is connected.</p>
+  </div>
+</section>
+
+<footer>EduHub Kenya · Content Management Centre · 2026</footer>
+
+</main>
+</div>
+
+<script>
+const navButtons = document.querySelectorAll("aside button");
+const sections = document.querySelectorAll(".section");
+
+function showSection(id) {
+  sections.forEach(section => {
+    section.classList.toggle("active", section.id === id);
+  });
+
+  navButtons.forEach(button => {
+    button.classList.toggle("active", button.dataset.section === id);
+  });
+
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+navButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    showSection(button.dataset.section);
+  });
+});
+
+// Demo resource approval and rejection
+document.getElementById("pendingTable").addEventListener("click", function(event) {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  const row = button.closest("tr");
+  const statusCell = row.querySelector(".status");
+  const action = button.dataset.action;
+
+  if (action === "preview") {
+    alert("Preview is a demonstration. Actual uploaded documents will be viewable after secure file storage is connected.");
+    return;
+  }
+
+  if (action === "approve" || action === "reject") {
+    const approved = action === "approve";
+    statusCell.textContent = approved ? "Approved (Demo)" : "Rejected (Demo)";
+    statusCell.className = "status " + (approved ? "approved" : "rejected");
+
+    row.querySelectorAll("button").forEach(btn => btn.disabled = true);
+
+    alert("Demo only. This decision has not been saved to the EduHub database.");
+
+    document.getElementById("pendingCount").textContent =
+      Math.max(0, Number(document.getElementById("pendingCount").textContent) - 1);
+
+    if (approved) {
+      document.getElementById("publishedCount").textContent =
+        Number(document.getElementById("pu
+blishedCount").textContent) + 1;
+    }
+  }
+});
+
+// Safe text helper
+function addTextElement(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.appendChild(element);
+}
+
+// Course preview
+document.getElementById("courseForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const title = document.getElementById("courseTitle").value.trim();
+  const category = document.getElementById("courseCategory").value;
+  const level = document.getElementById("courseLevel").value;
+  const description = document.getElementById("courseDescription").value.trim();
+
+  if (!title || !category || !description) return;
+
+  const item = document.createElement("li");
+  item.textContent = title + " — " + category + " — " + level;
+  document.getElementById("courseList").appendChild(item);
+
+  document.getElementById("courseCount").textContent =
+    Number(document.getElementById("courseCount").textContent) + 1;
+
+  alert("Course preview added in this browser session only. It has not been published.");
+  this.reset();
+});
+
+// Lesson preview
+document.getElementById("lessonForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const course = document.getElementById("lessonCourse").value;
+  const title = document.getElementById("lessonTitle").value.trim();
+  const content = document.getElementById("lessonContent").value.trim();
+  const video = document.getElementById("lessonVideo").value.trim();
+
+  if (!title || !content) return;
+
+  const list = document.getElementById("lessonList");
+
+  if (list.classList.contains("empty")) {
+    list.textContent = "";
+    list.classList.remove("empty");
+  }
+
+  const item = document.createElement("div");
+  item.className = "panel";
+
+  addTextElement(item, "strong", title);
+  addTextElement(item, "p", "Course: " + course);
+  addTextElement(item, "p", content);
+
+  if (video) {
+    addTextElement(item, "p", "Video URL: " + video);
+  }
+
+  list.appendChild(item);
+
+  document.getElementById("lessonCount").textContent =
+    Number(document.getElementById("lessonCount").textContent) + 1;
+
+  alert("Lesson preview added in this browser session only. It has not been saved.");
+  this.reset();
+});
+
+// Quiz preview
+document.getElementById("quizForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const course = document.getElementById("quizCourse").value;
+  const question = document.getElementById("quizQuestion").value.trim();
+  const correct = document.getElementById("correctAnswer").value;
+
+  const options = [
+    document.getElementById("optionA").value.trim(),
+    document.getElementById("optionB").value.trim(),
+    document.getElementById("optionC").value.trim(),
+    document.getElementById("optionD").value.trim()
+  ];
+
+  if (!question || options.some(option => !option)) return;
+
+  const list = document.getElementById("quizList");
+
+  if (list.classList.contains("empty")) {
+    list.textContent = "";
+    list.classList.remove("empty");
+  }
+
+  const item = document.createElement("div");
+  item.className = "panel";
+
+  addTextElement(item, "strong", question);
+  addTextElement(item, "p", "Course: " + course);
+
+  options.forEach((option, index) => {
+    addTextElement(item, "p", String.fromCharCode(65 + index) + ". " + option);
+  });
+
+  addTextElement(item, "p", "Correct answer: Option " + correct);
+
+  list.appendChild(item);
+
+  alert("Question preview created. It has not been saved.");
+  this.reset();
+});
+
+// Resource library search
+document.getElementById("resourceSearch").addEventListener("input", function() {
+  const query = this.value.toLowerCase();
+
+  document.querySelectorAll("#libraryTable tr").forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(query) ? "" : "none";
+  });
+});
+
+</script>
+
+</body>
+</html>
