@@ -1,4 +1,5 @@
 const express = require("express");
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const path = require("path");
@@ -37,7 +38,49 @@ const allowedTypes = {
     ".jpeg": ["image/jpeg"],
     ".png": ["image/png"]
 };
+/* =========================================
+   REPORT ACCESS SECURITY
+========================================= */
 
+const MAX_GENERATION_ATTEMPTS = 2;
+
+function createReportAccessToken() {
+    return crypto.randomBytes(32).toString("hex");
+}
+
+function hashReportAccessToken(token) {
+    return crypto
+        .createHash("sha256")
+        .update(token)
+        .digest("hex");
+}
+
+function verifyReportAccessToken(token, storedHash) {
+    if (
+        typeof token !== "string" ||
+        typeof storedHash !== "string"
+    ) {
+        return false;
+    }
+
+    const suppliedHash = Buffer.from(
+        hashReportAccessToken(token),
+        "hex"
+    );
+
+    const expectedHash = Buffer.from(
+        storedHash,
+        "hex"
+    );
+
+    return (
+        suppliedHash.length === expectedHash.length &&
+        crypto.timingSafeEqual(
+            suppliedHash,
+            expectedHash
+        )
+    );
+}
 /* =========================================
    OPTIONAL STUDENT AUTHENTICATION
 ========================================= */
