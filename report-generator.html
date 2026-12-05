@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,6 +21,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-ra
 textarea{min-height:120px;resize:vertical}
 button{background:#087443;color:white;border:0;border-radius:8px;padding:13px 18px;font-size:16px;font-weight:bold;margin-top:18px;width:100%;cursor:pointer}
 button:disabled{background:#78988a;cursor:not-allowed}
+#retryButton{background:#0756a0;display:none}
 .note{background:#edf5ff;padding:13px;border-radius:8px;line-height:1.5}
 .small-note{font-size:13px;color:#64748b;line-height:1.5}
 .file-list{font-size:13px;color:#475569;margin-top:7px;line-height:1.6;overflow-wrap:anywhere}
@@ -30,6 +32,7 @@ button:disabled{background:#78988a;cursor:not-allowed}
 .preview-box h2{margin-top:0}
 #previewContent{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:14px}
 .preview-note{background:#fff7e6;padding:12px;border-radius:8px;font-size:13px;line-height:1.5}
+#reportDetails{white-space:pre-line;line-height:1.6}
 .back{display:inline-block;margin-top:18px;color:#0756a0;text-decoration:none}
 footer{text-align:center;padding:22px;color:#64748b}
 </style>
@@ -112,6 +115,10 @@ Submit and Generate Report
 
 </form>
 
+<button type="button" id="retryButton">
+Retry AI Generation
+</button>
+
 <div id="result" aria-live="polite"></div>
 
 <section id="previewBox" class="preview-box">
@@ -137,9 +144,18 @@ will only be available after successful payment confirmation.
 <script>
 const API_URL = "https://eduhub-kenya.onrender.com";
 
+/*
+ * This is the most recent request that failed during the
+ * previous test. Its token is only available if the same
+ * browser session still contains it.
+ */
+const KNOWN_FAILED_REQUEST_ID =
+    "be17f9c2-5f2c-463c-9772-b521d1670df2";
+
 const form = document.getElementById("reportForm");
 const result = document.getElementById("result");
 const submitButton = document.getElementById("submitButton");
+const retryButton = document.getElementById("retryButton");
 
 const referencesInput = document.getElementById("references");
 const dataInput = document.getElementById("dataFiles");
@@ -147,6 +163,10 @@ const dataInput = document.getElementById("dataFiles");
 const previewBox = document.getElementById("previewBox");
 const previewContent = document.getElementById("previewContent");
 const reportDetails = document.getElementById("reportDetails");
+
+let currentRequestId = null;
+let currentAccessToken = null;
+let isGenerating = false;
 
 function getStudentToken(){
     return localStorage.getItem("eduhub_token") ||
@@ -161,7 +181,6 @@ function showMessage(message,type){
     result.className = type;
     result.textContent = message;
     result.style.display = "block";
-    result.scrollIntoView({behavior:"smooth"});
 }
 
 function showFiles(input,container){
@@ -180,12 +199,65 @@ function showFiles(input,container){
 }
 
 referencesInput.addEventListener("change",function(){
-    showFiles(referencesInput,document.getElementById("referenceList"));
+    showFiles(
+        referencesInput,
+        document.getElementById("referenceList")
+    );
 });
 
 dataInput.addEventListener("change",function(){
-    showFiles(dataInput,document.getElementById("dataList"));
+    showFiles(
+        dataInput,
+        document.getElementById("dataList")
+    );
 });
+
+function saveRequest(requestId,accessToken){
+    currentRequestId = requestId;
+    currentAccessToken = accessToken;
+
+    sessionStorage.setItem(
+        "eduhub_report_last_id",
+        requestId
+    );
+
+    sessionStorage.setItem(
+        "eduhub_report_access_" + requestId,
+        accessToken
+    );
+
+    retryButton.style.display = "block";
+}
+
+function restoreSavedRequest(){
+
+    let requestId =
+        sessionStorage.getItem("eduhub_report_last_id");
+
+    if(!requestId){
+        requestId = KNOWN_FAILED_REQUEST_ID;
+    }
+
+    const accessToken = sessionStorage.getItem(
+        "eduhub_report_access_" + requestId
+    );
+
+    if(!accessToken){
+        return;
+    }
+
+    currentRequestId = requestId;
+    currentAccessToken = accessToken;
+
+    retryButton.style.display = "block";
+
+    showMessage(
+        "A previously submitted report was found.\n\n" +
+        "Request ID: " + requestId +
+        "\n\nYou can retry AI generation without submitting another report.",
+        "success"
+    );
+}
 
 async function generateReport(reportId,accessToken){
 
@@ -200,11 +272,20 @@ async function generateReport(reportId,accessToken){
         }
     );
 
-    const data = await response.json();
+    let data;
+
+    try{
+        data = await response.json();
+    }catch(error){
+        throw new Error(
+            "The backend returned an unreadable response. Check Render logs."
+        );
+    }
 
     if(!response.ok){
         throw new Error(
-            data.error || "AI report generation failed."
+            data.error ||
+            "AI report generation failed. Please try again."
         );
     }
 
@@ -222,7 +303,7 @@ function displayPreview(data,request){
 
     if(!preview){
         throw new Error(
-            "The AI endpoint responded, but no preview content was returned. Please check the backend response."
+            "The AI endpoint responded, but no preview content was returned."
         );
     }
 
@@ -258,6 +339,84 @@ function displayPreview(data,request){
     previewBox.style.display = "block";
     previewBox.scrollIntoView({behavior:"smooth"});
 }
+
+async function runGeneration(){
+
+    if(isGenerating){
+        return;
+    }
+
+    if(!currentRequestId || !currentAccessToken){
+        showMessage(
+            "No saved report request and secure access token were found. Submit your report first.",
+            "error"
+        );
+        return;
+    }
+
+    isGenerating = true;
+    retryButton.disabled = true;
+    submitButton.disabled = true;
+    retryButton.textContent = "AI is generating your report...";
+
+    previewBox.style.display = "none";
+
+    showMessage(
+        "AI is analysing your saved report request.\n\n" +
+        "Request ID: " + currentRequestId +
+        "\n\nPlease wait.",
+        "success"
+    );
+
+    try{
+
+        const generationData = await generateReport(
+            currentRequestId,
+            currentAccessToken
+        );
+
+        displayPreview(
+            generationData,
+            {
+                id:currentRequestId,
+                status:generationData.status || "generated",
+                page_count:generationData.page_count,
+                amount_kes:generationData.amount_kes
+            }
+        );
+
+        showMessage(
+            "Your AI report has been generated successfully.\n\n" +
+            "Your free preview is displayed below. The complete PDF remains locked until payment is confirmed.",
+            "success"
+        );
+
+        retryButton.style.display = "none";
+
+    }catch(error){
+
+        showMessage(
+            "AI generation did not complete.\n\n" +
+            error.message +
+            "\n\nYour saved request ID is:\n" +
+            currentRequestId +
+            "\n\nYou can retry without submitting another report.",
+            "error"
+        );
+
+        retryButton.style.display = "block";
+
+    }finally{
+
+        isGenerating = false;
+        retryButton.disabled = false;
+        retryButton.textContent = "Retry AI Generation";
+        submitButton.disabled = false;
+
+    }
+}
+
+retryButton.addEventListener("click",runGeneration);
 
 form.addEventListener("submit",async function(event){
 
@@ -310,12 +469,11 @@ form.addEventListener("submit",async function(event){
 
     submitButton.disabled = true;
     submitButton.textContent = "Uploading report materials...";
+    retryButton.style.display = "none";
     result.style.display = "none";
     previewBox.style.display = "none";
 
     try{
-
-        // STEP 1: Submit the report and files.
 
         const submitResponse = await fetch(
             API_URL + "/api/reports/submit",
@@ -326,7 +484,15 @@ form.addEventListener("submit",async function(event){
             }
         );
 
-        const submitData = await submitResponse.json();
+        let submitData;
+
+        try{
+            submitData = await submitResponse.json();
+        }catch(error){
+            throw new Error(
+                "The backend returned an unreadable submission response."
+            );
+        }
 
         if(!submitResponse.ok){
             throw new Error(
@@ -348,18 +514,19 @@ form.addEventListener("submit",async function(event){
             submitData.access_token;
 
         if(!accessToken){
-            throw new Error(
-                "Your report was saved, but the secure generation token was not returned. Contact support and provide request ID: " +
-                request.id
+            currentRequestId = request.id;
+
+            showMessage(
+                "Your report was saved, but the secure generation token was not returned.\n\nRequest ID: " +
+                request.id +
+                "\n\nDo not submit the report again. Contact support.",
+                "error"
             );
+
+            return;
         }
 
-        // Keep the private access token in this browser session.
-
-        sessionStorage.setItem(
-            "eduhub_report_access_" + request.id,
-            accessToken
-        );
+        saveRequest(request.id,accessToken);
 
         const uploaded = submitData.uploaded_files || {};
 
@@ -368,48 +535,24 @@ form.addEventListener("submit",async function(event){
             "Request ID: " + request.id + "\n" +
             "Reference documents: " + (uploaded.references || 0) + "\n" +
             "Data files: " + (uploaded.data_files || 0) + "\n\n" +
-            "Your materials are being prepared for AI analysis...",
+            "Preparing your report for AI generation...",
             "success"
         );
 
-        // STEP 2: Generate the report.
+        await runGeneration();
 
-        submitButton.textContent = "AI is generating your report...";
+        if(previewBox.style.display === "block"){
+            form.reset();
 
-        showMessage(
-            "Your report has been saved.\n\n" +
-            "Request ID: " + request.id +
-            "\n\nAI is now analysing your instructions and uploaded materials. Please wait.",
-            "success"
-        );
-
-        const generationData = await generateReport(
-            request.id,
-            accessToken
-        );
-
-        // STEP 3: Display the free preview.
-
-        displayPreview(generationData,request);
-
-        showMessage(
-            "Your AI report has been generated successfully.\n\n" +
-            "Your free preview is displayed below. The full PDF remains locked until payment is confirmed.",
-            "success"
-        );
-
-        // Clear the form only after successful generation.
-
-        form.reset();
-
-        document.getElementById("referenceList").textContent = "";
-        document.getElementById("dataList").textContent = "";
+            document.getElementById("referenceList").textContent = "";
+            document.getElementById("dataList").textContent = "";
+        }
 
     }catch(error){
 
         showMessage(
             error.message +
-            "\n\nIf your report was already submitted, keep the request ID shown above. Do not repeatedly submit the same report.",
+            "\n\nIf your report was already submitted, do not repeatedly submit it.",
             "error"
         );
 
@@ -421,6 +564,9 @@ form.addEventListener("submit",async function(event){
     }
 
 });
+
+/* Restore a previously saved request when this page is reopened. */
+restoreSavedRequest();
 </script>
 
 </body>
