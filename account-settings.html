@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Account Settings | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#253247}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1100px;margin:28px auto;padding:0 17px}
+h1{color:#123b70;margin:0 0 8px;font-size:26px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start}
+.sidebar,.panel{background:white;border:1px solid #e3e9f2;border-radius:11px;padding:18px;box-shadow:0 3px 12px #102b4d08}
+.sidebar button{width:100%;display:block;text-align:left;border:0;background:transparent;padding:13px;border-radius:7px;color:#40516a;cursor:pointer;margin-bottom:4px;font-size:14px}
+.sidebar button.active,.sidebar button:hover{background:#eaf2ff;color:#1557a5;font-weight:bold}
+.panel{margin-bottom:17px}
+.panel h3{color:#123b70;margin:0 0 16px}
+.tab{display:none}
+.tab.active{display:block}
+form{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:bold;color:#43536a}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d6dfeb;border-radius:7px;font-size:14px;background:white}
+textarea{min-height:85px;resize:vertical}
+.primary,.secondary,.danger{border:0;border-radius:7px;padding:12px 17px;cursor:pointer}
+.primary{background:#1557a5;color:white}
+.secondary{background:#edf2f8;color:#34445a}
+.danger{background:#fff0f0;color:#a52b2b;border:1px solid #ffd5d5}
+.profile{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.avatar{width:65px;height:65px;border-radius:50%;background:#eaf2ff;color:#1557a5;display:grid;place-items:center;font-size:23px;font-weight:bold}
+.profile small{color:#718096}
+.notice{background:#fff7e5;border:1px solid #f0dfb5;color:#765b20;padding:13px;border-radius:8px;font-size:13px;line-height:1.6;margin-bottom:17px}
+.success{background:#e6f7ec;color:#176b39;padding:12px;border-radius:7px;font-size:13px;display:none;margin-top:12px}
+.check-row{display:flex;gap:10px;align-items:flex-start;margin:13px 0;font-size:14px}
+.check-row input{width:auto;margin-top:3px}
+footer{text-align:center;padding:25px;color:#8995a6;font-size:12px}
+hr{border:0;border-top:1px solid #e8edf4;margin:20px 0}
+@media(max-width:700px){
+.layout{grid-template-columns:1fr}
+.sidebar{display:flex;overflow-x:auto;gap:5px;padding:8px}
+.sidebar button{white-space:nowrap;width:auto;flex-shrink:0;margin:0}
+form{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.container{margin:20px auto}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>EduHub Kenya</h2>
+  <a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+<h1>Account Settings</h1>
+<p class="subtitle">Manage your personal information, academic profile and account preferences.</p>
+
+<div class="layout">
+
+<nav class="sidebar">
+  <button class="active" data-tab="profile">Personal Profile</button>
+  <button data-tab="academic">Academic Information</button>
+  <button data-tab="security">Password & Security</button>
+  <button data-tab="notifications">Notifications</button>
+  <button data-tab="privacy">Privacy Settings</button>
+  <button data-tab="account">Account Management</button>
+</nav>
+
+<main>
+
+<!-- PERSONAL PROFILE -->
+<section class="tab active" id="profile">
+
+<div class="panel">
+  <div class="profile">
+    <div class="avatar" id="avatar">ST</div>
+    <div>
+      <strong id="displayName">EduHub Student</strong><br>
+      <small>Student Account</small>
+    </div>
+  </div>
+
+  <h3>Personal Information</h3>
+
+  <form id="profileForm">
+    <div class="field">
+      <label for="firstName">First Name</label>
+      <input id="firstName" required placeholder="First name">
+    </div>
+
+    <div class="field">
+      <label for="lastName">Last Name</label>
+      <input id="lastName" required placeholder="Last name">
+    </div>
+
+    <div class="field">
+      <label for="email">Email Address</label>
+      <input id="email" type="email" required placeholder="example@email.com">
+    </div>
+
+    <div class="field">
+      <label for="phone">Phone Number</label>
+      <input id="phone" type="tel" placeholder="07XXXXXXXX">
+    </div>
+
+    <div class="field">
+      <label for="county">County</label>
+      <select id="county">
+        <option value="">Select county</option>
+        <option>Nairobi</option>
+        <option>Nakuru</option>
+        <option>Migori</option>
+        <option>Kisumu</option>
+        <option>Mombasa</option>
+        <option>Kiambu</option>
+        <option>Uasin Gishu</option>
+        <option>Nyeri</option>
+        <option>Meru</option>
+        <option>Kakamega</option>
+        <option>Machakos</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="gender">Gender (Optional)</label>
+      <select id="gender">
+        <option value="">Prefer not to say</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="field full">
+      <label for="bio">About Me</label>
+      <textarea id="bio" placeholder="Write a short introduction about yourself..."></textarea>
+    </div>
+
+    <div class="field full">
+      <button class="primary" type="submit">Save Profile Preview</button>
+    </div>
+  </form>
+
+  <div class="success" id="profileMessage"></div>
+</div>
+
+</section>
+
+<!-- ACADEMIC INFORMATION -->
+<section class="tab" id="academic">
+
+<div class="panel">
+  <h3>Academic Information</h3>
+
+  <form id="academicForm">
+
+    <div class="field">
+      <label for="institutionType">Institution Type</label>
+      <select id="institutionType">
+        <option value="">Select institution type</option>
+        <option>University</option>
+        <option>College</option>
+        <option>TVET</option>
+        <option>KMTC</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="institution">Institution Name</label>
+      <input id="institution" placeholder="Enter institution name">
+    </div>
+
+    <div class="field">
+      <label for="campus">Campus</label>
+      <input id="campus" placeholder="Enter campus">
+    </div>
+
+    <div class="field">
+      <label for="level">Academic Level</label>
+      <select id="level">
+        <option value="">Select level</option>
+        <option>Certificate</option>
+        <option>Diploma</option>
+        <option>Degree</option>
+        <option>Masters</option>
+        <option>PhD</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="faculty">Faculty / School</label>
+      <input id="faculty" placeholder="Enter faculty or school">
+    </div>
+
+    <div class="field">
+      <label for="department">Department</label>
+      <input id="department" placeholder="Enter department">
+    </div>
+
+    <div class="field full">
+      <label for="programme">Programme / Course</label>
+      <input id="programme" placeholder="Enter your programme">
+    </div>
+
+    <div class="field">
+      <label for="registration">Registration Number</label>
+      <input id="registration" placeholder="Student registration number">
+    </div>
+
+    <div class="field">
+      <label for="studyYear">Current Year of Study</label>
+      <select id="studyYear">
+        <option value="">Select year</option>
+        <option>Year 1</option>
+        <option>Year 2</option>
+        <option>Year 3</option>
+        <option>Year 4</option>
+        <option>Year 5</option>
+        <option>Year 6</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="field full">
+      <button class="primary" type="submit">Save Academic Preview</button>
+    </div>
+
+  </form>
+
+  <div class="success" id="academicMessage"></div>
+</div>
+
+</section>
+
+<!-- SECURITY -->
+<section class="tab" id="security">
+
+<div class="panel">
+  <h3>Change Password</h3>
+
+  <div class="notice">
+    This is a frontend demonstration. Real password changes require secure backend authentication. Passwords must never be stored in browser storage.
+  </div>
+
+  <form id="passwordForm">
+    <div class="field full">
+      <label for="currentPassword">Current Password</label>
+      <input type="password" id="currentPassword" required>
+    </div>
+
+    <div class="field">
+      <label for="newPassword">New Password</label>
+      <input type="password" id="newPassword" minlength="8" required>
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">Confirm New Password</label>
+      <input type="password" id="confirmPassword" minlength="8" required>
+    </div>
+
+    <div class="field full">
+      <button class="primary" type="submit">Change Password Preview</button>
+    </div>
+  </form>
+
+  <div class="success" id="passwordMessage"></div>
+</div>
+
+<div class="panel">
+  <h3>Account Security</h3>
+  <ul>
+    <li>Email verification.</li>
+    <li>Secure password recovery.</li>
+    <li>Login activity monitoring.</li>
+    <li>Session management.</li>
+    <li>Optional two-factor authentication.</li>
+  </ul>
+</div>
+
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="tab" id="notifications">
+
+<div class="panel">
+  <h3>Notification Preferences</h3>
+  <p class="subtitle">Choose the updates you would like to receive.</p>
+
+  <form id="notificationForm">
+
+    <label class="check-row">
+      <input type="checkbox" id="emailUpdates" checked>
+      Email notifications about important account updates
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="courseUpdates" checked>
+      New courses and learning materials
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="communityUpdates" checked>
+      Community replies, messages and mentions
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="paymentUpdates" checked>
+      Payment and subscription notifications
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="reminders" checked>
+      Course deadlines and learning reminders
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="announcements" checked>
+      EduHub Kenya announcements
+    </label>
+
+    <button class="primary" type="submit">Save Notification Preview</button>
+  </form>
+
+  <div class="success" id="notificationMessage"></div>
+</div>
+
+</section>
+
+<!-- PRIVACY -->
+<section class="tab" id="privacy">
+
+<div class="panel">
+  <h3>Privacy Preferences</h3>
+
+  <form id="privacyForm">
+
+    <label class="check-row">
+      <input type="checkbox" id="publicPortfolio">
+      Allow my skills portfolio to be publicly accessible
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="showInstitution">
+      Show my institution on my public portfolio
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="allowMessages" checked>
+      Allow other registered students to send me messages
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="showProfile">
+      Allow my profile to appear in student searches
+    </label>
+
+    <button class="primary" type="submit">Save Privacy Preview</button>
+
+  </form>
+
+  <div class="success" id="privacyMessage"></div>
+</div>
+
+<div class="panel">
+  <h3>Data Protection</h3>
+  <p>Your private academic documents, payment records and personal account information should only be accessible to authorised users.</p>
+  <p>Public portfolio information should be controlled separately from private student records.</p>
+</div>
+
+</section>
+
+<!-- ACCOUNT MANAGEMENT -->
+<section class="tab" id="account">
+
+<div class="panel">
+  <h3>Account Information</h3>
+  <p><strong>Platform:</strong> EduHub Kenya</p>
+  <p><strong>Account Type:</strong> Student</p>
+  <p><strong>Verification:</strong> To be confirmed by the EduHub authentication system</p>
+  <p><strong>Account Status:</strong> Pending backend connection</p>
+</div>
+
+<div class="panel">
+  <h3>Sign Out</h3>
+  <p>Sign out of your EduHub Kenya student account.</p>
+  <button type="button" class="secondary" id="logoutButton">Sign Out</button>
+</div>
+
+<div class="panel">
+  <h3>Delete Account</h3>
+  <p>Account deletion will require identity verification and confirmation through the secure EduHub backend.</p>
+  <button type="button" class="danger" id="deleteButton">Request Account Deletion</button>
+</div>
+
+</section>
+
+</main>
+</div>
+
+<footer>
+  EduHub Kenya · Student Account Settings · 2026
+</footer>
+
+<script>
+// TAB NAVIGATION
+const tabButtons = document.querySelectorAll("[data-tab]");
+const tabs = document.querySelectorAll(".tab");
+
+tabButtons.forEach(button => {
+  button.addEventListener("click", function() {
+    const target = this.dataset.tab;
+
+    tabButtons.forEach(item => item.classList.remove("active"));
+    tabs.forEach(tab => tab.classList.remove("active"));
+
+    this.classList.add("active");
+    document.getElementById(target).classList.add("active");
+
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+// DISPLAY MESSAGES
+function showMessage(id, message) {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.style.display = "block";
+}
+
+// PERSONAL PROFILE
+document.getElementById("profileForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const first = document.getElementById("firstName").value.trim();
+  const last = document.getElementById("lastName").value.trim();
+
+  document.getElementById("displayName").textContent = first + " " + last;
+
+  const initials = (first.charAt(0) + last.charAt(0)).toUpperCase();
+  document.getElementById("avatar").textContent = initials || "ST";
+
+  showMessage("profileMessage",
+    "Profile preview updated. Changes have not been saved to the EduHub database.");
+});
+
+// ACADEMIC INFORMATION
+document.getElementById("academicForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  showMessage("academicMessage",
+    "Academic information preview updated. It has not been saved to the EduHub database.");
+});
+
+// PASSWORD VALIDATION
+document.getElementById("passwordForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const current = document.getElementById("currentPassword").value;
+  const password = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+
+  if (!current) {
+    alert("Enter your current password.");
+    return;
+  }
+
+  if (password.length < 8) {
+    alert("Your new password must contain at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirm) {
+    alert("The new passwords do not match.");
+    return;
+  }
+
+  alert("Password form validated. Actual password changes require secure backend authentication.");
+
+  this.reset();
+});
+
+// NOTIFICATION PREFERENCES
+document.getElementById("notificationForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  showMessage("notificationMessage",
+    "Notification preferences preview updated. They have not been saved permanently.");
+});
+
+// PRIVACY PREFERENCES
+document.getElementById("privacyForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  showMessage("privacyMessage",
+    "Privacy preferences preview updated. They have not been saved permanently.");
+});
+
+// SIGN OUT
+document.getElementById("logoutButton").addEventListener("click", function() {
+  alert("Sign out will work after EduHub login and session management are connected.");
+});
+
+// ACCOUNT DELETION
+document.getElementById("deleteButton").addEventListener("click", function() {
+  const confirmed = confirm("Are you sure you want to request account deletion?");
+
+  if (confirmed) {
+    alert("Account deletion requests will be processed securely after backend integration. No account has been deleted.");
+  }
+});
+</script>
+
+</body>
+</html>
