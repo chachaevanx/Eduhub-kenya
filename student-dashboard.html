@@ -8,207 +8,77 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
-    font-family:Arial,sans-serif;
-    background:#f3f6fb;
-    color:#243247;
-}
-
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#243247}
 a{text-decoration:none}
-
 header{
-    background:#123b70;
-    color:white;
-    padding:17px 5%;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
-    flex-wrap:wrap;
+    background:#123b70;color:white;padding:17px 5%;
+    display:flex;justify-content:space-between;align-items:center;
+    gap:12px;flex-wrap:wrap
 }
-
 .logo{font-size:21px;font-weight:bold}
-
-.header-links{
-    display:flex;
-    align-items:center;
-    gap:17px;
-    flex-wrap:wrap;
-}
-
+.header-links{display:flex;align-items:center;gap:17px;flex-wrap:wrap}
 header a{color:white;font-size:13px}
-
 .logout{
-    background:#ffffff20;
-    padding:9px 13px;
-    border-radius:6px;
-    border:1px solid #ffffff55;
+    background:#ffffff20;padding:9px 13px;border-radius:6px;
+    border:1px solid #ffffff55;cursor:pointer
 }
-
-.container{
-    max-width:1150px;
-    margin:auto;
-    padding:25px 16px;
-}
-
+.container{max-width:1150px;margin:auto;padding:25px 16px}
 .welcome{
     background:linear-gradient(120deg,#123b70,#1976b9);
-    color:white;
-    padding:27px 22px;
-    border-radius:13px;
-    margin-bottom:23px;
+    color:white;padding:27px 22px;border-radius:13px;margin-bottom:23px
 }
-
-.welcome h1{
-    font-size:25px;
-    margin-bottom:9px;
-}
-
-.welcome p{
-    font-size:14px;
-    line-height:1.6;
-}
-
-.section-title{
-    font-size:19px;
-    color:#123b70;
-    margin:25px 0 14px;
-}
-
-.grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:15px;
-}
-
+.welcome h1{font-size:25px;margin-bottom:9px}
+.welcome p{font-size:14px;line-height:1.6}
+.section-title{font-size:19px;color:#123b70;margin:25px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
 .card{
-    background:white;
-    border-radius:11px;
-    padding:20px;
-    box-shadow:0 3px 12px rgba(0,0,0,.05);
+    background:white;border-radius:11px;padding:20px;
+    box-shadow:0 3px 12px rgba(0,0,0,.05)
 }
-
-.card .emoji{
-    font-size:27px;
-    margin-bottom:12px;
-}
-
-.card h3{
-    font-size:16px;
-    color:#123b70;
-    margin-bottom:8px;
-}
-
-.card p{
-    font-size:13px;
-    color:#64748b;
-    line-height:1.5;
-    margin-bottom:15px;
-}
-
+.card .emoji{font-size:27px;margin-bottom:12px}
+.card h3{font-size:16px;color:#123b70;margin-bottom:8px}
+.card p{font-size:13px;color:#64748b;line-height:1.5;margin-bottom:15px}
 .card a,.action{
-    display:inline-block;
-    background:#1769aa;
-    color:white;
-    padding:10px 13px;
-    border-radius:6px;
-    text-decoration:none;
-    font-size:13px;
-    border:0;
-    cursor:pointer;
+    display:inline-block;background:#1769aa;color:white;
+    padding:10px 13px;border-radius:6px;font-size:13px;border:0;cursor:pointer
 }
-
 .profile{
-    display:flex;
-    justify-content:space-between;
-    gap:12px;
-    flex-wrap:wrap;
-    align-items:center;
+    display:flex;justify-content:space-between;gap:12px;
+    flex-wrap:wrap;align-items:center
 }
-
 .status{
-    font-size:12px;
-    color:#9a6700;
-    background:#fff3cd;
-    padding:7px 10px;
-    border-radius:20px;
+    font-size:12px;color:#9a6700;background:#fff3cd;
+    padding:7px 10px;border-radius:20px
 }
-
 .payment{border:1px solid #dce5ef}
-
-.payment input,
-.payment select{
-    width:100%;
-    padding:12px;
-    border:1px solid #ccd5e0;
-    border-radius:6px;
-    margin:10px 0;
-    font-size:15px;
-    background:white;
+.payment input,.payment select{
+    width:100%;padding:12px;border:1px solid #ccd5e0;
+    border-radius:6px;margin:10px 0;font-size:15px;background:white
 }
-
 .payment button{
-    width:100%;
-    padding:12px;
-    background:#16834b;
-    color:white;
-    border:0;
-    border-radius:6px;
-    font-size:15px;
-    font-weight:bold;
-    cursor:pointer;
+    width:100%;padding:12px;background:#16834b;color:white;
+    border:0;border-radius:6px;font-size:15px;font-weight:bold;cursor:pointer
 }
-
-.note{
-    font-size:12px;
-    color:#64748b;
-    line-height:1.5;
-    margin-top:10px;
-}
-
-.quick-links{
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
-}
-
+.note{font-size:12px;color:#64748b;line-height:1.5;margin-top:10px}
+.quick-links{display:flex;flex-wrap:wrap;gap:10px}
 .quick-links a{
-    background:#eaf1fa;
-    color:#123b70;
-    padding:10px 13px;
-    border-radius:7px;
-    font-size:13px;
-    font-weight:bold;
+    background:#eaf1fa;color:#123b70;padding:10px 13px;
+    border-radius:7px;font-size:13px;font-weight:bold
 }
-
 footer{
-    background:#0d2d52;
-    color:white;
-    text-align:center;
-    padding:25px 16px;
-    font-size:13px;
-    margin-top:35px;
+    background:#0d2d52;color:white;text-align:center;
+    padding:25px 16px;font-size:13px;margin-top:35px
 }
-
 .footer-links{
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:12px 19px;
-    margin:17px auto;
+    display:flex;flex-wrap:wrap;justify-content:center;
+    gap:12px 19px;margin:17px auto
 }
-
-.footer-links a{
-    color:#d9e7f7;
-    font-size:12px;
+.footer-links a{color:#d9e7f7;font-size:12px}
+footer p{line-height:1.8;color:#d1deed}
+#authMessage{
+    display:none;background:#fff3cd;color:#765500;
+    padding:15px;border-radius:8px;margin-bottom:15px;font-size:14px
 }
-
-footer p{
-    line-height:1.8;
-    color:#d1deed;
-}
-
 @media(max-width:500px){
     .welcome h1{font-size:21px}
     .container{padding:18px 12px}
@@ -221,20 +91,21 @@ footer p{
 
 <header>
     <div class="logo">EduHub Kenya</div>
-
     <nav class="header-links">
         <a href="index.html">Home</a>
         <a href="notifications.html">Notifications</a>
         <a href="account-settings.html">Settings</a>
-        <a href="login.html" class="logout">Logout</a>
+        <a href="#" class="logout" id="logoutButton">Logout</a>
     </nav>
 </header>
 
 <main class="container">
 
+    <div id="authMessage">Verifying your student account...</div>
+
     <section class="welcome">
-        <h1>Student Dashboard</h1>
-        <p>
+        <h1 id="welcomeHeading">Student Dashboard</h1>
+        <p id="welcomeText">
             Welcome to EduHub Kenya. Your learning, academic resources
             and student services are brought together in one place.
         </p>
@@ -246,14 +117,12 @@ footer p{
             <p>Manage your personal and academic information.</p>
             <a href="academic-profile.html">Manage Profile</a>
         </div>
-
-        <span class="status">Account not connected</span>
+        <span class="status" id="accountStatus">Checking account...</span>
     </section>
 
     <h2 class="section-title">Academic Tools</h2>
 
     <section class="grid">
-
         <article class="card">
             <div class="emoji">📄</div>
             <h3>AI Report Generator</h3>
@@ -302,13 +171,11 @@ footer p{
             <p>View academic dates, events and personal reminders.</p>
             <a href="academic-calendar.html">Open Calendar</a>
         </article>
-
     </section>
 
     <h2 class="section-title">Learning and Development</h2>
 
     <section class="grid">
-
         <article class="card">
             <div class="emoji">🎓</div>
             <h3>Short Courses Academy</h3>
@@ -336,13 +203,11 @@ footer p{
             <p>View course completion and certificate information.</p>
             <a href="certificates.html">View Certificates</a>
         </article>
-
     </section>
 
     <h2 class="section-title">Student Community and Services</h2>
 
     <section class="grid">
-
         <article class="card">
             <div class="emoji">👥</div>
             <h3>Student Community</h3>
@@ -377,23 +242,19 @@ footer p{
             <p>View updates and announcements.</p>
             <a href="notifications.html">View Notifications</a>
         </article>
-
     </section>
 
     <h2 class="section-title">Subscription and Payments</h2>
 
     <section class="grid">
-
         <article class="card payment">
             <h3>Manage Your EduHub Subscription</h3>
-
             <p class="note">
                 Choose your applicable subscription plan. Payment
                 activation requires verified M-Pesa confirmation.
             </p>
 
             <label for="plan">Subscription plan</label>
-
             <select id="plan">
                 <option value="">Select your plan</option>
                 <option value="100">
@@ -405,11 +266,8 @@ footer p{
             </select>
 
             <label for="phone">M-Pesa phone number</label>
-
-            <input id="phone"
-                   type="tel"
-                   placeholder="e.g. 07XXXXXXXX"
-                   autocomplete="tel">
+            <input id="phone" type="tel"
+                   placeholder="e.g. 07XXXXXXXX" autocomplete="tel">
 
             <button type="button" onclick="startPayment()">
                 Pay with M-Pesa
@@ -434,7 +292,6 @@ footer p{
             <p>Manage account preferences, privacy and security settings.</p>
             <a href="account-settings.html">Manage Settings</a>
         </article>
-
     </section>
 
     <h2 class="section-title">Quick Navigation</h2>
@@ -454,14 +311,12 @@ footer p{
 </main>
 
 <footer>
-
     <p><strong>EduHub Kenya</strong></p>
     <p>Learn, Connect, Grow.</p>
 
     <p>
         Support:
-        <a href="https://wa.me/254799446312"
-           style="color:#42d6a1">
+        <a href="https://wa.me/254799446312" style="color:#42d6a1">
             WhatsApp 0799446312
         </a>
     </p>
@@ -470,32 +325,30 @@ footer p{
         <a href="about.html">About Us</a>
         <a href="contact.html">Contact Us</a>
         <a href="help-center.html">Help Center</a>
-        <a href="privacy-policy.html">Privacy Policy</a>
-        <a href="terms-of-service.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
         <a href="refund-policy.html">Refund Policy</a>
     </nav>
 
     <p>
         © <span id="year"></span> EduHub Kenya. All Rights Reserved.
     </p>
-
 </footer>
 
 <script>
 document.getElementById("year").textContent =
     new Date().getFullYear();
 
-function startPayment(){
-
+function startPayment() {
     const plan = document.getElementById("plan").value;
     const phone = document.getElementById("phone").value.trim();
 
-    if(!plan){
+    if (!plan) {
         alert("Please select a subscription plan.");
         return;
     }
 
-    if(!/^(\+254|254|0)7\d{8}$/.test(phone)){
+    if (!/^(\+254|254|0)7\d{8}$/.test(phone)) {
         alert("Please enter a valid Kenyan mobile number.");
         return;
     }
@@ -505,7 +358,84 @@ function startPayment(){
         "We will connect it through the secure EduHub backend."
     );
 }
+
+const API_URL = "https://eduhub-kenya.onrender.com";
+
+async function protectStudentDashboard() {
+    const token = sessionStorage.getItem("eduhub_token");
+    const message = document.getElementById("authMessage");
+
+    if (!token) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    message.style.display = "block";
+    message.textContent = "Verifying your student account...";
+
+    try {
+        const response = await fetch(API_URL + "/api/student/me", {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            sessionStorage.removeItem("eduhub_token");
+            sessionStorage.removeItem("eduhub_user");
+            window.location.replace("login.html");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("The server could not verify your account.");
+        }
+
+        const data = await response.json();
+        const user = data.user;
+
+        if (!user || !user.full_name) {
+            throw new Error("Student information was not returned.");
+        }
+
+        sessionStorage.setItem("eduhub_user", JSON.stringify(user));
+
+        document.getElementById("welcomeHeading").textContent =
+            "Welcome, " + user.full_name;
+
+        document.getElementById("welcomeText").textContent =
+            user.email + " | Your EduHub Kenya student dashboard.";
+
+        const status = document.getElementById("accountStatus");
+        status.textContent = "Verified account";
+        status.style.color = "#166534";
+        status.style.background = "#dcfce7";
+
+        message.style.display = "none";
+
+    } catch (error) {
+        console.error("Dashboard authentication error:", error);
+
+        message.textContent =
+            "Unable to verify your account. Check your internet connection and reload the page.";
+
+        message.style.display = "block";
+    }
+}
+
+document.getElementById("logoutButton").addEventListener("click", function(event) {
+    event.preventDefault();
+
+    sessionStorage.removeItem("eduhub_token");
+    sessionStorage.removeItem("eduhub_user");
+
+    window.location.replace("login.html");
+});
+
+protectStudentDashboard();
 </script>
 
 </body>
-</html>
+                </html>
+                
