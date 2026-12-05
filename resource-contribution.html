@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Contribute Resources | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263449}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1050px;margin:28px auto;padding:0 16px}
+h1{color:#123b70;margin:0 0 7px;font-size:26px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
+.notice{background:#fff7e5;border:1px solid #f0dfb5;color:#765b20;padding:13px;border-radius:8px;font-size:12px;line-height:1.7;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:17px}
+.stat p{font-size:12px;color:#718096;margin:0 0 8px}
+.stat h2{color:#123b70;margin:0;font-size:24px}
+.section{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:21px;margin-bottom:20px}
+.section h3{color:#123b70;margin:0 0 16px;font-size:17px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6dfeb;border-radius:7px;font-size:13px;background:white}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #c6dafa;border-color:#1557a5}
+.upload-box{border:2px dashed #b8c8dd;background:#f8fafd;padding:22px;text-align:center;border-radius:9px;margin-top:8px}
+.upload-box p{font-size:12px;color:#718096;line-height:1.7}
+.upload-box input{border:0;padding:8px;background:transparent}
+.primary{width:100%;padding:13px;background:#1557a5;color:white;border:0;border-radius:7px;margin-top:17px;cursor:pointer;font-weight:bold}
+.primary:hover{background:#0d4386}
+.help{font-size:12px;color:#718096;line-height:1.7}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #edf0f5;font-size:12px}
+th{background:#f7f9fc;color:#526176}
+.status{padding:5px 9px;border-radius:20px;font-size:10px;font-weight:bold}
+.review{background:#fff3d9;color:#946300}
+.approved{background:#e5f7ed;color:#187344}
+.rejected{background:#fde9e9;color:#b42323}
+.empty{text-align:center;padding:25px;color:#8995a6}
+.result{font-size:13px;margin-top:12px;line-height:1.6}
+footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.section{padding:16px}.container{margin:20px auto}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>EduHub Kenya</h2>
+  <a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+<h1>Contribute Academic Resources</h1>
+<p class="subtitle">Help other students learn by sharing useful academic materials.</p>
+
+<div class="notice">
+  <strong>Contribution policy:</strong>
+  Each student may have a maximum of 10 approved documents per academic section. Submissions must be relevant, useful and legally shareable. All resources are subject to review before publication.
+  <br><br>
+  Do not upload copyrighted books or materials unless you have permission to distribute them.
+</div>
+
+<!-- SUMMARY -->
+<section class="stats">
+  <div class="stat">
+    <p>Submitted Resources</p>
+    <h2 id="submittedCount">0</h2>
+  </div>
+
+  <div class="stat">
+    <p>Approved Resources</p>
+    <h2 id="approvedCount">0</h2>
+  </div>
+
+  <div class="stat">
+    <p>Remaining Contribution Slots</p>
+    <h2 id="remainingCount">10</h2>
+  </div>
+</section>
+
+<!-- CONTRIBUTION FORM -->
+<section class="section">
+
+<h3>Submit a Learning Resource</h3>
+
+<form id="resourceForm">
+
+<div class="form-grid">
+  <div>
+    <label for="resourceTitle">Resource Title</label>
+    <input id="resourceTitle" required maxlength="150" placeholder="Enter resource title">
+  </div>
+
+  <div>
+    <label for="resourceType">Resource Category</label>
+    <select id="resourceType" required>
+      <option value="">Select category</option>
+      <option>Lecture Notes</option>
+      <option>Past Examination Papers</option>
+      <option>Study Guides</option>
+      <option>Research Materials</option>
+      <option>Laboratory Manuals</option>
+      <option>Revision Questions</option>
+      <option>Open Educational Resources</option>
+      <option>Other Academic Materials</option>
+    </select>
+  </div>
+</div>
+
+<label for="institution">Institution</label>
+<input id="institution" required placeholder="Enter your institution">
+
+<div class="form-grid">
+  <div>
+    <label for="faculty">Faculty / School</label>
+    <input id="faculty" required placeholder="Enter faculty or school">
+  </div>
+
+  <div>
+    <label for="department">Department</label>
+    <input id="department" required placeholder="Enter department">
+  </div>
+</div>
+
+<div class="form-grid">
+  <div>
+    <label for="programme">Programme</label>
+    <input id="programme" required placeholder="Enter programme">
+  </div>
+
+  <div>
+    <label for="academicLevel">Academic Level</label>
+    <select id="academicLevel" required>
+      <option value="">Select level</option>
+      <option>Certificate</option>
+      <option>Diploma</option>
+      <option>Degree</option>
+      <option>Masters</option>
+      <option>PhD</option>
+    </select>
+  </div>
+</div>
+
+<div class="form-grid">
+  <div>
+    <label for="academicYear">Academic Year</label>
+    <input id="academicYear" required placeholder="Example: 2026">
+  </div>
+
+  <div>
+    <label for="semester">Semester</label>
+    <select id="semester" required>
+      <option value="">Select semester</option>
+      <option>Semester 1</option>
+      <option>Semester 2</option>
+      <option>Semester 3</option>
+      <option>Not Applicable</option>
+    </select>
+  </div>
+</div>
+
+<label for="description">Resource Description</label>
+<textarea id="description" rows="4" maxlength="1000" required placeholder="Explain what the resource contains and how it helps students"></textarea>
+
+<label for="resourceFile">Upload Resource</label>
+
+<div class="upload-box">
+  <p><strong>Select your academic document</strong></p>
+  <p>Accepted formats: PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX and CSV.</p>
+  <input type="file" id="resourceFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv" required>
+  <p id="fileInfo">Maximum demonstration file size: 10 MB.</p>
+</div>
+
+<label style="display:flex;align-items:flex-start;gap:9px;font-weight:normal;line-height:1.6">
+  <input type="checkbox" id="ownershipConsent" required style="width:auto;margin-top:3px">
+  <span>I confirm that I have the right to share this material and that the information provided is accurate.</span>
+</label>
+
+<button class="primary" type="submit">Submit Resource for Review</button>
+
+<div class="result" id="submissionResult" aria-live="polite"></div>
+
+</form>
+</section>
+
+<!-- SUBMISSION HISTORY -->
+<section class="section">
+<h3>My Resource Submissions</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Resource Title</th>
+<th>Category</th>
+<th>Date Submitted</th>
+<th>File</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="submissionTable">
+<tr><td colspan="5" class="empty">No resources submitted yet.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="section">
+<h3>Review and Approval Process</h3>
+<p class="help">
+  1. Submit your resource with accurate academic details.
+  <br>
+  2. The system will check the file format, relevance and possible duplicates.
+  <br>
+  3. A Content Manager will review the submission.
+  <br>
+  4. Approved resources will be added to the appropriate academic section of the EduHub Resource Library.
+  <br>
+  5. Rejected submissions will include a reason where available.
+  <br><br>
+  AI screening will assist the review process but will not replace authorised human approval.
+</p>
+</section>
+
+</main>
+
+<footer>EduHub Kenya · Academic Resource Contributions · 2026</footer>
+
+<script>
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_APPROVED = 10;
+
+let submissions = [];
+
+const resourceFile = document.getElementById("resourceFile");
+
+resourceFile.addEventListener("change",function() {
+  const file = this.files[0];
+  const info = document.getElementById("fileInfo");
+
+  if(!file) {
+    info.textContent = "Maximum demonstration file size: 10 MB.";
+    return;
+  }
+
+  if(file.size > MAX_FILE_SIZE) {
+    info.textContent = "File exceeds the 10 MB demonstration limit.";
+    info.style.color = "#b42323";
+    this.value = "";
+    return;
+  }
+
+  info.textContent = file.name + " selected (" +
+    (file.size / 1024 / 1024).toFixed(2) + " MB)";
+  info.style.color = "#187344";
+});
+
+function updateStats() {
+  const approved = submissions.filter(item => item.status === "Approved").length;
+  const remaining = Math.max(0,MAX_APPROVED - approved);
+
+  document.getElementById("submittedCount").textContent = submissions.length;
+  document.getElementById("approvedCount").textContent = approved;
+  document.getElementById("remainingCount").textContent = remaining;
+}
+
+function renderSubmissions() {
+  const table = document.getElementById("submissionTable");
+  table.replaceChildren();
+
+  if(submissions.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.className = "empty";
+    cell.textContent = "No resources submitted yet.";
+    row.appendChild(cell);
+    table.appendChild(row);
+    return;
+  }
+
+  submissions.forEach(item => {
+    const row = document.createElement("tr");
+
+    const title = document.createElement("td");
+    title.textContent = item.title;
+
+    const category = document.createElement("td");
+    category.textContent = item.category;
+
+    const date = document.createElement("td");
+    date.textContent = item.date;
+
+    const file = document.createElement("td");
+    file.textContent = item.fileName;
+
+    const statusCell = document.createElement("td");
+    const badge = document.createElement("span");
+
+    badge.className = "status " +
+      (item.status === "Approved" ? "approved" :
+       item.status === "Rejected" ? "rejected" : "review");
+
+    badge.textContent = item.status;
+    statusCell.appendChild(badge);
+
+    row.append(title,category,date,file,statusCell);
+    table.appendChild(row);
+  });
+}
+
+document.getElementById("resourceForm").addEventListener("submit",function(event) {
+  event.preventDefault();
+
+  const file = resourceFile.files[0];
+  const result = document.getElementById("submissionResult");
+
+  if(!file) {
+    result.textContent = "Please select a document.";
+    result.style.color = "#b42323";
+    return;
+  }
+
+  if(file.size > MAX_FILE_SIZE) {
+    result.textContent = "The selected file exceeds the 10 MB limit.";
+    result.style.color = "#b42323";
+    return;
+  }
+
+  const allowedExtensions = [
+    "pdf","doc","docx","ppt","pptx","xls","xlsx","csv"
+  ];
+
+  const extension = file.name.split(".").pop().toLowerCase();
+
+  if(!allowedExtensions.includes(extension)) {
+    result.textContent = "This file format is not supported.";
+    result.style.color = "#b42323";
+    return;
+  }
+
+  const approved = submissions.filter(item => item.status === "Approved").length;
+
+  if(approved >= MAX_APPROVED) {
+    result.textContent =
+      "You have reached the maximum of 10 approved resources in this demonstration.";
+    result.style.color = "#b42323";
+    return;
+  }
+
+  const item = {
+    title:document.getElementById("resourceTitle").value.trim(),
+    category:document.getElementById("resourceType").value,
+    institution:document.getElementById("institution").value.trim(),
+    faculty:document.getElementById("faculty").value.trim(),
+    department:document.getElementById("department").value.trim(),
+    programme:document.getElementById("programme").value.trim(),
+    level:document.getElementById("academicLevel").value,
+    academicYear:document.getElementById("academicYear").value.trim(),
+    semester:document.getElementById("semester").value,
+    description:document.getElementById("description").value.trim(),
+    fileName:file.name,
+    date:new Date().toLocaleDateString("en-KE"),
+    status:"Under Review"
+  };
+
+  submissions.push(item);
+
+  renderSubmissions();
+  updateStats();
+
+  result.textContent =
+    "Resource recorded in this browser demonstration with status: Under Review. The file has not been uploaded to the EduHub server.";
+
+  result.style.color = "#187344";
+
+  this.reset();
+  document.getElementById("fileInfo").textContent =
+    "Maximum demonstration file size: 10 MB.";
+});
+
+updateStats();
+renderSubmissions();
+</script>
+
+</body>
+  </html>
+  
