@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Institution Directory | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263449}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1150px;margin:28px auto;padding:0 16px}
+h1{color:#123b70;margin:0 0 7px;font-size:26px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
+.notice{background:#fff7e5;border:1px solid #f0dfb5;color:#765b20;padding:13px;border-radius:8px;font-size:12px;line-height:1.6;margin-bottom:20px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.summary-card{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:17px}
+.summary-card p{font-size:12px;color:#718096;margin:0 0 9px}
+.summary-card h2{font-size:24px;color:#123b70;margin:0}
+.section{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:20px;margin-bottom:20px}
+.section h3{color:#123b70;margin:0 0 15px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:18px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6dfeb;border-radius:7px;font-size:13px;background:white}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.institution{border:1px solid #e3e9f1;border-radius:10px;padding:17px;display:flex;flex-direction:column;min-width:0}
+.institution-icon{width:48px;height:48px;border-radius:10px;background:#eaf1fc;display:grid;place-items:center;font-size:23px;margin-bottom:12px}
+.institution h4{margin:0 0 7px;color:#123b70;font-size:15px}
+.institution p{font-size:12px;color:#718096;line-height:1.6;margin:4px 0}
+.type{display:inline-block;background:#edf2f8;color:#405b7d;padding:5px 9px;border-radius:20px;font-size:10px;margin-bottom:10px;align-self:flex-start}
+.institution button{margin-top:auto;padding:10px;border:0;border-radius:7px;background:#1557a5;color:white;cursor:pointer;font-size:12px}
+.institution button:hover{background:#0d4386}
+.empty{text-align:center;color:#8995a6;padding:30px;font-size:13px;grid-column:1/-1}
+.pagination-note{font-size:12px;color:#8995a6;margin-top:15px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px}
+.primary{width:100%;padding:12px;background:#1557a5;color:white;border:0;border-radius:7px;margin-top:15px;cursor:pointer}
+.help{font-size:12px;color:#718096;line-height:1.7}
+.result{font-size:13px;margin-top:12px}
+footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:white;width:100%;max-width:520px;padding:22px;border-radius:12px;max-height:85vh;overflow-y:auto}
+.modal-box h2{color:#123b70;font-size:20px}
+.modal-box p{font-size:13px;color:#718096;line-height:1.7}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions button{flex:1;padding:11px;border:0;border-radius:7px;cursor:pointer}
+.close{background:#edf2f8}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.container{margin:20px auto}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>EduHub Kenya</h2>
+  <a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+<h1>Institution Directory</h1>
+<p class="subtitle">Discover universities, colleges, TVETs and medical training institutions in Kenya.</p>
+
+<div class="notice">
+  This is an initial directory demonstration. The entries below are examples for testing the interface. Institution profiles, campuses, programmes and registration status must be verified before publication in the official EduHub directory.
+</div>
+
+<!-- SUMMARY -->
+<section class="summary">
+  <div class="summary-card">
+    <p>Universities</p>
+    <h2 id="universityCount">0</h2>
+  </div>
+  <div class="summary-card">
+    <p>Colleges</p>
+    <h2 id="collegeCount">0</h2>
+  </div>
+  <div class="summary-card">
+    <p>TVET Institutions</p>
+    <h2 id="tvetCount">0</h2>
+  </div>
+  <div class="summary-card">
+    <p>KMTC Institutions</p>
+    <h2 id="kmtcCount">0</h2>
+  </div>
+</section>
+
+<!-- DIRECTORY -->
+<section class="section">
+
+<h3>Find an Institution</h3>
+
+<div class="filters">
+  <input type="search" id="searchInstitution" placeholder="Search institution or location...">
+
+  <select id="typeFilter">
+    <option value="all">All Institution Types</option>
+    <option value="University">Universities</option>
+    <option value="College">Colleges</option>
+    <option value="TVET">TVET Institutions</option>
+    <option value="KMTC">KMTC Institutions</option>
+  </select>
+
+  <select id="locationFilter">
+    <option value="all">All Counties</option>
+    <option value="Nairobi">Nairobi</option>
+    <option value="Nakuru">Nakuru</option>
+    <option value="Migori">Migori</option>
+    <option value="Kisumu">Kisumu</option>
+    <option value="Uasin Gishu">Uasin Gishu</option>
+    <option value="Kiambu">Kiambu</option>
+    <option value="Mombasa">Mombasa</option>
+    <option value="Meru">Meru</option>
+  </select>
+</div>
+
+<div class="grid" id="institutionGrid"></div>
+
+<div class="pagination-note" id="resultCount"></div>
+
+</section>
+
+<!-- INSTITUTION REGISTRATION -->
+<section class="section">
+
+<h3>Is Your Institution Missing?</h3>
+<p class="help">
+  Institutions can submit an enquiry to be considered for inclusion in the EduHub Kenya directory. All submissions must be reviewed before an institution is listed.
+</p>
+
+<form id="institutionForm">
+
+  <div class="form-grid">
+    <div>
+      <label for="institutionName">Institution Name</label>
+      <input id="institutionName" required placeholder="Enter official institution name">
+    </div>
+
+    <div>
+      <label for="institutionType">Institution Type</label>
+      <select id="institutionType" required>
+        <option value="">Select type</option>
+        <option>University</option>
+        <option>College</option>
+        <option>TVET</option>
+        <option>KMTC</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="institutionCounty">County</label>
+      <input id="institutionCounty" required placeholder="Enter county">
+    </div>
+
+    <div>
+      <label for="contactPerson">Contact Person</label>
+      <input id="contactPerson" required placeholder="Full name">
+    </div>
+  </div>
+
+  <label for="institutionEmail">Official Contact Email</label>
+  <input id="institutionEmail" type="email" required placeholder="institution@example.ac.ke">
+
+  <label for="institutionDetails">Additional Information</label>
+  <textarea id="institutionDetails" rows="4" placeholder="Describe the institution, campuses and programmes"></textarea>
+
+  <button class="primary" type="submit">Submit Institution Enquiry</button>
+</form>
+
+<div class="result" id="formResult" aria-live="polite"></div>
+
+</section>
+
+</main>
+
+<footer>EduHub Kenya · National Institution Directory · 2026</footer>
+
+<!-- DETAILS MODAL -->
+<div class="modal" id="detailsModal">
+  <div class="modal-box">
+    <div id="institutionDetailsContent"></div>
+    <div class="modal-actions">
+      <button class="close" id="closeDetails">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const institutions = [
+  {
+    id:1,
+    name:"Egerton University",
+    type:"University",
+    county:"Nakuru",
+    location:"Njoro",
+    description:"A university with programmes across several academic disciplines.",
+    campuses:["Main Campus - Njoro","Nakuru City Campus"],
+    programmes:["Engineering","Agriculture","Education","Business","Science"]
+  },
+  {
+    id:2,
+    name:"University of Nairobi",
+    type:"University",
+    county:"Nairobi",
+    location:"Nairobi",
+    description:"A public university offering programmes across multiple faculties.",
+    campuses:["Main Campus","Kikuyu Campus","Chiromo Campus"],
+    programmes:["Engineering","Medicine","Law","Education","Business"]
+  },
+  {
+    id:3,
+    name:"Kenyatta University",
+    type:"University",
+    county:"Nairobi",
+    location:"Kahawa",
+    description:"A university offering undergraduate and postgraduate programmes.",
+    campuses:["Main Campus","City Campus"],
+    programmes:["Education","Science","Engineering","Business","Health Sciences"]
+  },
+  {
+    id:4,
+    name:"Jomo Kenyatta University of Agriculture and Technology",
+    type:"University",
+    county:"Kiambu",
+    location:"Juja",
+    description:"A university with programmes in technology, agriculture and applied sciences.",
+    campuses:["Main Campus - Juja","Nairobi CBD Campus"],
+    programmes:["Engineering","Technology","Agriculture","Health Sciences"]
+  },
+  {
+    id:5,
+    name:"Maseno University",
+    type:"University",
+    county:"Kisumu",
+    location:"Maseno",
+    description:"A university offering programmes in sciences, education and other fields.",
+    campuses:["Main Campus","Kisumu Campus"],
+    programmes:["Education","Science","Arts","Business"]
+  },
+  {
+    id:6,
+    name:"Technical University of Kenya",
+    type:"University",
+    county:"Nairobi",
+    location:"Nairobi",
+    description:"A university with a strong focus on technical and applied education.",
+    campuses:["Main Campus"],
+    programmes:["Engineering","Technology","Architecture","Business"]
+  },
+  {
+    id:7,
+    name:"Kenya Medical Training College",
+    type:"KMTC",
+    county:"Nairobi",
+    location:"Nairobi",
+    description:"A medical training institution with campuses in different parts of Kenya.",
+    campuses:["Nairobi Campus"],
+    programmes:["Nursing","Clinical Medicine","Medical Laboratory Sciences"]
+  },
+  {
+    id:8,
+    name:"Nakuru KMTC",
+    type:"KMTC",
+    county:"Nakuru",
+    location:"Nakuru",
+    description:"A medical training campus offering health-related training programmes.",
+    campuses:["Nakuru Campus"],
+    programmes:["Nursing","Clinical Medicine","Health-related programmes"]
+  },
+  {
+    id:9,
+    name:"Rift Valley Institute of Science and Technology",
+    type:"TVET",
+    county:"Nakuru",
+    location:"Nakuru",
+    description:"A technical training institution offering vocational and technical courses.",
+    campuses:["Main Campus"],
+    programmes:["Engineering","ICT","Business","Applied Sciences"]
+  },
+  {
+    id:10,
+    name:"Kenya Institute of Highways and Building Technology",
+    type:"College",
+    county:"Nairobi",
+    location:"Nairobi",
+    description:"A training institution focused on highways, building and related technical fields.",
+    campuses:["Main Campus"],
+    programmes:["Civil Engineering","Building Technology","Road Construction"]
+  },
+  {
+    id:11,
+    name:"Migori Teachers Training College",
+    type:"College",
+    county:"Migori",
+    location:"Migori",
+    description:"A teacher training institution example for directory interface testing.",
+    campuses:["Main Campus"],
+    programmes:["Teacher Education"]
+  },
+  {
+    id:12,
+    name:"Eldoret National Polytechnic",
+    type:"TVET",
+    county:"Uasin Gishu",
+    location:"Eldoret",
+    description:"A technical training institution offering vocational and technical programmes.",
+    campuses:["Main Campus"],
+    programmes:["Engineering","ICT","Business","Hospitality"]
+  },
+  {
+    id:13,
+    name:"Kenya Coast National Polytechnic",
+    type:"TVET",
+    county:"Mombasa",
+    location:"Mombasa",
+    description:"A technical training institution offering applied and vocational programmes.",
+    campuses:["Main Campus"],
+    programmes:["Engineering","ICT","Business","Hospitality"]
+  },
+  {
+    id:14,
+    name:"Meru National Polytechnic",
+    type:"TVET",
+    county:"Meru",
+    location:"Meru",
+    description:"A technical training institution with vocational and professional programmes.",
+    campuses:["Main Campus"],
+    programmes:["Engineering","ICT","Business","Applied Sciences"]
+  }
+];
+
+function updateCounts() {
+  document.getElementById("universityCount").textContent =
+    institutions.filter(item => item.type === "University").length;
+
+  document.getElementById("collegeCount").textContent =
+    institutions.filter(item => item.type === "College").length;
+
+  document.getElementById("tvetCount").textContent =
+    institutions.filter(item => item.type === "TVET").length;
+
+  document.getElementById("kmtcCount").textContent =
+    institutions.filter(item => item.type === "KMTC").length;
+}
+
+function renderInstitutions() {
+  const search = document.getElementById("searchInstitution").value.toLowerCase();
+  const type = document.getElementById("typeFilter").value;
+  const county = document.getElementById("locationFilter").value;
+
+  const grid = document.getElementById("institutionGrid");
+  grid.replaceChildren();
+
+  const filtered = institutions.filter(item => {
+    const matchesSearch =
+      item.name.toLowerCase().includes(search) ||
+      item.location.toLowerCase().includes(search) ||
+      item.county.toLowerCase().includes(search);
+
+    const matchesType = type === "all" || item.type === type;
+    const matchesCounty = county === "all" || item.county === county;
+
+    return matchesSearch && matchesType && matchesCounty;
+  });
+
+  if(filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No matching institutions found.";
+    grid.appendChild(empty);
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "institution";
+
+    const icon = document.createElement("div");
+    icon.className = "institution-icon";
+    icon.textContent = item.type === "University" ? "🎓" :
+      item.type === "KMTC" ? "🏥" :
+      item.type === "TVET" ? "🛠️" : "🏫";
+
+    const badge = document.createElement("span");
+    badge.className = "type";
+    badge.textContent = item.type;
+
+    const title = document.createElement("h4");
+    title.textContent = item.name;
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + item.location + ", " + item.county;
+
+    const description = document.createElement("p");
+    description.textContent = item.description;
+
+    const button = document.createElement("button");
+    button.textContent = "View Institution";
+    button.addEventListener("click",() => showDetails(item));
+
+    card.append(icon,badge,title,location,description,button);
+    grid.appendChild(card);
+  });
+
+  document.getElementById("resultCount").textContent =
+    "Showing " + filtered.length + " of " + institutions.length + " demonstration entries.";
+}
+
+function showDetails(item) {
+  const content = document.getElementById("institutionDetailsContent");
+  content.replaceChildren();
+
+  const title = document.createElement("h2");
+  title.textContent = item.name;
+
+  const type = document.createElement("p");
+  type.textContent = "Institution type: " + item.type;
+
+  const location = document.createElement("p");
+  location.textContent = "Location: " + item.location + ", " + item.county;
+
+  const description = document.createElement("p");
+  description.textContent = item.description;
+
+  const campusHeading = document.createElement("h3");
+  campusHeading.textContent = "Campuses";
+
+  const campusList = document.createElement("ul");
+  item.campuses.forEach(campus => {
+    const li = document.createElement("li");
+    li.textContent = campus;
+    campusList.appendChild(li);
+  });
+
+  const programmeHeading = document.createElement("h3");
+  programmeHeading.textContent = "Example Programme Areas";
+
+  const programmeList = document.createElement("ul");
+  item.programmes.forEach(programme => {
+    const li = document.createElement("li");
+    li.textContent = programme;
+    programmeList.appendChild(li);
+  });
+
+  const warning = document.createElement("p");
+  warning.textContent =
+    "Demonstration profile. Official institution details and programme availability must be verified.";
+
+  content.append(
+    title,type,location,description,
+    campusHeading,campusList,
+    programmeHeading,programmeList,warning
+  );
+
+  document.getElementById("detailsModal").style.display = "flex";
+}
+
+document.getElementById("searchInstitution").addEventListener("input",renderInstitutions);
+document.getElementById("typeFilter").addEventListener("change",renderInstitutions);
+document.getElementById("locationFilter").addEventListener("change",renderInstitutions);
+
+document.getElementById("closeDetails").addEventListener("click",function() {
+  document.getElementById("detailsModal").style.display = "none";
+});
+
+document.getElementById("detailsModal").addEventListener("click",function(event) {
+  if(event.target === this) this.style.display = "none";
+});
+
+document.getElementById("institutionForm").addEventListener("submit",function(event) {
+  event.preventDefault();
+
+  document.getElementById("formResult").textContent =
+    "Your enquiry has been validated in this browser demonstration. It has not been submitted to EduHub's server. Backend submission and institution verification will be added later.";
+});
+
+updateCounts();
+renderInstitutions();
+</script>
+
+</body>
+  </html>
+  
