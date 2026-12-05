@@ -273,10 +273,16 @@ async function processSuccessfulCallback(
 ) {
     const amount = Number(items.Amount);
     const phone = normalizePhone(items.PhoneNumber);
-    const receipt = String(items.MpesaReceiptNumber || "").trim();
+    const receipt = String(
+        items.MpesaReceiptNumber || ""
+    ).trim();
 
     if (!Number.isSafeInteger(amount) || amount < 1) {
         throw new Error("Invalid payment amount in callback.");
+    }
+
+    if (!phone) {
+        throw new Error("Invalid phone number in callback.");
     }
 
     if (!receipt) {
@@ -288,7 +294,8 @@ async function processSuccessfulCallback(
     try {
         await client.query("BEGIN");
 
-        const locked = await client.query(
+        // Lock the payment to prevent duplicate callback processing.
+        const paymentResult = await client.query(
             `SELECT *
              FROM payment_transactions
              WHERE id = $1
@@ -296,27 +303,28 @@ async function processSuccessfulCallback(
             [payment.id]
         );
 
-        if (!locked.rows.length) {
+        if (!paymentResult.rows.length) {
             throw new Error("Payment transaction not found.");
         }
 
-        const current = locked.rows[0];
+        const current = paymentResult.rows[0];
 
-        // Safaricom may send the same callback more than once.
+        // Safaricom can send duplicate callbacks.
         if (current.status === "successful") {
             await client.query("COMMIT");
             return;
         }
 
-        // Never activate a failed, cancelled or reversed payment.
+        // Never activate a payment that is no longer pending.
         if (current.status !== "pending") {
             await client.query("COMMIT");
             return;
         }
 
+        // Verify callback details against the original transaction.
         if (
             Number(current.amount_kes) !== amount ||
-            current.phone_number !== phone
+            normalizePhone(current.phone_number) !== phone
         ) {
             throw new Error(
                 "Callback amount or phone number does not match."
@@ -327,19 +335,19 @@ async function processSuccessfulCallback(
             throw new Error("Payment record is incomplete.");
         }
 
-        // Prevent concurrent subscription renewals for the same
-        // student and plan, including when no subscription exists yet.
+        // Prevent simultaneous renewals for the same student and plan.
         await client.query(
             `SELECT pg_advisory_xact_lock(
                 hashtext($1),
                 hashtext($2)
-             )`,
+            )`,
             [
                 String(current.user_id),
                 String(current.plan_id)
             ]
         );
 
+        // Confirm that the purchased plan is still active.
         const planResult = await client.query(
             `SELECT id, duration_days
              FROM subscription_plans
@@ -353,9 +361,19 @@ async function processSuccessfulCallback(
         }
 
         const plan = planResult.rows[0];
+        const durationDays = Number(plan.duration_days);
+
+        if (
+            !Number.isSafeInteger(durationDays) ||
+            durationDays < 1
+        ) {
+            throw new Error("Invalid subscription duration.");
+        }
+
         const now = new Date();
 
-        const existing = await client.query(
+        // Find an existing active subscription.
+        const existingResult = await client.query(
             `SELECT id, expires_at
              FROM student_subscriptions
              WHERE user_id = $1
@@ -364,63 +382,94 @@ async function processSuccessfulCallback(
              ORDER BY expires_at DESC
              LIMIT 1
              FOR UPDATE`,
-            [current.user_id, current.plan_id]
+            [
+                current.user_id,
+                current.plan_id
+            ]
         );
 
         let subscriptionId;
+        let previousExpiry = null;
+        let newExpiry;
 
-        if (existing.rows.length) {
-            const subscription = existing.rows[0];
+        if (existingResult.rows.length > 0) {
+            // Renew the existing subscription.
+            const subscription = existingResult.rows[0];
 
-            const previousExpiry = subscription.expires_at;
+            previousExpiry = subscription.expires_at;
+
+            const existingExpiry = previousExpiry
+                ? new Date(previousExpiry)
+                : now;
 
             const startFrom =
-                previousExpiry &&
-                new Date(previousExpiry) > now
-                    ? new Date(previousExpiry)
+                existingExpiry > now
+                    ? existingExpiry
                     : now;
 
-            const newExpiry = new Date(
+            newExpiry = new Date(
                 startFrom.getTime() +
-                Number(plan.duration_days) * 86400000
+                durationDays * 24 * 60 * 60 * 1000
             );
 
             await client.query(
                 `UPDATE student_subscriptions
-                 SET expires_at = $1,
+                 SET payment_id = $1,
+                     expires_at = $2,
                      status = 'active',
                      updated_at = NOW()
-                 WHERE id = $2`,
-                [newExpiry, subscription.id]
+                 WHERE id = $3`,
+                [
+                    current.id,
+                    newExpiry,
+                    subscription.id
+                ]
             );
 
             subscriptionId = subscription.id;
 
+            // Preserve the renewal history.
             await client.query(
                 `INSERT INTO subscription_renewals
-                 (subscription_id, payment_id,
-                  previous_expiry, new_expiry)
+                 (
+                    subscription_id,
+                    payment_id,
+                    previous_expiry,
+                    new_expiry
+                 )
                  VALUES ($1, $2, $3, $4)`,
                 [
-                    subscription.id,
+                    subscriptionId,
                     current.id,
                     previousExpiry,
                     newExpiry
                 ]
             );
+
         } else {
-            const newExpiry = new Date(
+            // Create a new subscription.
+            newExpiry = new Date(
                 now.getTime() +
-                Number(plan.duration_days) * 86400000
+                durationDays * 24 * 60 * 60 * 1000
             );
 
-            const inserted = await client.query(
+            const insertedSubscription = await client.query(
                 `INSERT INTO student_subscriptions
-                 (user_id, plan_id, payment_id, status,
-                  started_at, expires_at, auto_renew,
-                  created_at, updated_at)
-                 VALUES ($1, $2, $3, 'active',
-                         $4, $5, FALSE, NOW(), NOW())
+                 (
+                    user_id,
+                    plan_id,
+                    payment_id,
+                    status,
+                    started_at,
+                    expires_at,
+                    auto_renew,
+                    created_at,
+                    updated_at
+                 )
+                 VALUES (
+                    $1, $2, $3, 'active',
+                    $4, $5, FALSE, NOW(), NOW()
+                 )
                  RETURNING id`,
                 [
                     current.user_id,
@@ -431,11 +480,11 @@ async function processSuccessfulCallback(
                 ]
             );
 
-            subscriptionId = inserted.rows[0].id;
+            subscriptionId = insertedSubscription.rows[0].id;
         }
 
-        // Mark payment successful only in the same transaction
-        // that activates or renews the subscription.
+        // Mark the payment successful.
+        // This is committed together with subscription activation.
         await client.query(
             `UPDATE payment_transactions
              SET status = 'successful',
@@ -449,38 +498,47 @@ async function processSuccessfulCallback(
             [
                 receipt,
                 callback.ResultDesc || "Payment successful.",
-                payload,
+                JSON.stringify(payload),
                 current.id
             ]
         );
 
+        // Record the payment verification event.
         await client.query(
             `INSERT INTO payment_verification_logs
-             (payment_id, checkout_request_id,
-              verification_status, verification_response,
-              verified_by, created_at)
-             VALUES ($1, $2, 'verified', $3,
-                     'safaricom_callback', NOW())`,
+             (
+                payment_id,
+                checkout_request_id,
+                verification_status,
+                verification_response,
+                verified_by,
+                created_at
+             )
+             VALUES ($1, $2, 'verified', $3, 'safaricom_callback', NOW())`,
             [
                 current.id,
                 callback.CheckoutRequestID,
-                payload
+                JSON.stringify(payload)
             ]
         );
 
         await client.query("COMMIT");
 
         console.log(
-            "Subscription activated successfully:",
+            "EduHub subscription activated:",
             subscriptionId
         );
+
     } catch (error) {
         await client.query("ROLLBACK");
         throw error;
+
     } finally {
         client.release();
     }
 }
+   
+
 
 /* =========================================
    START SUBSCRIPTION PAYMENT
