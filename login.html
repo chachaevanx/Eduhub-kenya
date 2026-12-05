@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Login | EduHub Kenya</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f6fc;
+    color: #243247;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background: #123b70;
+    color: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 15px;
+}
+
+.login-card {
+    background: white;
+    width: 100%;
+    max-width: 440px;
+    padding: 32px 25px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+.login-card h1 {
+    text-align: center;
+    color: #123b70;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #68778b;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin: 16px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd5e0;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #1769aa;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 22px;
+    border: none;
+    border-radius: 7px;
+    background: #1769aa;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0e4f86;
+}
+
+.links {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    line-height: 2;
+}
+
+.links a {
+    color: #1769aa;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+footer {
+    background: #0d2d52;
+    color: white;
+    text-align: center;
+    padding: 17px;
+    font-size: 13px;
+}
+
+.message {
+    display: none;
+    background: #fff3cd;
+    color: #765b00;
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 14px;
+    margin-top: 15px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">EduHub Kenya</div>
+    <a href="index.html">Home</a>
+</header>
+
+<main>
+    <section class="login-card">
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Login to your EduHub Kenya account</p>
+
+        <form id="loginForm">
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email address"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="message" id="message">
+            Login authentication is not connected yet.
+            Your account will be verified after we connect the backend.
+        </div>
+
+        <div class="links">
+            <p>Don't have an account?
+                <a href="register.html">Join EduHub</a>
+            </p>
+            <p><a href="index.html">Return to Homepage</a></p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    © <span id="year"></span> EduHub Kenya. All Rights Reserved.
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+document.getElementById("loginForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        alert("Please enter your email and password.");
+        return;
+    }
+
+    document.getElementById("message").style.display = "block";
+});
+</script>
+
+</body>
+</html>
