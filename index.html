@@ -727,7 +727,136 @@ button {font-family:inherit;cursor:pointer}
                 <p>Four months of membership.</p>
                 <button class="btn btn-primary" data-action="register" type="button">Get Started<
                                                                                                     
+    
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const menu = document.getElementById("mainNavigation");
+    const menuButton = document.getElementById("menuToggle");
+    const guide = document.getElementById("aiGuidePanel");
+    const guideButton = document.getElementById("aiGuideToggle");
+
+    // Mobile navigation
+    if (menuButton && menu) {
+        menuButton.addEventListener("click", function () {
+            menu.classList.toggle("active");
+        });
+    }
+
+    // Homepage buttons
+    document.addEventListener("click", function (event) {
+
+        const button = event.target.closest("[data-action]");
+
+        if (!button) return;
+
+        const action = button.dataset.action;
+
+        if (action === "register") {
+            document.getElementById("register").scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+
+        if (action === "login") {
+            document.getElementById("login").scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+
+        if (action === "guide") {
+            guide.classList.toggle("active");
+        }
+
+        if (action === "coming") {
+            alert("This feature is not yet connected. It will be activated soon.");
+        }
+
+        if (action === "logout") {
+            alert("Login and logout will be activated after backend integration.");
+            window.location.hash = "home";
+        }
+
+    });
+
+    // AI Guide
+    if (guideButton && guide) {
+        guideButton.addEventListener("click", function () {
+            guide.classList.toggle("active");
+        });
+    }
+
+    // Registration form
+    const registration = document.getElementById("registrationForm");
+
+    if (registration) {
+        registration.addEventListener("submit", function (event) {
+            event.preventDefault();
+            alert("Registration will be activated after backend integration.");
+        });
+    }
+
+    // Login form
+    const login = document.getElementById("loginForm");
+
+    if (login) {
+        login.addEventListener("submit", function (event) {
+            event.preventDefault();
+            alert("Login will be activated after backend integration.");
+        });
+    }
+
+    // AI Guide messages
+    const guideForm = document.getElementById("aiGuideForm");
+
+    if (guideForm) {
+        guideForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const input = document.getElementById("aiGuideInput");
+            const messages = document.getElementById("aiGuideMessages");
+            const question = input.value.trim();
+
+            if (!question) return;
+
+            const userMessage = document.createElement("div");
+            userMessage.className = "user-message";
+            userMessage.textContent = question;
+            messages.appendChild(userMessage);
+
+            const response = document.createElement("div");
+            response.className = "bot-message";
+
+            const q = question.toLowerCase();
+
+            if (q.includes("report")) {
+                response.textContent = "Open the AI Report Generator from the homepage.";
+            } else if (q.includes("assignment")) {
+                response.textContent = "Open the AI Assignment Solver from the homepage.";
+            } else if (q.includes("library")) {
+                response.textContent = "Visit the Academic Library section.";
+            } else if (q.includes("course")) {
+                response.textContent = "Visit the Short Courses section.";
+            } else {
+                response.textContent = "I can guide you around EduHub Kenya. Ask me about reports, assignments, courses, registration or the library.";
+            }
+
+            messages.appendChild(response);
+            messages.scrollTop = messages.scrollHeight;
+            input.value = "";
+        });
+    }
+
+    // Current year
+    const year = document.getElementById("currentYear");
+
+    if (year) {
+        year.textContent = new Date().getFullYear();
+    }
+
+});
     </script>
+                    
 
 </body>
                 </html>
