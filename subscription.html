@@ -7,568 +7,420 @@
 <title>Subscriptions | EduHub Kenya</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263449}
-header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h2{margin:0;font-size:21px}
-header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
-.container{max-width:1100px;margin:28px auto;padding:0 16px}
-h1{color:#123b70;margin:0 0 7px;font-size:26px}
-.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
-.notice{background:#eaf2ff;border:1px solid #cbdcf5;color:#234b7d;padding:13px;border-radius:8px;font-size:12px;line-height:1.6;margin-bottom:20px}
-.status-card{background:white;border:1px solid #e5eaf2;border-radius:11px;padding:20px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-.status-card h3{margin:0 0 8px;color:#123b70}
-.status-card p{margin:5px 0;color:#718096;font-size:13px;overflow-wrap:anywhere}
-.status-pill{background:#fff3d9;color:#946300;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:bold}
-.status-pill.active{background:#dcf8eb;color:#08734f}
-.status-pill.failed{background:#ffe5e5;color:#a12626}
-.plans{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:22px}
-.plan{background:white;border:1px solid #e5eaf2;border-radius:11px;padding:22px}
-.plan h3{color:#123b70;margin:0 0 8px}
-.plan .price{font-size:29px;font-weight:bold;color:#1557a5;margin:15px 0 5px}
-.plan .duration{color:#718096;font-size:12px}
-.plan ul{padding-left:19px;color:#5c6b80;font-size:13px;line-height:2}
-.plan button,.primary,.secondary{width:100%;padding:12px;border:0;border-radius:7px;background:#1557a5;color:white;font-weight:bold;cursor:pointer}
-.plan button:hover,.primary:hover{background:#0d4386}
-button:disabled{opacity:.6;cursor:not-allowed}
-.secondary{background:#64748b;margin-top:10px}
-.section{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:20px;margin-bottom:20px}
-.section h3{margin:0 0 15px;color:#123b70}
-label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px}
-input,select{width:100%;padding:12px;border:1px solid #d6dfeb;border-radius:7px;font-size:13px;background:white}
-.help{font-size:12px;color:#718096;line-height:1.7;margin-top:12px}
-.message{font-size:13px;line-height:1.7;margin-top:14px;padding:12px;border-radius:7px;display:none;overflow-wrap:anywhere}
-.message.info{display:block;background:#eaf2ff;color:#234b7d}
-.message.success{display:block;background:#e4f8ed;color:#08734f}
-.message.error{display:block;background:#ffeded;color:#a12626}
-.history{width:100%;border-collapse:collapse;min-width:600px}
-.history th,.history td{text-align:left;padding:12px;border-bottom:1px solid #edf0f5;font-size:12px}
-.history th{background:#f7f9fc;color:#526176}
-.table-wrap{overflow-x:auto}
-.empty{color:#8995a6;text-align:center;padding:20px;font-size:13px}
-footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+* {
+    box-sizing: border-box;
+}
 
-@media(max-width:650px){
-.plans{grid-template-columns:1fr}
-.container{margin:20px auto}
-.status-card{align-items:flex-start}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #243247;
+}
+
+header {
+    background: #123b70;
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 0 16px;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.intro h1 {
+    color: #123b70;
+    margin-bottom: 8px;
+}
+
+.intro p {
+    color: #66758a;
+    line-height: 1.6;
+}
+
+.plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.plan {
+    background: white;
+    padding: 24px;
+    border-radius: 13px;
+    border: 1px solid #dce4ef;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+}
+
+.plan h2 {
+    color: #123b70;
+    font-size: 19px;
+}
+
+.price {
+    font-size: 30px;
+    font-weight: bold;
+    color: #087b55;
+    margin: 15px 0;
+}
+
+.plan ul {
+    padding-left: 20px;
+    line-height: 1.9;
+    color: #536276;
+}
+
+button {
+    border: none;
+    background: #123b70;
+    color: white;
+    padding: 13px 18px;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+    width: 100%;
+}
+
+button:disabled {
+    background: #9aa8b8;
+    cursor: not-allowed;
+}
+
+.payment-box, .status-box, .history-box {
+    background: white;
+    padding: 22px;
+    margin-top: 22px;
+    border-radius: 12px;
+    border: 1px solid #dce4ef;
+}
+
+.payment-box h2, .status-box h2, .history-box h2 {
+    color: #123b70;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.notice {
+    background: #edf5ff;
+    padding: 13px;
+    border-radius: 7px;
+    color: #315477;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 7px;
+    margin-top: 15px;
+    display: none;
+    line-height: 1.5;
+}
+
+.success {
+    display: block;
+    background: #e7f8ef;
+    color: #176b43;
+}
+
+.error {
+    display: block;
+    background: #fff0f0;
+    color: #a12626;
+}
+
+.pending {
+    display: block;
+    background: #fff7df;
+    color: #805c00;
+}
+
+.hidden {
+    display: none;
+}
+
+.status-line {
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0f4;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 12px;
+    color: #718096;
+    font-size: 13px;
+}
+
+@media(max-width: 500px) {
+    .container {
+        margin-top: 20px;
+    }
+
+    .plan {
+        padding: 19px;
+    }
 }
 </style>
 </head>
+
 <body>
  
 <header>
     <h2>EduHub Kenya</h2>
-    <a href="student-dashboard.html">Back to Dashboard</a>
+    <a href="index.html">Back to Home</a>
 </header>
 
-<main class="container">
+<div class="container">
 
-<h1>Student Subscription</h1>
-<p class="subtitle">Manage your learning access and renew your EduHub membership.</p>
-
-<div class="notice">
-    Payments are processed through Safaricom M-Pesa. Your subscription is activated only after the EduHub backend confirms successful payment.
-</div>
-
-<section class="status-card">
-    <div>
-        <h3>Current Subscription</h3>
-        <p>Plan: <strong id="currentPlan">Not Activated</strong></p>
-        <p>Expiry date: <strong id="expiryDate">Not available</strong></p>
-        <p>Payment reference: <strong id="paymentReference">None</strong></p>
-    </div>
-    <span class="status-pill" id="subscriptionStatus">NOT ACTIVE</span>
-</section>
-
-<h2 style="color:#123b70;font-size:20px">Available Plans</h2>
-
-<div class="plans">
-
-    <div class="plan">
-        <h3>Undergraduate Membership</h3>
-        <div class="price">KSh 100</div>
-        <div class="duration">Every 4 months · 120 days</div>
-        <ul>
-            <li>Undergraduate students</li>
-            <li>Diploma students</li>
-            <li>Certificate students</li>
-            <li>Student learning resources</li>
-            <li>Community and student services</li>
-        </ul>
-        <button type="button" class="choose-plan" data-plan="undergraduate">
-            Choose This Plan
-        </button>
+    <div class="intro">
+        <h1>Student Subscription</h1>
+        <p>
+            Subscribe to access EduHub Kenya's student learning
+            resources and academic platform.
+        </p>
     </div>
 
-    <div class="plan">
-        <h3>Postgraduate Membership</h3>
-        <div class="price">KSh 500</div>
-        <div class="duration">Every semester · 180 days</div>
-        <ul>
-            <li>Master's students</li>
-            <li>PhD students</li>
-            <li>Student learning resources</li>
-            <li>Community and student services</li>
-            <li>Learning progress features</li>
-        </ul>
-        <button type="button" class="choose-plan" data-plan="postgraduate">
-            Choose This Plan
-        </button>
+    <div class="plans">
+
+        <div class="plan">
+            <h2>Undergraduate, Diploma and Certificate</h2>
+            <div class="price">KSh 100</div>
+            <p>Access period: 4 months (120 days)</p>
+
+            <ul>
+                <li>For Degree students</li>
+                <li>For Diploma students</li>
+                <li>For Certificate students</li>
+                <li>Access to eligible student platform features</li>
+            </ul>
+
+            <button type="button"
+                onclick="selectPlan('f64c2ff6-ebda-4292-90ad-0c5f429b7936', 'Undergraduate, Diploma and Certificate', 100)">
+                Select Plan
+            </button>
+        </div>
+
+        <div class="plan">
+            <h2>Masters and PhD</h2>
+            <div class="price">KSh 500</div>
+            <p>Access period: 1 semester (180 days)</p>
+
+            <ul>
+                <li>For Masters students</li>
+                <li>For PhD students</li>
+                <li>Access to eligible student platform features</li>
+                <li>Academic learning resources</li>
+            </ul>
+
+            <button type="button"
+                onclick="selectPlan('94d85336-b10a-4a0b-8df0-6eb6e8eadef0', 'Masters and PhD', 500)">
+                Select Plan
+            </button>
+        </div>
+
     </div>
 
-</div>
+    <div class="payment-box" id="paymentBox">
+        <h2>Make Your Subscription Payment</h2>
 
-<section class="section" id="paymentSection">
-    <h3>Subscription Payment</h3>
+        <div class="notice">
+            Enter your M-Pesa phone number. You will receive
+            an STK Push prompt on your phone. Enter your
+            M-Pesa PIN to complete payment.
+        </div>
 
-    <form id="subscriptionForm">
-
-        <label for="studentPhone">M-Pesa Phone Number</label>
-        <input id="studentPhone" type="tel" required
-               autocomplete="tel"
-               placeholder="0712345678 or 254712345678">
-
-        <label for="academicLevel">Academic Level</label>
-        <select id="academicLevel" required>
-            <option value="">Select your academic level</option>
-            <option value="Certificate">Certificate</option>
-            <option value="Diploma">Diploma</option>
-            <option value="Degree">Undergraduate Degree</option>
-            <option value="Masters">Master's</option>
-            <option value="PhD">PhD</option>
-        </select>
-
-        <label for="selectedPlan">Selected Subscription</label>
-        <select id="selectedPlan" required>
-            <option value="">Select a subscription plan</option>
-            <option value="undergraduate">Undergraduate / Diploma / Certificate - KSh 100</option>
-            <option value="postgraduate">Master's / PhD - KSh 500</option>
-        </select>
-
-        <label for="paymentAmount">Amount to Pay</label>
-        <input id="paymentAmount" readonly placeholder="Select a plan first">
-
-        <p class="help">
-            Confirm that the phone number belongs to an M-Pesa account you can access. You will receive an STK Push prompt on that phone.
+        <p id="selectedPlan">
+            Select a subscription plan above to continue.
         </p>
 
-        <button type="submit" class="primary" id="payButton">
+        <label for="phone">M-Pesa Phone Number</label>
+        <input
+            type="tel"
+            id="phone"
+            placeholder="07XXXXXXXX or 2547XXXXXXXX"
+            maxlength="13"
+            autocomplete="tel"
+        >
+
+        <button type="button" id="payButton" onclick="startPayment()" disabled>
             Pay with M-Pesa
         </button>
-    </form>
 
-    <div id="paymentMessage" class="message" role="status" aria-live="polite"></div>
-
-    <button type="button" class="secondary" id="checkPaymentButton" hidden>
-        Check Payment Status
-    </button>
-
-    <button type="button" class="secondary" id="newPaymentButton" hidden>
-        Start Another Payment
-    </button>
-</section>
-
-<section class="section">
-    <h3>Latest Payment</h3>
-    <div class="table-wrap">
-        <table class="history">
-            <thead>
-                <tr>
-                    <th>Payment ID</th>
-                    <th>Plan</th>
-                    <th>Amount</th>
-                    <th>Payment Status</th>
-                    <th>M-Pesa Receipt</th>
-                </tr>
-            </thead>
-            <tbody id="historyTable">
-                <tr>
-                    <td colspan="5" class="empty">No payment initiated in this session.</td>
-                </tr>
-            </tbody>
-        </table>
+        <div id="paymentMessage" class="message"></div>
     </div>
-    <p class="help">This displays the latest payment initiated in this browser session, not the complete payment history.</p>
-</section>
 
-<section class="section">
-    <h3>Subscription Assistance</h3>
-    <p class="help">
-        For subscription and payment assistance, contact EduHub Kenya through WhatsApp.
-        <br><br>
-        <a href="https://wa.me/254799446312" target="_blank" rel="noopener">
-            WhatsApp Support: 0799446312
-        </a>
-    </p>
-</section>
+    <div class="status-box">
+        <h2>Payment Status</h2>
 
-</main>
+        <div id="paymentStatus">
+            No payment has been started.
+        </div>
+    </div>
 
+    <div class="history-box">
+        <h2>Subscription Information</h2>
 
-  <footer>EduHub Kenya · Student Subscription Management · 2026</footer>
+        <div class="status-line">
+            <strong>Payment method:</strong> M-Pesa
+        </div>
 
+        <div class="status-line">
+            <strong>Payment confirmation:</strong>
+            Verified by the EduHub Kenya server
+        </div>
+
+        <div class="status-line">
+            <strong>Subscription activation:</strong>
+            After successful payment confirmation
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 EduHub Kenya. All rights reserved.
+</footer>
 <script>
-"use strict";
-
 const API_BASE = "https://eduhub-kenya.onrender.com";
 
-const PLAN_IDS = {
-    undergraduate: "f64c2ff6-ebda-4292-90ad-0c5f429b7936",
-    postgraduate: "94d85336-b10a-4a0b-8df0-6eb6e8eadef0"
-};
-
-const PLANS = {
-    undergraduate: {
-        name: "Undergraduate / Diploma / Certificate",
-        price: 100
-    },
-    postgraduate: {
-        name: "Master's / PhD",
-        price: 500
-    }
-};
-
-const PAYMENT_KEY = "eduhub_pending_payment";
-
-const form = document.getElementById("subscriptionForm");
-const phoneInput = document.getElementById("studentPhone");
-const academicLevel = document.getElementById("academicLevel");
-const selectedPlan = document.getElementById("selectedPlan");
-const paymentAmount = document.getElementById("paymentAmount");
-const paymentMessage = document.getElementById("paymentMessage");
-const payButton = document.getElementById("payButton");
-const checkButton = document.getElementById("checkPaymentButton");
-const newPaymentButton = document.getElementById("newPaymentButton");
-
-let currentPayment = null;
+let selectedPlanId = "";
+let selectedPlanName = "";
+let selectedPlanAmount = 0;
+let currentPaymentId = null;
+let paymentTimer = null;
 let checkingPayment = false;
-let monitoringPayment = false;
 
-function getToken() {
-    return sessionStorage.getItem("eduhub_token") ||
-           localStorage.getItem("eduhub_token") ||
-           sessionStorage.getItem("token") ||
-           localStorage.getItem("token");
+function getAuthToken() {
+    const keys = [
+        "eduhub_token",
+        "token",
+        "access_token"
+    ];
+
+    for (const key of keys) {
+        const localValue = localStorage.getItem(key);
+        const sessionValue = sessionStorage.getItem(key);
+
+        if (localValue) return localValue;
+        if (sessionValue) return sessionValue;
+    }
+
+    return null;
 }
 
 function showMessage(message, type) {
-    paymentMessage.textContent = message;
-    paymentMessage.className = "message " + type;
-}
+    const box = document.getElementById("paymentMessage");
 
-function updateAmount() {
-    const plan = PLANS[selectedPlan.value];
-    paymentAmount.value = plan ? "KSh " + plan.price : "";
+    box.textContent = message;
+    box.className = "message " + type;
 }
 
 function normalizePhone(phone) {
-    let value = phone.replace(/[\s\-+]/g, "");
+    let value = phone.replace(/\s+/g, "");
 
-    if (/^0[17]\d{8}$/.test(value)) {
-        value = "254" + value.substring(1);
-    } else if (/^[17]\d{8}$/.test(value)) {
-        value = "254" + value;
+    if (/^07\d{8}$/.test(value)) {
+        return "254" + value.substring(1);
     }
 
-    if (!/^254[17]\d{8}$/.test(value)) {
-        throw new Error("Enter a valid Kenyan mobile number.");
+    if (/^01\d{8}$/.test(value)) {
+        return "254" + value.substring(1);
     }
 
-    return value;
-}
-
-function getAcademicPlan(level) {
-    if (level === "Masters" || level === "PhD") {
-        return "postgraduate";
+    if (/^254[17]\d{8}$/.test(value)) {
+        return value;
     }
 
-    if (
-        level === "Certificate" ||
-        level === "Diploma" ||
-        level === "Degree"
-    ) {
-        return "undergraduate";
-    }
-
-    return "";
+    return null;
 }
 
-function formatDate(value) {
-    if (!value) return "Not available";
+function selectPlan(planId, planName, amount) {
+    selectedPlanId = planId;
+    selectedPlanName = planName;
+    selectedPlanAmount = amount;
 
-    const date = new Date(value);
+    document.getElementById("selectedPlan").textContent =
+        "Selected: " + planName + " — KSh " + amount;
 
-    if (Number.isNaN(date.getTime())) {
-        return "Not available";
-    }
+    document.getElementById("payButton").disabled = false;
 
-    return date.toLocaleString("en-KE", {
-        dateStyle: "medium",
-        timeStyle: "short"
-    });
-}
-
-function savePayment(payment) {
-    sessionStorage.setItem(PAYMENT_KEY, JSON.stringify(payment));
-}
-
-function clearSavedPayment() {
-    sessionStorage.removeItem(PAYMENT_KEY);
-}
-
-function renderHistory(data, planName) {
-    const body = document.getElementById("historyTable");
-    const row = document.createElement("tr");
-
-    const values = [
-        data.payment_id || data.id || currentPayment?.paymentId || "Pending",
-        planName || "Subscription",
-        "KSh " + (data.amount_kes ?? currentPayment?.amount ?? ""),
-        data.status || "pending",
-        data.mpesa_receipt_number || "Awaiting confirmation"
-    ];
-
-    values.forEach(value => {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.appendChild(cell);
+    document.getElementById("paymentBox").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
     });
 
-    body.replaceChildren(row);
+    showMessage("Plan selected. Enter your M-Pesa number.", "pending");
 }
 
-function updateSubscription(data) {
-    const status = String(data.status || "").toLowerCase();
-    const pill = document.getElementById("subscriptionStatus");
-
-    if (status === "successful") {
-        document.getElementById("currentPlan").textContent =
-            currentPayment?.planName || "Payment successful";
-
-        document.getElementById("expiryDate").textContent =
-            formatDate(data.expires_at);
-
-        pill.textContent = "PAYMENT SUCCESSFUL";
-        pill.className = "status-pill active";
-
-        showMessage(
-            "The backend confirms successful payment. Check the subscription details above. If activation details are not returned, contact EduHub support before paying again.",
-            "success"
-        );
-
-        checkButton.hidden = true;
-        newPaymentButton.hidden = false;
-        clearSavedPayment();
-        currentPayment = null;
+async function startPayment() {
+    if (!selectedPlanId) {
+        showMessage("Please select a subscription plan first.", "error");
         return;
     }
 
-    if (
-        status === "failed" ||
-        status === "cancelled" ||
-        status === "reversed"
-    ) {
-        pill.textContent = status.toUpperCase();
-        pill.className = "status-pill failed";
-
-        showMessage(
-            "The payment was not successful. Check your M-Pesa messages before trying again.",
-            "error"
-        );
-
-        checkButton.hidden = true;
-        newPaymentButton.hidden = false;
-        clearSavedPayment();
-        currentPayment = null;
-        return;
-    }
-
-    pill.textContent = "PAYMENT PENDING";
-    pill.className = "status-pill";
-
-    showMessage(
-        "Your payment is awaiting confirmation. Do not initiate another payment while this request is pending.",
-        "info"
-    );
-
-    checkButton.hidden = false;
-}
-</script>
-  
-<script>
-async function requestPaymentStatus(paymentId) {
-    const token = getToken();
-
-    if (!token) {
-        throw new Error("Your login session has expired. Please log in again.");
-    }
-
-    const response = await fetch(
-        API_BASE + "/api/payments/mpesa/status/" +
-        encodeURIComponent(paymentId),
-        {
-            method: "GET",
-            headers: {
-                "Authorization": "Bearer " + token
-            }
-        }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(
-            data.error || data.message || "Unable to retrieve payment status."
-        );
-    }
-
-    return data;
-}
-
-async function checkPaymentStatus() {
-    if (!currentPayment || checkingPayment) return;
-
-    checkingPayment = true;
-    checkButton.disabled = true;
-    checkButton.textContent = "Checking...";
-
-    try {
-        const data = await requestPaymentStatus(currentPayment.paymentId);
-
-        renderHistory(data, currentPayment.planName);
-        updateSubscription(data);
-
-    } catch (error) {
-        showMessage(error.message, "error");
-    } finally {
-        checkingPayment = false;
-        checkButton.disabled = false;
-        checkButton.textContent = "Check Payment Status";
-    }
-}
-
-async function monitorPayment() {
-    if (monitoringPayment || !currentPayment) return;
-
-    monitoringPayment = true;
-
-    try {
-        for (let attempt = 0; attempt < 12; attempt++) {
-            await new Promise(resolve => setTimeout(resolve, 10000));
-
-            if (!currentPayment) break;
-
-            const data = await requestPaymentStatus(currentPayment.paymentId);
-
-            renderHistory(data, currentPayment.planName);
-            updateSubscription(data);
-
-            const status = String(data.status || "").toLowerCase();
-
-            if (
-                status === "successful" ||
-                status === "failed" ||
-                status === "cancelled" ||
-                status === "reversed"
-            ) {
-                break;
-            }
-        }
-
-        if (currentPayment) {
-            showMessage(
-                "The payment is still pending. Check its status manually. Do not pay a second time while the first request is unresolved.",
-                "info"
-            );
-        }
-    } catch (error) {
-        showMessage(
-            "Automatic checking stopped: " + error.message +
-            " You can check the payment status manually.",
-            "error"
-        );
-    } finally {
-        monitoringPayment = false;
-    }
-}
-
-selectedPlan.addEventListener("change", updateAmount);
-
-document.querySelectorAll(".choose-plan").forEach(button => {
-    button.addEventListener("click", function() {
-        selectedPlan.value = this.dataset.plan;
-        updateAmount();
-
-        document.getElementById("paymentSection").scrollIntoView({
-            behavior: "smooth"
-        });
-    });
-});
-
-academicLevel.addEventListener("change", function() {
-    const plan = getAcademicPlan(this.value);
-
-    if (plan) {
-        selectedPlan.value = plan;
-        updateAmount();
-    }
-});
-
-form.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    const token = getToken();
+    const token = getAuthToken();
 
     if (!token) {
         showMessage(
-            "Please log in before purchasing a subscription.",
+            "Please log in to your EduHub account before subscribing.",
             "error"
         );
         return;
     }
 
-    const level = academicLevel.value;
-    const planKey = selectedPlan.value;
-    const plan = PLANS[planKey];
+    const phoneInput = document.getElementById("phone").value;
+    const phone = normalizePhone(phoneInput);
 
-    if (!level || !plan || !PLAN_IDS[planKey]) {
+    if (!phone) {
         showMessage(
-            "Please select your academic level and subscription plan.",
+            "Enter a valid Kenyan Safaricom phone number.",
             "error"
         );
         return;
     }
 
-    if (getAcademicPlan(level) !== planKey) {
-        showMessage(
-            "The selected plan does not match your academic level.",
-            "error"
-        );
-        return;
-    }
+    const button = document.getElementById("payButton");
 
-    let phone;
+    button.disabled = true;
+    button.textContent = "Sending payment request...";
 
-    try {
-        phone = normalizePhone(phoneInput.value.trim());
-    } catch (error) {
-        showMessage(error.message, "error");
-        return;
-    }
-
-    if (currentPayment) {
-        showMessage(
-            "A payment request is already pending. Check its status before starting another payment.",
-            "error"
-        );
-        return;
-    }
-
-    payButton.disabled = true;
-    payButton.textContent = "Sending Request...";
-
-    showMessage("Connecting securely to EduHub payment services...", "info");
+    showMessage("Contacting M-Pesa. Please wait...", "pending");
 
     try {
         const response = await fetch(
@@ -581,7 +433,7 @@ form.addEventListener("submit", async function(event) {
                 },
                 body: JSON.stringify({
                     phone: phone,
-                    plan_id: PLAN_IDS[planKey]
+                    plan_id: selectedPlanId
                 })
             }
         );
@@ -591,117 +443,189 @@ form.addEventListener("submit", async function(event) {
         if (!response.ok) {
             throw new Error(
                 data.error || data.message ||
-                "Unable to initiate M-Pesa payment."
+                "Could not initiate M-Pesa payment."
             );
         }
 
-        if (!data.payment_id) {
+        const paymentId =
+            data.payment_id ||
+            data.paymentId ||
+            data.id;
+
+        if (!paymentId) {
             throw new Error(
-                "The payment endpoint did not return a payment reference. Check the backend response."
+                "The server did not return a payment ID. Contact support before trying again."
             );
         }
 
-        currentPayment = {
-            paymentId: data.payment_id,
-            planKey: planKey,
-            planName: plan.name,
-            amount: plan.price,
-            phone: phone
-        };
+        currentPaymentId = paymentId;
 
-        savePayment(currentPayment);
-
-        document.getElementById("paymentReference").textContent =
-            currentPayment.paymentId;
-
-        renderHistory(data, plan.name);
-
-        document.getElementById("subscriptionStatus").textContent =
-            "PAYMENT PENDING";
-
-        document.getElementById("subscriptionStatus").className =
-            "status-pill";
+        document.getElementById("paymentStatus").textContent =
+            "Payment request sent. Check your phone for the M-Pesa prompt.";
 
         showMessage(
-            "M-Pesa request submitted. Check your phone for the STK Push prompt and enter your M-Pesa PIN if it appears. Your subscription is not active until the backend confirms payment.",
-            "info"
+            "M-Pesa prompt sent. Enter your PIN on your phone to complete payment.",
+            "pending"
         );
 
-        checkButton.hidden = false;
-        newPaymentButton.hidden = true;
+        button.textContent = "Payment Request Sent";
 
-        monitorPayment();
+        monitorPayment(paymentId);
 
     } catch (error) {
-        showMessage(
-            error.message || "Payment request failed. Please try again later.",
-            "error"
-        );
-    } finally {
-        payButton.disabled = false;
-        payButton.textContent = "Pay with M-Pesa";
+        showMessage(error.message, "error");
+
+        button.disabled = false;
+        button.textContent = "Pay with M-Pesa";
     }
-});
-
-checkButton.addEventListener("click", checkPaymentStatus);
-
-newPaymentButton.addEventListener("click", function() {
-    currentPayment = null;
-    clearSavedPayment();
-
-    document.getElementById("paymentReference").textContent = "None";
-    document.getElementById("subscriptionStatus").textContent = "NOT ACTIVE";
-    document.getElementById("subscriptionStatus").className = "status-pill";
-
-    checkButton.hidden = true;
-    newPaymentButton.hidden = true;
-
-    showMessage("You can now submit another subscription payment request.", "info");
-});
-
-// Restore a pending payment after a page refresh.
-(function restorePayment() {
-    if (!getToken()) {
-        showMessage("Please log in to access subscription payments.", "error");
-        payButton.disabled = true;
-        return;
+}
+ 
+function monitorPayment(paymentId) {
+    if (paymentTimer) {
+        clearInterval(paymentTimer);
     }
 
-    const saved = sessionStorage.getItem(PAYMENT_KEY);
+    let attempts = 0;
+    const maxAttempts = 36;
 
-    if (!saved) return;
+    async function checkStatus() {
+        if (checkingPayment) return;
 
-    try {
-        const payment = JSON.parse(saved);
+        checkingPayment = true;
+        attempts++;
 
-        if (!payment.paymentId || !PLANS[payment.planKey]) {
-            clearSavedPayment();
-            return;
+        try {
+            const token = getAuthToken();
+
+            const response = await fetch(
+                API_BASE + "/api/payments/mpesa/status/" +
+                encodeURIComponent(paymentId),
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Unable to check payment status."
+                );
+            }
+
+            const payment = data.payment || data;
+            const status = String(
+                payment.status || data.status || "pending"
+            ).toLowerCase();
+
+            if (status === "successful") {
+                clearInterval(paymentTimer);
+                paymentTimer = null;
+
+                document.getElementById("paymentStatus").innerHTML =
+                    "<div class='status-line'><strong>Payment:</strong> Successful</div>" +
+                    "<div class='status-line'><strong>Plan:</strong> " +
+                    selectedPlanName + "</div>" +
+                    "<div class='status-line'><strong>Amount:</strong> KSh " +
+                    (payment.amount_kes || selectedPlanAmount) + "</div>" +
+                    "<div class='status-line'><strong>M-Pesa receipt:</strong> " +
+                    (payment.mpesa_receipt_number || "Confirmed") + "</div>" +
+                    "<div class='status-line'><strong>Expiry:</strong> " +
+                    (payment.expires_at
+                        ? new Date(payment.expires_at).toLocaleString()
+                        : "Check your student account") +
+                    "</div>";
+
+                showMessage(
+                    "Payment confirmed by EduHub Kenya. Your subscription should now be activated.",
+                    "success"
+                );
+
+                document.getElementById("payButton").textContent =
+                    "Payment Successful";
+
+                return;
+            }
+
+            if (
+                status === "failed" ||
+                status === "cancelled" ||
+                status === "reversed"
+            ) {
+                clearInterval(paymentTimer);
+                paymentTimer = null;
+
+                document.getElementById("paymentStatus").textContent =
+                    "Payment status: " + status.toUpperCase();
+
+                showMessage(
+                    "Payment was not completed. You may try again.",
+                    "error"
+                );
+
+                document.getElementById("payButton").disabled = false;
+                document.getElementById("payButton").textContent =
+                    "Try Payment Again";
+
+                return;
+            }
+
+            document.getElementById("paymentStatus").textContent =
+                "Payment is still pending. Please check your phone and wait for confirmation.";
+
+            showMessage(
+                "Waiting for M-Pesa confirmation...",
+                "pending"
+            );
+
+            if (attempts >= maxAttempts) {
+                clearInterval(paymentTimer);
+                paymentTimer = null;
+
+                showMessage(
+                    "We have not received confirmation yet. Check your M-Pesa messages and contact support before making another payment.",
+                    "pending"
+                );
+
+                document.getElementById("payButton").disabled = false;
+                document.getElementById("payButton").textContent =
+                    "Check or Retry Payment";
+
+            }
+
+        } catch (error) {
+            document.getElementById("paymentStatus").textContent =
+                "Unable to check payment status. Please try again shortly.";
+
+            if (attempts >= maxAttempts) {
+                clearInterval(paymentTimer);
+                paymentTimer = null;
+
+                showMessage(
+                    "Payment status could not be confirmed. Do not pay again until you check your M-Pesa messages or contact support.",
+                    "error"
+                );
+
+                document.getElementById("payButton").disabled = false;
+                document.getElementById("payButton").textContent =
+                    "Check Payment Again";
+            }
+
+        } finally {
+            checkingPayment = false;
         }
-
-        currentPayment = payment;
-
-        selectedPlan.value = payment.planKey;
-        updateAmount();
-        phoneInput.value = payment.phone || "";
-
-        document.getElementById("paymentReference").textContent =
-            payment.paymentId;
-
-        checkButton.hidden = false;
-
-        showMessage(
-            "A previous payment request was found. Checking its status.",
-            "info"
-        );
-
-        checkPaymentStatus();
-
-    } catch (error) {
-        clearSavedPayment();
     }
-})();
+
+    checkStatus();
+
+    paymentTimer = setInterval(checkStatus, 5000);
+}
 </script>
 
 </body>
 </html>
+
+ 
