@@ -3,860 +3,929 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123b70">
-
-<title>EduHub Kenya | Learn, Connect, Grow</title>
-<meta name="description" content="EduHub Kenya connects students across Kenya with academic resources, AI academic tools, short courses and opportunities.">
+<meta name="theme-color" content="#071b35">
+<meta name="description" content="EduHub Kenya - Your national digital learning and academic support platform.">
+<title>EduHub Kenya | Learn, Create, Connect</title>
 
 <style>
 :root {
-    --primary:#123b70;
-    --secondary:#1769aa;
-    --accent:#21a6a1;
-    --light:#f4f7fb;
-    --dark:#172b4d;
-    --text:#53647b;
-    --white:#fff;
-    --border:#e1e8f0;
-    --shadow:0 8px 28px rgba(20,48,80,.09);
-    --radius:14px;
+    --navy: #071b35;
+    --blue: #1264d8;
+    --light: #f3f7fc;
+    --green: #0c9b72;
+    --text: #203047;
+    --muted: #68778c;
+    --white: #ffffff;
 }
-
-* {box-sizing:border-box}
-
-html {scroll-behavior:smooth;scroll-padding-top:100px}
-
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+html {
+    scroll-behavior: smooth;
+}
 body {
-    margin:0;
-    font-family:Arial,sans-serif;
-    color:var(--dark);
-    background:var(--light);
-    line-height:1.6;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--light);
+    color: var(--text);
+    line-height: 1.6;
 }
-
-a {text-decoration:none;color:inherit}
-
-button {font-family:inherit;cursor:pointer}
-
-.site-header {
-    position:sticky;
-    top:0;
-    z-index:1000;
-    background:white;
-    padding:13px 5%;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:15px;
-    flex-wrap:wrap;
-    box-shadow:0 2px 12px rgba(0,0,0,.06);
+a {
+    text-decoration: none;
+    color: inherit;
 }
-
-.brand {
-    font-size:23px;
-    font-weight:800;
-    color:var(--primary);
+button, input, select {
+    font: inherit;
 }
-
-.brand span {color:var(--accent)}
-
+button, .btn {
+    cursor: pointer;
+}
+.container {
+    width: min(1120px, 92%);
+    margin: auto;
+}
+header {
+    background: var(--navy);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 3px 12px #0002;
+}
+.navbar {
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    color: white;
+}
+.logo span {
+    color: #41d6a2;
+}
 .nav-links {
-    display:flex;
-    align-items:center;
-    gap:17px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
 }
-
 .nav-links a {
-    font-size:13px;
-    font-weight:700;
-    color:var(--dark);
+    font-size: 14px;
+    font-weight: 600;
+    color: #e5edf8;
 }
-
-.nav-links a:hover {color:var(--accent)}
-
-.header-actions {
-    display:flex;
-    gap:8px;
+.nav-links a:hover {
+    color: #41d6a2;
 }
-
+.nav-actions {
+    display: flex;
+    gap: 10px;
+}
 .btn {
-    display:inline-block;
-    border:0;
-    border-radius:8px;
-    padding:12px 18px;
-    font-size:14px;
-    font-weight:700;
-    text-align:center;
-    transition:.2s;
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-weight: 700;
+    text-align: center;
+    transition: .2s;
 }
-
-.btn:hover {opacity:.88;transform:translateY(-1px)}
-
-.btn-primary {background:var(--primary);color:white}
-.btn-secondary {background:var(--accent);color:white}
-.btn-outline {background:transparent;border:1px solid var(--primary);color:var(--primary)}
-.btn-white {background:white;color:var(--primary)}
-
-.menu-toggle {
-    display:none;
-    background:var(--primary);
-    color:white;
-    border:0;
-    padding:9px 13px;
-    border-radius:7px;
-    font-size:20px;
+.btn:hover {
+    transform: translateY(-2px);
 }
-
-.container {width:min(1120px,92%);margin:auto}
-
+.btn-primary {
+    background: var(--blue);
+    color: white;
+}
+.btn-green {
+    background: var(--green);
+    color: white;
+}
+.btn-outline {
+    border: 1px solid #ffffff80;
+    color: white;
+}
+.btn-light {
+    background: white;
+    color: var(--navy);
+}
+.menu-btn {
+    display: none;
+    background: transparent;
+    border: 1px solid #ffffff80;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
 .hero {
-    background:linear-gradient(120deg,#09294f,#1769aa);
-    color:white;
-    padding:85px 6%;
-    text-align:center;
-    border-radius:0 0 25px 25px;
+    background: linear-gradient(120deg, #071b35, #123f78);
+    color: white;
+    padding: 85px 0;
 }
-
-.hero-content {max-width:850px;margin:auto}
-
+.hero-content {
+    display: grid;
+    grid-template-columns: 1.3fr .7fr;
+    gap: 40px;
+    align-items: center;
+}
 .hero h1 {
-    font-size:clamp(34px,6vw,55px);
-    line-height:1.15;
-    margin:0 0 18px;
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1.15;
+    margin-bottom: 20px;
 }
-
+.hero h1 span {
+    color: #41d6a2;
+}
 .hero p {
-    max-width:760px;
-    margin:0 auto 28px;
-    color:#e5effa;
-    font-size:17px;
+    color: #d5e2f2;
+    font-size: 17px;
+    max-width: 650px;
+    margin-bottom: 25px;
 }
-
-.hero-actions {
-    display:flex;
-    justify-content:center;
-    gap:12px;
-    flex-wrap:wrap;
+.hero-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
 }
-
-.hero-actions .btn {min-width:160px}
-
-.section {padding:58px 0}
-
-.section-alt {background:#edf3fa}
-
+.hero-panel {
+    background: #ffffff12;
+    border: 1px solid #ffffff30;
+    padding: 28px;
+    border-radius: 18px;
+}
+.hero-panel h3 {
+    margin-bottom: 15px;
+}
+.hero-panel div {
+    padding: 11px 0;
+    border-bottom: 1px solid #ffffff25;
+}
+.hero-panel div:last-child {
+    border: 0;
+}
+section {
+    padding: 65px 0;
+}
 .section-heading {
-    text-align:center;
-    margin-bottom:32px;
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 35px;
 }
-
 .section-heading h2 {
-    font-size:clamp(24px,4vw,34px);
-    color:var(--primary);
-    margin:0 0 8px;
+    color: var(--navy);
+    font-size: 31px;
+    margin-bottom: 10px;
 }
-
 .section-heading p {
-    color:var(--text);
-    max-width:720px;
-    margin:auto;
+    color: var(--muted);
 }
-
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-top: -30px;
+    position: relative;
+}
+.stat {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 5px 20px #102a4d12;
+}
+.stat h3 {
+    color: var(--blue);
+    font-size: 27px;
+}
+.stat p {
+    color: var(--muted);
+    font-size: 13px;
+}
 .grid {
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
 }
-
 .card {
-    background:white;
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    padding:23px;
-    box-shadow:var(--shadow);
-    display:flex;
-    flex-direction:column;
-    align-items:flex-start;
+    background: white;
+    border-radius: 13px;
+    padding: 24px;
+    box-shadow: 0 5px 20px #102a4d0c;
+    border: 1px solid #e8edf4;
 }
-
-.card-icon {font-size:32px;margin-bottom:12px}
-
+.card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #eaf2ff;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    margin-bottom: 15px;
+}
 .card h3 {
-    color:var(--primary);
-    margin:0 0 9px;
-    font-size:19px;
+    color: var(--navy);
+    margin-bottom: 9px;
+    font-size: 19px;
 }
-
-.card p {color:var(--text);font-size:14px}
-
-.card .btn {margin-top:auto}
-
-.tool-card {border-top:4px solid var(--accent)}
-
-.highlight {
-    background:#eaf4ff;
-    border-left:4px solid var(--secondary);
-    padding:18px;
-    border-radius:8px;
-    margin-top:25px;
-    color:var(--text);
+.card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 17px;
 }
-
-.split {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:25px;
+.card .btn {
+    font-size: 13px;
 }
-
-.list-item {
-    padding:12px 0;
-    border-bottom:1px solid var(--border);
-    color:var(--text);
+.featured {
+    border: 2px solid #b9d2ff;
 }
-
-.plan-card {text-align:center}
-
-.plan-card strong {
-    display:block;
-    font-size:28px;
-    color:var(--primary);
-    margin:12px 0;
+.tool-label {
+    display: inline-block;
+    background: #e7f7f1;
+    color: #087957;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 5px 9px;
+    border-radius: 20px;
+    margin-bottom: 12px;
 }
-
-.plan-card .btn {width:100%}
-
-.auth-wrap {
-    max-width:520px;
-    margin:45px auto;
-    padding:0 15px;
+.dark-section {
+    background: var(--navy);
+    color: white;
 }
-
+.dark-section .section-heading h2 {
+    color: white;
+}
+.dark-section .section-heading p {
+    color: #c5d3e5;
+}
+.dark-section .card {
+    color: var(--text);
+}
+.price {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--blue);
+    margin: 10px 0;
+}
+.form-section {
+    background: white;
+}
 .form-card {
-    background:white;
-    padding:28px;
-    border-radius:15px;
-    box-shadow:var(--shadow);
+    max-width: 650px;
+    margin: auto;
+    padding: 30px;
+    border: 1px solid #e5ebf3;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px #102a4d10;
 }
-
-.form-card h2 {color:var(--primary)}
-
-.form-field {margin:15px 0}
-
-.form-field label {
-    display:block;
-    font-size:14px;
-    font-weight:700;
-    margin-bottom:7px;
+.form-card h2 {
+    color: var(--navy);
+    margin-bottom: 8px;
 }
-
-.form-field input,
-.form-field select {
-    width:100%;
-    padding:13px;
-    border:1px solid var(--border);
-    border-radius:8px;
-    font-size:15px;
+.form-card > p {
+    color: var(--muted);
+    margin-bottom: 20px;
 }
-
-.form-card button {width:100%;margin-top:12px}
-
-.dashboard-box {
-    background:white;
-    padding:25px;
-    margin:30px auto;
-    border-radius:14px;
-    box-shadow:var(--shadow);
+.form-group {
+    margin-bottom: 16px;
 }
-
-.dashboard-actions {
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
-    margin-top:20px;
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
 }
-
-.site-footer {
-    background:#09294f;
-    color:white;
-    padding:42px 6% 20px;
-    margin-top:40px;
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd6e3;
+    border-radius: 7px;
+    background: white;
 }
-
+.form-card .btn {
+    width: 100%;
+}
+.form-note {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 15px;
+}
+.form-note a {
+    color: var(--blue);
+    font-weight: bold;
+}
+.cta {
+    background: linear-gradient(120deg, #1264d8, #0b9972);
+    color: white;
+    text-align: center;
+    padding: 55px 20px;
+}
+.cta h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+.cta p {
+    margin-bottom: 22px;
+}
+footer {
+    background: #041326;
+    color: #d0dbea;
+    padding: 45px 0 20px;
+}
 .footer-grid {
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:25px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 30px;
 }
-
-.site-footer h3 {color:white}
-
-.site-footer a {
-    color:#d6e5f5;
-    display:block;
-    margin:8px 0;
-    font-size:14px;
+footer h3, footer h4 {
+    color: white;
+    margin-bottom: 12px;
 }
-
-.footer-bottom {
-    border-top:1px solid rgba(255,255,255,.2);
-    margin-top:25px;
-    padding-top:18px;
-    text-align:center;
-    color:#d6e5f5;
-    font-size:13px;
+footer p, footer a {
+    font-size: 13px;
+    color: #bdcadd;
 }
-
-#aiGuideToggle {
-    position:fixed;
-    bottom:20px;
-    right:20px;
-    z-index:1500;
-    width:58px;
-    height:58px;
-    border-radius:50%;
-    background:var(--accent);
-    color:white;
-    border:0;
-    font-size:25px;
-    box-shadow:var(--shadow);
+footer a {
+    display: block;
+    margin-bottom: 8px;
 }
-
-#aiGuidePanel {
-    display:none;
-    position:fixed;
-    right:20px;
-    bottom:90px;
-    z-index:1500;
-    background:white;
-    width:min(350px,calc(100% - 40px));
-    padding:18px;
-    border-radius:14px;
-    box-shadow:0 8px 30px rgba(0,0,0,.2);
+footer a:hover {
+    color: #41d6a2;
 }
-
-#aiGuidePanel.active {display:block}
-
-#aiGuideMessages {
-    height:210px;
-    overflow-y:auto;
-    padding:10px 0;
+.copyright {
+    text-align: center;
+    border-top: 1px solid #ffffff20;
+    margin-top: 30px;
+    padding-top: 18px;
+    font-size: 12px;
 }
-
-.bot-message,.user-message {
-    padding:9px 12px;
-    margin:7px 0;
-    border-radius:9px;
-    font-size:13px;
+.ai-guide-button {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1001;
+    border: 0;
+    background: var(--green);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 30px;
+    box-shadow: 0 5px 20px #0003;
+    font-weight: bold;
 }
-
-.bot-message {background:#eaf4ff}
-.user-message {background:#e8f6f1;text-align:right}
-
-#aiGuideForm {display:flex;gap:7px}
-
-#aiGuideInput {
-    min-width:0;
-    flex:1;
-    padding:10px;
-    border:1px solid var(--border);
-    border-radius:7px;
+.ai-guide-panel {
+    display: none;
+    position: fixed;
+    right: 18px;
+    bottom: 78px;
+    z-index: 1001;
+    width: min(330px, calc(100% - 36px));
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px #0003;
 }
-
-#aiGuideForm button {
-    background:var(--primary);
-    color:white;
-    border:0;
-    border-radius:7px;
-    padding:9px 13px;
+.ai-guide-panel h3 {
+    color: var(--navy);
+    margin-bottom: 8px;
 }
-
-#toast {
-    display:none;
-    position:fixed;
-    bottom:20px;
-    left:50%;
-    transform:translateX(-50%);
-    z-index:2000;
-    background:#172b4d;
-    color:white;
-    padding:12px 20px;
-    border-radius:8px;
-    max-width:90%;
-    text-align:center;
+.ai-guide-panel p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 12px;
 }
-
-@media(max-width:900px) {
-    .menu-toggle {display:block}
-    .nav-links {
-        display:none;
-        width:100%;
-        flex-direction:column;
-        align-items:flex-start;
-        padding:12px 0;
+.ai-guide-panel button {
+    border: 0;
+    padding: 9px 12px;
+    background: var(--blue);
+    color: white;
+    border-radius: 7px;
+}
+@media(max-width:850px) {
+    .menu-btn {
+        display: block;
     }
-    .nav-links.active {display:flex}
-    .header-actions {margin-left:auto}
+    .navbar {
+        flex-wrap: wrap;
+        padding: 14px 0;
+    }
+    .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px 0;
+    }
+    .nav-links.open {
+        display: flex;
+    }
+    .nav-actions {
+        margin-left: auto;
+    }
+    .hero-content {
+        grid-template-columns: 1fr;
+    }
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
-
-@media(max-width:650px) {
-    .grid,.split,.footer-grid {grid-template-columns:1fr}
-    .site-header {padding:12px 4%}
-    .brand {font-size:20px}
-    .header-actions .btn {padding:9px 11px;font-size:12px}
-    .hero {padding:60px 5%}
-    .section {padding:42px 0}
+@media(max-width:600px) {
+    .nav-actions .btn {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+    .logo {
+        font-size: 19px;
+    }
+    .hero {
+        padding: 60px 0;
+    }
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+    section {
+        padding: 48px 0;
+    }
+    .form-card {
+        padding: 22px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<header class="site-header">
+<header>
+    <div class="container navbar">
+        <a href="#home" class="logo">EduHub <span>Kenya</span></a>
 
-    <a href="#home" class="brand">EduHub <span>Kenya</span></a>
+        <button class="menu-btn" id="menuBtn" type="button">☰ Menu</button>
 
-    <button class="menu-toggle" id="menuToggle"
-        type="button" aria-label="Toggle navigation"
-        aria-expanded="false">☰</button>
+        <nav class="nav-links" id="navLinks">
+            <a href="#home">Home</a>
+            <a href="#features">Platform</a>
+            <a href="#courses">Courses</a>
+            <a href="#library">Library</a>
+            <a href="#community">Community</a>
+            <a href="#subscriptions">Pricing</a>
+        </nav>
 
-    <nav class="nav-links" id="mainNavigation">
-        <a href="#home">Home</a>
-        <a href="#features">AI Tools</a>
-        <a href="#library">Library</a>
-        <a href="#courses">Short Courses</a>
-        <a href="#community">Community</a>
-        <a href="#marketplace">Marketplace</a>
-    </nav>
-
-    <div class="header-actions">
-        <button class="btn btn-outline" data-action="login" type="button">Login</button>
-        <button class="btn btn-primary" data-action="register" type="button">Join EduHub</button>
+        <div class="nav-actions">
+            <a href="#login" class="btn btn-outline">Login</a>
+            <a href="#register" class="btn btn-green">Join EduHub</a>
+        </div>
     </div>
-
 </header>
 
 <main>
 
-<!-- HOMEPAGE -->
-<section id="home">
-
-    <section class="hero">
-        <div class="hero-content">
-            <h1>Learn. Connect. Grow.</h1>
+<section class="hero" id="home">
+    <div class="container hero-content">
+        <div>
+            <h1>Your Education.<br>Your Future.<br><span>One Platform.</span></h1>
             <p>
-                Welcome to EduHub Kenya, a national academic and
-                skills-development platform connecting university,
-                college and TVET students with learning resources,
-                AI academic tools and practical opportunities.
+                Welcome to EduHub Kenya, a digital learning and academic
+                support platform connecting university, college, TVET and
+                KMTC students with learning resources, AI academic tools,
+                short courses and opportunities.
             </p>
-
-            <div class="hero-actions">
-                <button class="btn btn-secondary" data-action="register" type="button">
-                    Join EduHub
-                </button>
-                <a class="btn btn-white" href="#features">Explore Platform</a>
+            <div class="hero-buttons">
+                <a href="#register" class="btn btn-green">Join EduHub</a>
+                <a href="#features" class="btn btn-light">Explore Platform</a>
             </div>
         </div>
-    </section>
 
-    <section class="section">
-        <div class="container">
-            <div class="section-heading">
-                <h2>Your Academic Journey, Supported</h2>
-                <p>One platform for academic resources, AI assistance, practical learning and student collaboration.</p>
-            </div>
-
-            <div class="grid">
-                <article class="card">
-                    <div class="card-icon">📚</div>
-                    <h3>Learn</h3>
-                    <p>Access academic resources, short courses, practical lessons and learning support.</p>
-                </article>
-
-                <article class="card">
-                    <div class="card-icon">🤝</div>
-                    <h3>Connect</h3>
-                    <p>Share knowledge, communicate with other students and collaborate on ideas.</p>
-                </article>
-
-                <article class="card">
-                    <div class="card-icon">🚀</div>
-                    <h3>Grow</h3>
-                    <p>Develop practical skills, build your portfolio and discover professional opportunities.</p>
-                </article>
-            </div>
-        </div>
-    </section>
-
-</section>
-
-<!-- AI TOOLS -->
-<section class="section section-alt" id="features">
-    <div class="container">
-        <div class="section-heading">
-            <h2>EduHub AI Academic Tools</h2>
-            <p>Academic assistance designed to help students understand, prepare and improve their work.</p>
-        </div>
-
-        <div class="grid">
-
-            <article class="card tool-card">
-                <div class="card-icon">📝</div>
-                <h3>AI Report Generator</h3>
-                <p>Upload laboratory manuals, reference documents, experimental data, tables and photos to prepare structured academic reports.</p>
-                <a class="btn btn-primary" href="report-generator.html">Open Report Generator</a>
-            </article>
-
-            <article class="card tool-card">
-                <div class="card-icon">🧮</div>
-                <h3>AI Assignment Solver</h3>
-                <p>Submit assignment questions and receive step-by-step explanations, calculations, formulas and worked solutions.</p>
-                <a class="btn btn-primary" href="assignment-solver.html">Solve Assignment</a>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">💡</div>
-                <h3>AI Project Explorer</h3>
-                <p>Discover academic and engineering project ideas, research directions and practical opportunities.</p>
-                <button class="btn btn-outline" data-action="coming" type="button">Explore Projects</button>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">🎓</div>
-                <h3>AI Learning Assistant</h3>
-                <p>Get learning guidance, concept explanations and study support across different subjects.</p>
-                <button class="btn btn-outline" data-action="guide" type="button">Explore Learning</button>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">📖</div>
-                <h3>Academic Library</h3>
-                <p>Find academic resources, learning materials, notes, textbooks and past examination papers.</p>
-                <a class="btn btn-outline" href="#library">Visit Library</a>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">🏅</div>
-                <h3>Skills Portfolio</h3>
-                <p>Build a record of practical projects, certificates, achievements and skills.</p>
-                <button class="btn btn-outline" data-action="login" type="button">My Portfolio</button>
-            </article>
-
-        </div>
-
-        <div class="highlight">
-            <strong>AI tools for everyone:</strong>
-            The Report Generator and Assignment Solver can be opened without creating a student account.
-            Preview, AI generation and payment services require backend integration.
+        <div class="hero-panel">
+            <h3>Explore EduHub</h3>
+            <div>📚 Academic Resource Library</div>
+            <div>🤖 AI Report Generator</div>
+            <div>✍️ AI Assignment Solver</div>
+            <div>🎓 Free Short Courses</div>
+            <div>👥 National Student Community</div>
+            <div>💼 Student Skills Marketplace</div>
         </div>
     </div>
 </section>
 
-<!-- LIBRARY -->
-<section class="section" id="library">
+<div class="container">
+    <div class="stats">
+        <div class="stat">
+            <h3>01</h3>
+            <p>Learning Resources</p>
+        </div>
+        <div class="stat">
+            <h3>02</h3>
+            <p>AI Academic Tools</p>
+        </div>
+        <div class="stat">
+            <h3>03</h3>
+            <p>Short Courses</p>
+        </div>
+        <div class="stat">
+            <h3>04</h3>
+            <p>Student Opportunities</p>
+        </div>
+    </div>
+</div>
+
+<section id="features">
+    <div class="container">
+        <div class="section-heading">
+            <h2>Explore the EduHub Platform</h2>
+            <p>Academic support, digital skills and student services in one place.</p>
+        </div>
+
+        <div class="grid">
+
+            <div class="card featured">
+                <div class="card-icon">🤖</div>
+                <span class="tool-label">AI ACADEMIC TOOL</span>
+                <h3>AI Report Generator</h3>
+                <p>Generate structured academic and technical reports using your instructions, reference materials and data.</p>
+                <a href="report-generator.html" class="btn btn-primary">Open Report Generator</a>
+            </div>
+
+            <div class="card featured">
+                <div class="card-icon">✍️</div>
+                <span class="tool-label">AI ACADEMIC TOOL</span>
+                <h3>AI Assignment Solver</h3>
+                <p>Upload assignment questions and receive step-by-step explanations, calculations and solutions.</p>
+                <a href="assignment-solver.html" class="btn btn-primary">Solve Assignment</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">💡</div>
+                <h3>Project Explorer</h3>
+                <p>Discover project ideas, research directions and possible academic project topics.</p>
+                <a href="#register" class="btn btn-primary">Explore Projects</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📖</div>
+                <h3>Learning Assistant</h3>
+                <p>Get learning support, explanations and guidance on academic subjects.</p>
+                <a href="#register" class="btn btn-primary">Get Started</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📚</div>
+                <h3>Resource Library</h3>
+                <p>Access academic notes, past papers, textbooks, guides and learning materials.</p>
+                <a href="#library" class="btn btn-primary">Explore Library</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🏆</div>
+                <h3>Skills Portfolio</h3>
+                <p>Showcase your skills, certificates, projects and professional achievements.</p>
+                <a href="#register" class="btn btn-primary">Build Portfolio</a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="dark-section" id="library">
     <div class="container">
         <div class="section-heading">
             <h2>Academic Resource Library</h2>
-            <p>A central learning library for university, college and TVET students across Kenya.</p>
+            <p>Learning materials for students across Kenyan institutions.</p>
         </div>
 
         <div class="grid">
-            <article class="card">
-                <div class="card-icon">📄</div>
+            <div class="card">
+                <div class="card-icon">📝</div>
                 <h3>Lecture Notes</h3>
-                <p>Organised learning notes by institution, faculty, programme and academic unit.</p>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">📑</div>
+                <p>Organised learning notes for different academic programmes.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">📄</div>
                 <h3>Past Papers</h3>
-                <p>Academic examination resources and revision materials.</p>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">📚</div>
-                <h3>Open Learning Resources</h3>
-                <p>Authorised educational books, guides and learning references.</p>
-            </article>
-        </div>
-
-        <div class="highlight">
-            Library uploads, approvals, institutional permissions and downloads will be connected to the backend.
+                <p>Revision materials to help students prepare for assessments.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">📘</div>
+                <h3>Study Guides</h3>
+                <p>Guides, reference materials and recommended learning resources.</p>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- COURSES -->
-<section class="section section-alt" id="courses">
+<section id="courses">
     <div class="container">
         <div class="section-heading">
-            <h2>Free Short Courses Academy</h2>
-            <p>Develop practical digital and technical skills alongside your academic studies.</p>
+            <h2>Short Courses Academy</h2>
+            <p>Develop practical digital and professional skills alongside your studies.</p>
         </div>
 
         <div class="grid">
-            <article class="card">
+            <div class="card">
                 <div class="card-icon">💻</div>
                 <h3>Computer Packages</h3>
-                <p>Learn essential computer applications, productivity and digital literacy.</p>
-                <button class="btn btn-outline" data-action="coming" type="button">View Course</button>
-            </article>
-
-            <article class="card">
+                <p>Learn essential computer skills and office applications.</p>
+                <a href="#register" class="btn btn-primary">Start Learning</a>
+            </div>
+            <div class="card">
                 <div class="card-icon">🌐</div>
                 <h3>Web Design</h3>
-                <p>Learn website development and the foundations of building online platforms.</p>
-                <button class="btn btn-outline" data-action="coming" type="button">View Course</button>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">🤖</div>
-                <h3>Artificial Intelligence</h3>
-                <p>Understand AI tools and their applications in learning and professional work.</p>
-                <button class="btn btn-outline" data-action="coming" type="button">View Course</button>
-            </article>
-
-            <article class="card">
+                <p>Learn HTML, CSS and the fundamentals of website development.</p>
+                <a href="#register" class="btn btn-primary">Start Learning</a>
+            </div>
+            <div class="card">
                 <div class="card-icon">🐍</div>
-                <h3>Programming</h3>
-                <p>Learn coding fundamentals and practical software development.</p>
-                <button class="btn btn-outline" data-action="coming" type="button">View Course</button>
-            </article>
-
-            <article class="card">
+                <h3>Python Programming</h3>
+                <p>Develop programming skills through practical lessons.</p>
+                <a href="#register" class="btn btn-primary">Start Learning</a>
+            </div>
+            <div class="card">
+                <div class="card-icon">🧠</div>
+                <h3>Artificial Intelligence</h3>
+                <p>Understand AI tools and practical applications.</p>
+                <a href="#register" class="btn btn-primary">Start Learning</a>
+            </div>
+            <div class="card">
                 <div class="card-icon">📊</div>
                 <h3>Data Science</h3>
-                <p>Explore data analysis, visualisation and introductory machine learning.</p>
-                <button class="btn btn-outline" data-action="coming" type="button">View Course</button>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">🔧</div>
-                <h3>Information Technology</h3>
-                <p>Develop foundational technical and information technology skills.</p>
-                <button class="btn btn-outline" data-action="coming" type="button">View Course</button>
-            </article>
+                <p>Explore data analysis, visualisation and machine learning.</p>
+                <a href="#register" class="btn btn-primary">Start Learning</a>
+            </div>
+            <div class="card">
+                <div class="card-icon">🎨</div>
+                <h3>Graphic Design</h3>
+                <p>Learn design principles and digital creative skills.</p>
+                <a href="#register" class="btn btn-primary">Start Learning</a>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- COMMUNITY -->
-<section class="section" id="community">
+<section class="dark-section" id="community">
     <div class="container">
         <div class="section-heading">
             <h2>National Student Community</h2>
-            <p>Connect with students from different institutions across Kenya.</p>
+            <p>Connect, collaborate and share ideas with students from different institutions.</p>
         </div>
 
         <div class="grid">
-            <article class="card">
+            <div class="card">
                 <div class="card-icon">💬</div>
                 <h3>Student Discussions</h3>
-                <p>Share ideas, ask academic questions and participate in discussions.</p>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">👥</div>
+                <p>Share ideas, ask questions and participate in academic discussions.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🤝</div>
                 <h3>Collaboration</h3>
-                <p>Find students with shared interests and work together on projects.</p>
-            </article>
-
-            <article class="card">
+                <p>Connect with other learners and explore opportunities to work together.</p>
+            </div>
+            <div class="card">
                 <div class="card-icon">📢</div>
                 <h3>Announcements</h3>
-                <p>Discover learning opportunities, events and student updates.</p>
-            </article>
+                <p>Stay informed about student opportunities and platform updates.</p>
+            </div>
         </div>
-
-        <div class="highlight">
-            Community posting, messaging and notifications require student registration and backend activation.
-        </div>
-
-        <p style="text-align:center;margin-top:22px">
-            <button class="btn btn-primary" data-action="register" type="button">Join the Community</button>
-        </p>
     </div>
 </section>
 
-<!-- MARKETPLACE -->
-<section class="section section-alt" id="marketplace">
+<section id="marketplace">
     <div class="container">
         <div class="section-heading">
             <h2>Student Services Marketplace</h2>
-            <p>Discover student services, skills and opportunities in one place.</p>
+            <p>Discover and showcase skills, services and student-created projects.</p>
         </div>
 
         <div class="grid">
-            <article class="card">
+            <div class="card">
                 <div class="card-icon">🎨</div>
                 <h3>Creative Services</h3>
-                <p>Discover design, writing and creative services offered by students.</p>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">💻</div>
-                <h3>Technical Services</h3>
-                <p>Find technical skills, web development and digital solutions.</p>
-            </article>
-
-            <article class="card">
-                <div class="card-icon">🛍️</div>
-                <h3>Student Products</h3>
-                <p>Discover products and services from student entrepreneurs.</p>
-            </article>
+                <p>Showcase graphic design, writing and creative services.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🛠️</div>
+                <h3>Technical Skills</h3>
+                <p>Present technical skills, digital solutions and projects.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">💼</div>
+                <h3>Student Opportunities</h3>
+                <p>Connect with clients and explore professional opportunities.</p>
+            </div>
         </div>
-
-        <p style="text-align:center;margin-top:22px">
-            <button class="btn btn-primary" data-action="register" type="button">Join Marketplace</button>
-        </p>
     </div>
 </section>
 
-<!-- SUBSCRIPTIONS -->
-<section class="section" id="subscriptions">
+<section class="dark-section" id="subscriptions">
     <div class="container">
         <div class="section-heading">
-            <h2>EduHub Membership</h2>
-            <p>Membership plans for students at different academic levels.</p>
+            <h2>EduHub Subscription Plans</h2>
+            <p>Affordable access to the wider EduHub learning platform.</p>
         </div>
 
         <div class="grid">
-            <article class="card plan-card">
-                <h3>Certificate, Diploma and Undergraduate</h3>
-                <strong>KSh 100</strong>
-                <p>Four months of membership.</p>
-                <button class="btn btn-primary" data-action="register" type="button">Get Started<
-                                                                                                    
-    
+            <div class="card">
+                <h3>Certificate / Diploma / Undergraduate</h3>
+                <div class="price">KSh 100</div>
+                <p>Access for four months.</p>
+                <a href="#register" class="btn btn-primary">Get Started</a>
+            </div>
+            <div class="card">
+                <h3>Masters / PhD</h3>
+                <div class="price">KSh 500</div>
+                <p>Access for one semester.</p>
+                <a href="#register" class="btn btn-primary">Get Started</a>
+            </div>
+            <div class="card">
+                <h3>AI Academic Tools</h3>
+                <div class="price">Pay per task</div>
+                <p>Report Generator and Assignment Solver have separate charges.</p>
+                <a href="report-generator.html" class="btn btn-primary">Use AI Tools</a>
+            </div>
+        </div>
+    </div>
+</section>
+                        
+<section class="form-section" id="register">
+    <div class="container">
+        <div class="form-card">
+            <h2>Create Your EduHub Account</h2>
+            <p>Register to access the wider EduHub student platform.</p>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="fullName">Full Names</label>
+                    <input id="fullName" name="fullName" type="text" placeholder="Enter your full names" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input id="regEmail" name="email" type="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input id="phone" name="phone" type="tel" placeholder="e.g. 07XXXXXXXX" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="institution">Institution</label>
+                    <input id="institution" name="institution" type="text" placeholder="University, college, TVET or KMTC" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="level">Academic Level</label>
+                    <select id="level" name="level" required>
+                        <option value="">Select academic level</option>
+                        <option>Certificate</option>
+                        <option>Diploma</option>
+                        <option>Degree</option>
+                        <option>Masters</option>
+                        <option>PhD</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">Create Password</label>
+                    <input id="regPassword" name="password" type="password" minlength="8" placeholder="At least 8 characters" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+
+            <div class="form-note">
+                Already registered? <a href="#login">Login here</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="form-section" id="login">
+    <div class="container">
+        <div class="form-card">
+            <h2>Welcome Back</h2>
+            <p>Login to your EduHub account.</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input id="loginEmail" name="email" type="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" name="password" type="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+
+            <div class="form-note">
+                Don't have an account? <a href="#register">Register here</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <h2>Build Your Future with EduHub Kenya</h2>
+        <p>Learn new skills, access academic resources and connect with other students.</p>
+        <a href="#register" class="btn btn-light">Join EduHub Today</a>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <h3>EduHub Kenya</h3>
+                <p>A digital learning and academic support platform designed to empower students across Kenya.</p>
+            </div>
+
+            <div>
+                <h4>Quick Links</h4>
+                <a href="#home">Home</a>
+                <a href="#features">Platform</a>
+                <a href="#courses">Short Courses</a>
+                <a href="#library">Resource Library</a>
+            </div>
+
+            <div>
+                <h4>AI Academic Tools</h4>
+                <a href="report-generator.html">AI Report Generator</a>
+                <a href="assignment-solver.html">AI Assignment Solver</a>
+                <a href="#register">Create Account</a>
+                <a href="#login">Login</a>
+            </div>
+        </div>
+
+        <div class="copyright">
+            © <span id="year"></span> EduHub Kenya. All rights reserved.
+        </div>
+    </div>
+</footer>
+
+<button class="ai-guide-button" id="guideButton" type="button">💬 EduHub Guide</button>
+
+<div class="ai-guide-panel" id="guidePanel">
+    <h3>EduHub Guide</h3>
+    <p>Welcome to EduHub Kenya. Explore academic resources, short courses, the AI Report Generator and the AI Assignment Solver.</p>
+    <p>Full AI chat integration will be added through the backend.</p>
+    <button type="button" id="closeGuide">Close</button>
+</div>
+
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
 
-    const menu = document.getElementById("mainNavigation");
-    const menuButton = document.getElementById("menuToggle");
-    const guide = document.getElementById("aiGuidePanel");
-    const guideButton = document.getElementById("aiGuideToggle");
-
-    // Mobile navigation
-    if (menuButton && menu) {
-        menuButton.addEventListener("click", function () {
-            menu.classList.toggle("active");
-        });
-    }
-
-    // Homepage buttons
-    document.addEventListener("click", function (event) {
-
-        const button = event.target.closest("[data-action]");
-
-        if (!button) return;
-
-        const action = button.dataset.action;
-
-        if (action === "register") {
-            document.getElementById("register").scrollIntoView({
-                behavior: "smooth"
-            });
-        }
-
-        if (action === "login") {
-            document.getElementById("login").scrollIntoView({
-                behavior: "smooth"
-            });
-        }
-
-        if (action === "guide") {
-            guide.classList.toggle("active");
-        }
-
-        if (action === "coming") {
-            alert("This feature is not yet connected. It will be activated soon.");
-        }
-
-        if (action === "logout") {
-            alert("Login and logout will be activated after backend integration.");
-            window.location.hash = "home";
-        }
-
+if (menuBtn && navLinks) {
+    menuBtn.addEventListener("click", function () {
+        navLinks.classList.toggle("open");
     });
+}
 
-    // AI Guide
-    if (guideButton && guide) {
-        guideButton.addEventListener("click", function () {
-            guide.classList.toggle("active");
-        });
-    }
-
-    // Registration form
-    const registration = document.getElementById("registrationForm");
-
-    if (registration) {
-        registration.addEventListener("submit", function (event) {
-            event.preventDefault();
-            alert("Registration will be activated after backend integration.");
-        });
-    }
-
-    // Login form
-    const login = document.getElementById("loginForm");
-
-    if (login) {
-        login.addEventListener("submit", function (event) {
-            event.preventDefault();
-            alert("Login will be activated after backend integration.");
-        });
-    }
-
-    // AI Guide messages
-    const guideForm = document.getElementById("aiGuideForm");
-
-    if (guideForm) {
-        guideForm.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            const input = document.getElementById("aiGuideInput");
-            const messages = document.getElementById("aiGuideMessages");
-            const question = input.value.trim();
-
-            if (!question) return;
-
-            const userMessage = document.createElement("div");
-            userMessage.className = "user-message";
-            userMessage.textContent = question;
-            messages.appendChild(userMessage);
-
-            const response = document.createElement("div");
-            response.className = "bot-message";
-
-            const q = question.toLowerCase();
-
-            if (q.includes("report")) {
-                response.textContent = "Open the AI Report Generator from the homepage.";
-            } else if (q.includes("assignment")) {
-                response.textContent = "Open the AI Assignment Solver from the homepage.";
-            } else if (q.includes("library")) {
-                response.textContent = "Visit the Academic Library section.";
-            } else if (q.includes("course")) {
-                response.textContent = "Visit the Short Courses section.";
-            } else {
-                response.textContent = "I can guide you around EduHub Kenya. Ask me about reports, assignments, courses, registration or the library.";
-            }
-
-            messages.appendChild(response);
-            messages.scrollTop = messages.scrollHeight;
-            input.value = "";
-        });
-    }
-
-    // Current year
-    const year = document.getElementById("currentYear");
-
-    if (year) {
-        year.textContent = new Date().getFullYear();
-    }
-
+document.querySelectorAll(".nav-links a").forEach(function (link) {
+    link.addEventListener("click", function () {
+        navLinks.classList.remove("open");
+    });
 });
-    </script>
-                    
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+const guideButton = document.getElementById("guideButton");
+const guidePanel = document.getElementById("guidePanel");
+
+guideButton.addEventListener("click", function () {
+    guidePanel.style.display =
+        guidePanel.style.display === "block" ? "none" : "block";
+});
+
+document.getElementById("closeGuide").addEventListener("click", function () {
+    guidePanel.style.display = "none";
+});
+
+document.getElementById("registerForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    alert("Registration will be activated after the EduHub backend and database are connected.");
+});
+
+document.getElementById("loginForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    alert("Login will be activated after backend authentication is connected.");
+});
+</script>
 
 </body>
-                </html>
+                    </html>
+                        
