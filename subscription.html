@@ -525,19 +525,24 @@ function monitorPayment(paymentId) {
                 clearInterval(paymentTimer);
                 paymentTimer = null;
 
-                document.getElementById("paymentStatus").innerHTML =
-                    "<div class='status-line'><strong>Payment:</strong> Successful</div>" +
-                    "<div class='status-line'><strong>Plan:</strong> " +
-                    selectedPlanName + "</div>" +
-                    "<div class='status-line'><strong>Amount:</strong> KSh " +
-                    (payment.amount_kes || selectedPlanAmount) + "</div>" +
-                    "<div class='status-line'><strong>M-Pesa receipt:</strong> " +
-                    (payment.mpesa_receipt_number || "Confirmed") + "</div>" +
-                    "<div class='status-line'><strong>Expiry:</strong> " +
-                    (payment.expires_at
-                        ? new Date(payment.expires_at).toLocaleString()
-                        : "Check your student account") +
-                    "</div>";
+                
+document.getElementById("paymentStatus").innerHTML =
+    "<div class='status-line'><strong>Payment:</strong> Successful</div>" +
+    "<div class='status-line'><strong>Plan:</strong> " +
+    selectedPlanName + "</div>" +
+    "<div class='status-line'><strong>Amount:</strong> KSh " +
+    (payment.amount_kes || selectedPlanAmount) + "</div>" +
+    "<div class='status-line'><strong>M-Pesa receipt:</strong> " +
+    (payment.receipt_number || "Confirmed") + "</div>" +
+    "<div class='status-line'><strong>Subscription status:</strong> " +
+    (payment.subscription?.status || "Check your student account") +
+    "</div>" +
+    "<div class='status-line'><strong>Expiry:</strong> " +
+    (payment.subscription?.expires_at
+        ? new Date(payment.subscription.expires_at).toLocaleString()
+        : "Check your student account") +
+    "</div>";
+                
 
                 showMessage(
                     "Payment confirmed by EduHub Kenya. Your subscription should now be activated.",
