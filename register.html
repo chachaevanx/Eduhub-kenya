@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b35">
+<title>Join EduHub Kenya | Registration</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f6fc;
+    color: #24364b;
+}
+
+header {
+    background: #071b35;
+    padding: 17px 4%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.logo {
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #42d6a1;
+}
+
+header a.home {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.container {
+    width: min(680px, 92%);
+    margin: 35px auto;
+}
+
+.registration-card {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 7px 25px #102a4d12;
+}
+
+h1 {
+    color: #071b35;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.intro {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 14px;
+    background: white;
+}
+
+input:focus, select:focus {
+    outline: 2px solid #1769df;
+    border-color: #1769df;
+}
+
+.section-title {
+    color: #1769df;
+    font-size: 16px;
+    margin: 24px 0 15px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #0b9b72;
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: #087b5b;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.login-link a {
+    color: #1769df;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.notice {
+    background: #edf5ff;
+    border-left: 4px solid #1769df;
+    padding: 12px;
+    font-size: 12px;
+    color: #40536b;
+    margin-top: 20px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media(max-width: 500px) {
+    .registration-card {
+        padding: 21px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">
+        EduHub <span>Kenya</span>
+    </a>
+
+    <a href="index.html" class="home">← Homepage</a>
+</header>
+
+<main class="container">
+
+    <div class="registration-card">
+
+        <h1>Create Your EduHub Account</h1>
+
+        <p class="intro">
+            Join students across Kenya and access academic resources,
+            learning opportunities and digital academic tools.
+        </p>
+
+        <form id="registrationForm">
+
+            <h3 class="section-title">Personal Information</h3>
+
+            <div class="form-group">
+                <label for="fullName">Full Names</label>
+                <input type="text" id="fullName" name="fullName"
+                       placeholder="Enter your full names" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email"
+                       placeholder="Enter your email address" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone"
+                       placeholder="07XXXXXXXX" required>
+            </div>
+
+            <h3 class="section-title">Institution Information</h3>
+
+            <div class="form-group">
+                <label for="institutionType">Institution Type</label>
+                <select id="institutionType" name="institutionType" required>
+                    <option value="">Select institution type</option>
+                    <option>University</option>
+                    <option>College</option>
+                    <option>TVET Institution</option>
+                    <option>KMTC</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="institution">Institution Name</label>
+                <input type="text" id="institution" name="institution"
+                       placeholder="Enter your institution name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="academicLevel">Academic Level</label>
+                <select id="academicLevel" name="academicLevel" required>
+                    <option value="">Select academic level</option>
+                    <option>Certificate</option>
+                    <option>Diploma</option>
+                    <option>Degree</option>
+                    <option>Masters</option>
+                    <option>PhD</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="faculty">Faculty / School</label>
+                <input type="text" id="faculty" name="faculty"
+                       placeholder="Enter your faculty or school">
+            </div>
+
+            <div class="form-group">
+                <label for="programme">Programme / Course</label>
+                <input type="text" id="programme" name="programme"
+                       placeholder="Enter your programme or course">
+            </div>
+
+            <div class="form-group">
+                <label for="registrationNumber">Registration Number</label>
+                <input type="text" id="registrationNumber"
+                       name="registrationNumber"
+                       placeholder="Enter your student registration number">
+            </div>
+
+            <h3 class="section-title">Account Security</h3>
+
+            <div class="form-group">
+                <label for="password">Create Password</label>
+                <input type="password" id="password" name="password"
+                       minlength="8" placeholder="At least 8 characters" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword"
+                       name="confirmPassword"
+                       minlength="8" placeholder="Repeat your password" required>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Create My EduHub Account
+            </button>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="login.html">Login here</a>
+        </div>
+
+        <div class="notice">
+            Your registration information will be handled securely.
+            Actual account creation and email verification will be
+            activated after backend integration.
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    © <span id="year"></span> EduHub Kenya. All rights reserved.
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+document.getElementById("registrationForm").addEventListener(
+    "submit",
+    function(event) {
+        event.preventDefault();
+
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+            alert("Your passwords do not match.");
+            return;
+        }
+
+        alert(
+            "Your form is ready. Actual registration will be enabled " +
+            "when the EduHub backend is connected."
+        );
+    }
+);
+</script>
+
+</body>
+</html>
