@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,6 +22,7 @@ button{background:#087443;color:white;border:0;border-radius:8px;padding:13px 18
 button:disabled{background:#78988a;cursor:not-allowed}
 .note{background:#edf5ff;padding:13px;border-radius:8px;line-height:1.5}
 .small-note{font-size:13px;color:#64748b;line-height:1.5}
+.file-list{font-size:13px;color:#475569;margin-top:7px;line-height:1.6;overflow-wrap:anywhere}
 #result{display:none;margin-top:20px;padding:16px;border-radius:8px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line}
 .success{background:#edf8f1}
 .error{background:#fff0f0;color:#8b1e1e}
@@ -44,12 +44,12 @@ footer{text-align:center;padding:22px;color:#64748b}
 <h2>Generate Your Academic Report</h2>
 
 <p class="note">
-Submit your academic details and report requirements.
-You do not need an EduHub account to use this tool.
-Your report request will be saved for processing.
+Enter your academic details and upload your reference materials
+and experimental data. You do not need an EduHub account.
+Your request and uploaded files will be saved for processing.
 </p>
 
-<form id="reportForm">
+<form id="reportForm" enctype="multipart/form-data">
 
 <label>Full Names</label>
 <input type="text" name="fullName" maxlength="200" required>
@@ -80,24 +80,36 @@ Your report request will be saved for processing.
 
 <label>Report Instructions and Requirements</label>
 <textarea name="instructions" maxlength="20000" required
-placeholder="Describe the report requirements, structure, objectives and expected content."></textarea>
+placeholder="Describe your report requirements, objectives, structure and expected content."></textarea>
 
 <label>Upload Manual / Reference Documents</label>
-<input type="file" name="references" id="references" multiple
-accept=".pdf,.doc,.docx,.txt">
+<input
+    type="file"
+    name="references"
+    id="references"
+    multiple
+    accept=".pdf,.doc,.docx,.txt"
+>
+<div id="referenceList" class="file-list"></div>
 
 <label>Upload Experimental Data</label>
-<input type="file" name="dataFiles" id="dataFiles" multiple
-accept=".csv,.xlsx,.xls,.pdf,.docx,.jpg,.jpeg,.png">
+<input
+    type="file"
+    name="dataFiles"
+    id="dataFiles"
+    multiple
+    accept=".csv,.xlsx,.xls,.pdf,.docx,.jpg,.jpeg,.png"
+>
+<div id="dataList" class="file-list"></div>
 
 <p class="small-note">
-File upload processing will be activated in the next backend step.
-For now, the submission saves the text details only.
+Maximum 5 reference documents and 5 data files.
+Each file must be 8 MB or smaller.
 </p>
 
 <label>Additional Information</label>
 <textarea name="additional" maxlength="10000"
-placeholder="Any other information relevant to your report."></textarea>
+placeholder="Enter any other information relevant to your report."></textarea>
 
 <button type="submit" id="submitButton">
 Submit Report Request
@@ -121,6 +133,9 @@ const form = document.getElementById("reportForm");
 const result = document.getElementById("result");
 const submitButton = document.getElementById("submitButton");
 
+const referencesInput = document.getElementById("references");
+const dataInput = document.getElementById("dataFiles");
+
 function getToken(){
     return localStorage.getItem("eduhub_token") ||
            sessionStorage.getItem("eduhub_token") ||
@@ -137,6 +152,29 @@ function showMessage(message,type){
     result.scrollIntoView({behavior:"smooth"});
 }
 
+function showFiles(input, container){
+    const files = Array.from(input.files || []);
+
+    if(files.length === 0){
+        container.textContent = "No files selected.";
+        return;
+    }
+
+    container.textContent = files
+        .map(file => file.name + " (" +
+            (file.size / (1024 * 1024)).toFixed(2) +
+            " MB)")
+        .join("\n");
+}
+
+referencesInput.addEventListener("change",function(){
+    showFiles(referencesInput,document.getElementById("referenceList"));
+});
+
+dataInput.addEventListener("change",function(){
+    showFiles(dataInput,document.getElementById("dataList"));
+});
+
 form.addEventListener("submit",async function(event){
 
     event.preventDefault();
@@ -145,32 +183,45 @@ form.addEventListener("submit",async function(event){
         return;
     }
 
-    const data = new FormData(form);
+    const referenceFiles = Array.from(referencesInput.files);
+    const dataFiles = Array.from(dataInput.files);
 
-    const payload = {
-        fullName: data.get("fullName").trim(),
-        registrationNumber: data.get("registrationNumber").trim(),
-        institution: data.get("institution").trim(),
-        programme: data.get("programme").trim(),
-        title: data.get("title").trim(),
-        reportType: data.get("reportType"),
-        instructions: data.get("instructions").trim(),
-        additional: data.get("additional").trim()
-    };
+    if(referenceFiles.length > 5){
+        showMessage("You can upload a maximum of 5 reference documents.","error");
+        return;
+    }
 
+    if(dataFiles.length > 5){
+        showMessage("You can upload a maximum of 5 experimental data files.","error");
+        return;
+    }
+
+    const allFiles = [...referenceFiles,...dataFiles];
+
+    for(const file of allFiles){
+        if(file.size > 8 * 1024 * 1024){
+            showMessage(
+                "The file '" + file.name +
+                "' exceeds the 8 MB limit.",
+                "error"
+            );
+            return;
+        }
+    }
+
+    const formData = new FormData(form);
+
+    const headers = {};
+
+    // Login is optional.
     const token = getToken();
 
-    const headers = {
-        "Content-Type":"application/json"
-    };
-
-    // Login is optional. Guests can submit without a token.
     if(token){
         headers.Authorization = "Bearer " + token;
     }
 
     submitButton.disabled = true;
-    submitButton.textContent = "Submitting request...";
+    submitButton.textContent = "Uploading and saving...";
     result.style.display = "none";
 
     try{
@@ -180,7 +231,7 @@ form.addEventListener("submit",async function(event){
             {
                 method:"POST",
                 headers:headers,
-                body:JSON.stringify(payload)
+                body:formData
             }
         );
 
@@ -193,19 +244,28 @@ form.addEventListener("submit",async function(event){
             );
         }
 
+        const uploaded = responseData.uploaded_files || {};
+
         showMessage(
-            "Your report request has been received successfully.\n\n" +
+            "Your report request and files have been saved successfully.\n\n" +
             "Request ID: " + responseData.request.id + "\n" +
             "Report Title: " + responseData.request.report_title + "\n" +
             "Status: " + responseData.request.status + "\n\n" +
-            "Your text details have been saved. " +
-            "File processing, AI report generation, free preview, " +
-            "M-Pesa payment and PDF download are the next steps.",
+            "Reference documents uploaded: " +
+            (uploaded.references || 0) + "\n" +
+            "Data files uploaded: " +
+            (uploaded.data_files || 0) + "\n" +
+            "Total files uploaded: " +
+            (uploaded.total || 0) + "\n\n" +
+            "AI report generation, free preview, M-Pesa payment " +
+            "and PDF download are the remaining steps.",
             "success"
         );
 
-        // Keep the form and selected files until the user
-        // chooses to clear them.
+        form.reset();
+
+        document.getElementById("referenceList").textContent = "";
+        document.getElementById("dataList").textContent = "";
 
     }catch(error){
 
