@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>EduHub AI Guide | EduHub Kenya</title>
+
+<style>
+:root{
+  --blue:#123b70;
+  --blue2:#1d5ca8;
+  --light:#f3f6fb;
+  --white:#fff;
+  --text:#1d2939;
+  --muted:#667085;
+  --border:#e4e9f1;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+header{
+  background:var(--blue);
+  color:white;
+  padding:16px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.logo{font-size:21px;font-weight:bold}
+header a{
+  color:white;text-decoration:none;
+  margin-left:14px;font-size:14px;
+}
+.container{
+  max-width:1000px;
+  margin:auto;
+  padding:24px 15px;
+}
+.hero{
+  background:linear-gradient(120deg,#123b70,#2874bd);
+  color:white;padding:28px;
+  border-radius:14px;margin-bottom:20px;
+}
+.hero h1{margin:0 0 10px;font-size:27px}
+.hero p{line-height:1.6;margin-bottom:0}
+.language-bar{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+  margin-bottom:15px;
+}
+select,button,input,textarea{font:inherit}
+select{
+  padding:10px;border:1px solid var(--border);
+  border-radius:7px;background:white;
+}
+.chat-panel{
+  background:white;border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+}
+.chat-heading{
+  padding:16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+}
+.avatar{
+  width:42px;height:42px;border-radius:50%;
+  background:#e8f0fb;color:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+}
+.chat-heading h3{margin:0 0 4px}
+.chat-heading small{color:var(--muted)}
+.status{
+  color:#13834a;font-size:12px;margin-left:auto;
+}
+.messages{
+  height:390px;overflow-y:auto;
+  padding:18px;background:#fbfcfe;
+}
+.message{
+  max-width:85%;padding:12px 14px;
+  border-radius:12px;margin-bottom:13px;
+  font-size:14px;line-height:1.6;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.bot{
+  background:#edf2f8;
+  border-bottom-left-radius:3px;
+}
+.user{
+  background:var(--blue2);
+  color:white;margin-left:auto;
+  border-bottom-right-radius:3px;
+}
+.sender{
+  display:block;font-size:11px;
+  font-weight:bold;margin-bottom:5px;
+  opacity:.75;
+}
+.quick{
+  padding:15px;border-top:1px solid var(--border);
+}
+.quick p{font-size:13px;color:var(--muted);margin:0 0 10px}
+.quick-buttons{
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.quick-buttons button{
+  background:white;border:1px solid #cbd8e8;
+  color:var(--blue);border-radius:20px;
+  padding:8px 12px;font-size:12px;
+}
+.input-area{
+  padding:14px;border-top:1px solid var(--border);
+  display:flex;gap:9px;background:white;
+}
+.input-area input{
+  flex:1;min-width:0;padding:13px;
+  border:1px solid #d5dce7;border-radius:8px;
+}
+.primary{
+  background:var(--blue2);color:white;
+  border:0;border-radius:8px;
+  padding:12px 17px;font-weight:bold;
+}
+.actions{
+  display:flex;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;margin-top:12px;
+}
+.secondary{
+  background:white;color:var(--blue);
+  border:1px solid var(--blue2);
+  padding:9px 13px;border-radius:7px;
+}
+.info{
+  background:#fff8e8;border:1px solid #f2dfb2;
+  color:#76551b;padding:13px;
+  border-radius:9px;font-size:13px;
+  line-height:1.6;margin-top:20px;
+}
+.features{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:13px;margin-top:20px;
+}
+.feature{
+  background:white;border:1px solid var(--border);
+  padding:17px;border-radius:10px;
+}
+.feature h3{color:var(--blue);font-size:16px}
+.feature p{color:var(--muted);font-size:13px;line-height:1.6}
+footer{
+  background:#102e52;color:white;
+  text-align:center;padding:24px 15px;
+  margin-top:30px;font-size:13px;line-height:1.8;
+}
+footer a{color:white}
+@media(max-width:600px){
+  header{align-items:flex-start}
+  header nav{width:100%}
+  header a{margin:0 12px 0 0}
+  .hero h1{font-size:23px}
+  .messages{height:380px}
+  .message{max-width:94%}
+  .input-area{gap:6px}
+  .input-area input{width:60%}
+  .primary{padding:11px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">EduHub Kenya</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="community.html">Community</a>
+  </nav>
+</header>
+
+<main class="container">
+
+<section class="hero">
+  <h1>EduHub AI Learning Assistant</h1>
+  <p>
+    Your digital learning companion. Ask questions, understand
+    difficult topics, explore career opportunities and get guidance
+    on using EduHub. Available in English and Kiswahili.
+  </p>
+</section>
+
+<div class="language-bar">
+  <strong>Choose your language</strong>
+  <select id="language" onchange="changeLanguage()">
+    <option value="en">English</option>
+    <option value="sw">Kiswahili</option>
+  </select>
+</div>
+
+<section class="chat-panel">
+
+  <div class="chat-heading">
+    <div class="avatar">🤖</div>
+    <div>
+      <h3>EduHub AI Assistant</h3>
+      <small id="assistantStatus">Your learning assistant</small>
+    </div>
+    <span class="status">● Demo</span>
+  </div>
+
+  <div class="messages" id="messages" aria-live="polite">
+    <div class="message bot">
+      <span class="sender">EduHub Assistant</span>
+      Hello! Welcome to EduHub Kenya.
+
+      I can help you explore academic topics, study techniques, technology, careers and EduHub services.
+
+      What would you like to learn today?
+    </div>
+  </div>
+
+  <div class="quick">
+    <p id="quickTitle">Try asking:</p>
+    <div class="quick-buttons" id="quickButtons">
+      <button onclick="askQuick('How can I improve my academic performance?')">Study tips</button>
+      <button onclick="askQuick('Explain electrical engineering')">Engineering</button>
+      <button onclick="askQuick('How do I learn programming?')">Programming</button>
+      <button onclick="askQuick('How do I use EduHub?')">Using EduHub</button>
+      <button onclick="askQuick('How can I prepare for an interview?')">Career guidance</button>
+    </div>
+  </div>
+
+  <form class="input-area" id="chatForm">
+    <input id="userInput" type="text" placeholder="Ask your learning question..." autocomplete="off" required>
+    <button class="primary" type="submit" id="sendButton">Send</button>
+  </form>
+
+</section>
+
+<div class="actions">
+  <button class="secondary" onclick="clearChat()" id="clearButton">Clear conversation</button>
+  <button class="secondary" onclick="window.location.href='student-dashboard.html'">Back to Dashboard</button>
+</div>
+
+<div class="info" id="demoNotice">
+  This is a working frontend demonstration using sample responses.
+  The full AI assistant will be connected to a secure AI backend later.
+  Do not use this demonstration for emergency, medical or other critical decisions.
+</div>
+
+<h2 style="margin-top:30px">What can the AI Assistant help with?</h2>
+
+<section class="features">
+
+  <div class="feature">
+    <h3>📘 Academic Support</h3>
+    <p>Understand difficult concepts, revise topics and improve your study methods.</p>
+  </div>
+
+  <div class="feature">
+    <h3>💻 Technology</h3>
+    <p>Explore programming, computer systems, engineering and digital skills.</p>
+  </div>
+
+  <div class="feature">
+    <h3>🎓 Career Guidance</h3>
+    <p>Get general guidance on career planning, CV preparation and interviews.</p>
+  </div>
+
+  <div class="feature">
+    <h3>🌍 Bilingual Learning</h3>
+    <p>Interact in English or Kiswahili and make learning easier to understand.</p>
+  </div>
+
+  <div class="feature">
+    <h3>📚 EduHub Guidance</h3>
+    <p>Learn how to access courses, resources, community and academic tools.</p>
+  </div>
+
+  <div class="feature">
+    <h3>💡 Learning Skills</h3>
+    <p>Explore problem-solving, research, communication and personal development.</p>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  <strong>EduHub Kenya</strong><br>
+  Learn · Connect · Grow<br>
+  Need assistance?
+  <a href="https://wa.me/254799446312" target="_blank">Contact us on WhatsApp</a><br>
+  © 2026 EduHub Kenya. All rights reserved.
+</footer>
+
+<script>
+const messages = document.getElementById("messages");
+const input = document.getElementById("userInput");
+const language = document.getElementById("language");
+
+function addMessage(text, sender){
+  const bubble = document.createElement("div");
+  bubble.className = "message " + sender;
+
+  const label = document.createElement("span");
+  label.className = "sender";
+  label.textContent = sender === "user" ? "You" : "EduHub Assistant";
+
+  bubble.appendChild(label);
+  bubble.appendChild(document.createTextNode(text));
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function getResponse(question){
+  const q = question.toLowerCase();
+  const sw = language.value === "sw";
+
+  if(/hello|hi|habari|hujambo|mambo/.test(q)){
+    return sw
+      ? "Habari! Karibu EduHub Kenya. Ni mada gani ungependa tujifunze pamoja?"
+      : "Hello! Welcome to EduHub Kenya. What would you like us to explore together?";
+  }
+
+  if(/study|performance|grades|marks|kusoma|masomo|alama/.test(q)){
+    return sw
+      ? "Ili kuboresha matokeo yako:\n\n1. Tengeneza ratiba ya masomo.\n2. Soma kwa vipindi vifupi na vya umakini.\n3. Fanya mazoezi ya maswali ya mitihani iliyopita.\n4. Tambua mada ambazo hujaelewa.\n5. Omba msaada unapohitaji.\n\nUfuatiliaji wa maendeleo yako utakusaidia kujua maeneo ya kuboresha."
+      : "To improve your academic performance:\n\n1. Create a realistic study timetable.\n2. Study in focused sessions.\n3. Practise past examination questions.\n4. Identify topics you do not understand.\n5. Ask questions and seek support.\n\nTrack your progress regularly and adjust your study plan.";
+  }
+
+  if(/engineering|umeme|electrical|electronics/.test(q)){
+    return sw
+      ? "Uhandisi wa umeme unahusu uzalishaji, usambazaji na matumizi ya nishati ya umeme, pamoja na mifumo ya kielektroniki na udhibiti.\n\nMada muhimu ni:\n- Mizunguko ya umeme\n- Mashine za umeme\n- Mifumo ya nguvu\n- Elektroniki\n- Udhibiti wa mifumo\n\nUnaweza kuanza kwa kuniambia mada maalumu unayotaka kuelewa."
+      : "Electrical engineering involves the generation, transmission, distribution and application of electrical energy, as well as electronics and control systems.\n\nImportant areas include:\n- Electrical circuits\n- Electrical machines\n- Power systems\n- Electronics\n- Control systems\n\nTell me the specific topic you want to understand.";
+  }
+
+  if(/programming|coding|python|javascript|computer/.test(q)){
+    return sw
+      ? "Unaweza kuanza kujifunza programu kwa hatua hizi:\n\n1. Chagua lugha moja, kama Python.\n2. Jifunze variables na data types.\n3. Elewa conditions na loops.\n4. Jifunze functions.\n5. Jenga miradi midogo.\n\nUsijifunze kwa kusoma pekee. Fanya mazoezi ya kuandika code."
+      : "A good way to start programming is:\n\n1. Choose one language, such as Python.\n2. Learn variables and data types.\n3. Understand conditions and loops.\n4. Learn functions.\n5. Build small projects.\n\nPractise writing code instead of only reading about it.";
+  }
+
+  if(/career|job|interview|cv|employment|kazi/.test(q)){
+    return sw
+      ? "Kwa maandalizi ya kazi:\n\n1. Andaa CV iliyo wazi na sahihi.\n2. Tambua ujuzi unaohitajika.\n3. Jifunze kueleza miradi uliyofanya.\n4. Fanya mazoezi ya maswali ya usaili.\n5. Endelea kujifunza ujuzi mpya.\n\nPortfolio yako ya EduHub inaweza kukusaidia kuonyesha kazi zako."
+      : "For career preparation:\n\n1. Prepare a clear and accurate CV.\n2. Identify the skills required in your field.\n3. Practise explaining your projects and experience.\n4. Prepare for common interview questions.\n5. Keep developing relevant skills.\n\nYour EduHub skills portfolio can help showcase your work.";
+  }
+
+  if(/eduhub|platform|resource|course|dashboard|how do i use/.test(q)){
+    return sw
+      ? "EduHub Kenya ni jukwaa la kusaidia wanafunzi kujifunza na kushirikiana.\n\nUnaweza kutumia:\n- AI Report Generator kuandaa rasimu za ripoti.\n- AI Assignment Solver kusaidia kuelewa maswali.\n- Resource Library kutafuta nyenzo za masomo.\n- Short Courses kujifunza ujuzi mpya.\n- Community kuwasiliana na wanafunzi wengine.\n- Marketplace kutangaza bidhaa na huduma.\n\nTembelea Dashboard yako ili kuona huduma."
+      : "EduHub Kenya is a platform designed to support learning and student collaboration.\n\nYou can use:\n- AI Report Generator to prepare report drafts.\n- AI Assignment Solver to understand questions.\n- Resource Library to explore learning materials.\n- Short Courses to develop new skills.\n- Community to interact with other students.\n- Marketplace to advertise products and services.\n\nVisit your Student Dashboard to explore the available services.";
+  }
+
+  if(/research|report|project|ripoti|utafiti/.test(q)){
+    return sw
+      ? "Kwa kazi nzuri ya utafiti:\n\n1. Eleza tatizo unalotaka kuchunguza.\n2. Weka malengo ya utafiti.\n3. Tafuta vyanzo vinavyoaminika.\n4. Eleza mbinu za kukusanya data.\n5. Chambua data halisi.\n6. Toa hitimisho linalotokana na matokeo.\n\nUsibuni data au marejeo. Hakikisha taarifa zako zinaweza kuthibitishwa."
+      : "For a strong research project:\n\n1. Define the problem you want to investigate.\n2. Set clear objectives.\n3. Find reliable sources.\n4. Explain your data collection methods.\n5. Analyse actual data.\n6. Draw conclusions supported by your findings.\n\nNever invent research data or references. Verify your information.";
+  }
+
+  if(/thank|asante/.test(q)){
+    return sw
+      ? "Karibu! Endelea kujifunza na kuuliza maswali. EduHub Kenya iko hapa kukusaidia."
+      : "You're welcome! Keep learning and asking questions. EduHub Kenya is here to support your learning journey.";
+  }
+
+  return sw
+    ? "Asante kwa swali lako. Hili ni toleo la majaribio na lina majibu ya mada chache tu.\n\nJaribu kuuliza kuhusu masomo, uhandisi, programming, utafiti, kazi au matumizi ya EduHub.\n\nToleo kamili litaunganishwa na AI halisi kupitia backend."
+    : "Thank you for your question. This is a demonstration version with responses for a limited number of topics.\n\nTry asking about studying, engineering, programming, research, careers or using EduHub.\n\nThe complete version will connect to a real AI service through the backend.";
+}
+
+function sendMessage(text){
+  const question = text.trim();
+  if(!question) return;
+
+  addMessage(question, "user");
+  input.value = "";
+
+  const response = getResponse(question);
+
+  setTimeout(() => {
+    addMessage(response, "bot");
+  }, 350);
+}
+
+document.getElementById("chatForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  sendMessage(input.value);
+});
+
+function askQuick(question){
+  sendMessage(question);
+}
+
+function clearChat(){
+  messages.innerHTML = "";
+
+  const welcome = language.value === "sw"
+    ? "Habari! Karibu EduHub Kenya. Ni mada gani ungependa tujifunze pamoja?"
+    : "Hello! Welcome to EduHub Kenya. What would you like to learn today?";
+
+  addMessage(welcome, "bot");
+}
+
+function changeLanguage(){
+  const sw = language.value === "sw";
+
+  input.placeholder = sw
+    ? "Andika swali lako hapa..."
+    : "Ask your learning question...";
+
+  document.getElementById("sendButton").textContent = sw ? "Tuma" : "Send";
+  document.getElementById("clearButton").textContent = sw ? "Futa mazungumzo" : "Clear conversation";
+  document.getElementById("quickTitle").textContent = sw ? "Jaribu kuuliza:" : "Try asking:";
+
+  const questions = sw
+    ? ["Ninawezaje kuboresha matokeo yangu?", "Eleza uhandisi wa umeme", "Ninaanzaje kujifunza programming?", "Nitatumiaje EduHub?", "Ninawezaje kujiandaa kwa usaili?"]
+    : ["How can I improve my academic performance?", "Explain electrical engineering", "How do I learn programming?", "How do I use EduHub?", "How can I prepare for an interview?"];
+
+  const labels = sw
+    ? ["Mbinu za kusoma", "Uhandisi", "Programming", "Matumizi ya EduHub", "Mwongozo wa kazi"]
+    : ["Study tips", "Engineering", "Programming", "Using EduHub", "Career guidance"];
+
+  const quick = document.getElementById("quickButtons");
+  quick.innerHTML = "";
+
+  questions.forEach((question, index) => {
+    const button = document.createElement("button");
+    button.textContent = labels[index];
+    button.addEventListener("click", () => askQuick(question));
+    quick.appendChild(button);
+  });
+
+  document.getElementById("assistantStatus").textContent =
+    sw ? "Msaidizi wako wa kujifunza" : "Your learning assistant";
+
+  document.getElementById("demoNotice").textContent = sw
+    ? "Hili ni toleo la majaribio linalotumia majibu ya mfano. AI kamili itaunganishwa kupitia backend salama baadaye."
+    : "This is a working frontend demonstration using sample responses. The full AI assistant will be connected to a secure AI backend later.";
+
+  clearChat();
+}
+</script>
+
+</body>
+  </html>
+  
