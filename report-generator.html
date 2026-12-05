@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,7 +22,8 @@ textarea{min-height:120px;resize:vertical}
 button{background:#087443;color:white;border:0;border-radius:8px;padding:13px 18px;font-size:16px;font-weight:bold;margin-top:18px;width:100%;cursor:pointer}
 button:disabled{background:#78988a;cursor:not-allowed}
 .note{background:#edf5ff;padding:13px;border-radius:8px;line-height:1.5}
-#result{display:none;margin-top:20px;padding:16px;border-radius:8px;line-height:1.6;overflow-wrap:anywhere}
+.small-note{font-size:13px;color:#64748b;line-height:1.5}
+#result{display:none;margin-top:20px;padding:16px;border-radius:8px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line}
 .success{background:#edf8f1}
 .error{background:#fff0f0;color:#8b1e1e}
 .back{display:inline-block;margin-top:18px;color:#0756a0;text-decoration:none}
@@ -42,9 +44,9 @@ footer{text-align:center;padding:22px;color:#64748b}
 <h2>Generate Your Academic Report</h2>
 
 <p class="note">
-Enter your academic details and report requirements.
-Your request will be saved securely under your EduHub account.
-AI generation, document uploads and payment are not yet connected.
+Submit your academic details and report requirements.
+You do not need an EduHub account to use this tool.
+Your report request will be saved for processing.
 </p>
 
 <form id="reportForm">
@@ -77,16 +79,25 @@ AI generation, document uploads and payment are not yet connected.
 </select>
 
 <label>Report Instructions and Requirements</label>
-<textarea name="instructions" maxlength="20000" required></textarea>
+<textarea name="instructions" maxlength="20000" required
+placeholder="Describe the report requirements, structure, objectives and expected content."></textarea>
 
 <label>Upload Manual / Reference Documents</label>
-<input type="file" name="references" multiple accept=".pdf,.doc,.docx,.txt">
+<input type="file" name="references" id="references" multiple
+accept=".pdf,.doc,.docx,.txt">
 
 <label>Upload Experimental Data</label>
-<input type="file" name="dataFiles" multiple accept=".csv,.xlsx,.xls,.pdf,.docx,.jpg,.jpeg,.png">
+<input type="file" name="dataFiles" id="dataFiles" multiple
+accept=".csv,.xlsx,.xls,.pdf,.docx,.jpg,.jpeg,.png">
+
+<p class="small-note">
+File upload processing will be activated in the next backend step.
+For now, the submission saves the text details only.
+</p>
 
 <label>Additional Information</label>
-<textarea name="additional" maxlength="10000"></textarea>
+<textarea name="additional" maxlength="10000"
+placeholder="Any other information relevant to your report."></textarea>
 
 <button type="submit" id="submitButton">
 Submit Report Request
@@ -105,6 +116,7 @@ Submit Report Request
 
 <script>
 const API_URL = "https://eduhub-kenya.onrender.com";
+
 const form = document.getElementById("reportForm");
 const result = document.getElementById("result");
 const submitButton = document.getElementById("submitButton");
@@ -126,19 +138,12 @@ function showMessage(message,type){
 }
 
 form.addEventListener("submit",async function(event){
+
     event.preventDefault();
 
-    const token = getToken();
-
-    if(!token){
-        showMessage(
-            "Please log in to EduHub Kenya before submitting your report request.",
-            "error"
-        );
+    if(!form.reportValidity()){
         return;
     }
-
-    if(!form.reportValidity()) return;
 
     const data = new FormData(form);
 
@@ -153,19 +158,28 @@ form.addEventListener("submit",async function(event){
         additional: data.get("additional").trim()
     };
 
+    const token = getToken();
+
+    const headers = {
+        "Content-Type":"application/json"
+    };
+
+    // Login is optional. Guests can submit without a token.
+    if(token){
+        headers.Authorization = "Bearer " + token;
+    }
+
     submitButton.disabled = true;
     submitButton.textContent = "Submitting request...";
     result.style.display = "none";
 
     try{
+
         const response = await fetch(
             API_URL + "/api/reports/submit",
             {
                 method:"POST",
-                headers:{
-                    "Content-Type":"application/json",
-                    "Authorization":"Bearer " + token
-                },
+                headers:headers,
                 body:JSON.stringify(payload)
             }
         );
@@ -174,28 +188,36 @@ form.addEventListener("submit",async function(event){
 
         if(!response.ok){
             throw new Error(
-                responseData.error || "Unable to submit your request."
+                responseData.error ||
+                "Unable to submit your report request."
             );
         }
 
-        form.reset();
-
         showMessage(
-            "Your report request has been saved successfully.\n\n" +
+            "Your report request has been received successfully.\n\n" +
             "Request ID: " + responseData.request.id + "\n" +
             "Report Title: " + responseData.request.report_title + "\n" +
             "Status: " + responseData.request.status + "\n\n" +
-            "Your report details are saved in EduHub. " +
-            "AI generation, file uploads and M-Pesa payment are not yet connected.",
+            "Your text details have been saved. " +
+            "File processing, AI report generation, free preview, " +
+            "M-Pesa payment and PDF download are the next steps.",
             "success"
         );
 
+        // Keep the form and selected files until the user
+        // chooses to clear them.
+
     }catch(error){
+
         showMessage(error.message,"error");
+
     }finally{
+
         submitButton.disabled = false;
         submitButton.textContent = "Submit Report Request";
+
     }
+
 });
 </script>
 
