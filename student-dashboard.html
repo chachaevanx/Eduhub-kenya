@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Student Dashboard | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#243247}
+header{background:#123b70;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:bold}
+header a{color:white;text-decoration:none;font-size:14px}
+.container{max-width:1150px;margin:auto;padding:25px 16px}
+.welcome{background:linear-gradient(120deg,#123b70,#1976b9);color:white;padding:27px 22px;border-radius:13px;margin-bottom:23px}
+.welcome h1{font-size:25px;margin-bottom:9px}
+.welcome p{font-size:14px;line-height:1.6}
+.section-title{font-size:19px;color:#123b70;margin:25px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:white;border-radius:11px;padding:20px;box-shadow:0 3px 12px rgba(0,0,0,.05)}
+.card .emoji{font-size:27px;margin-bottom:12px}
+.card h3{font-size:16px;color:#123b70;margin-bottom:8px}
+.card p{font-size:13px;color:#64748b;line-height:1.5;margin-bottom:15px}
+.card a,.action{display:inline-block;background:#1769aa;color:white;padding:10px 13px;border-radius:6px;text-decoration:none;font-size:13px;border:0;cursor:pointer}
+.profile{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.status{font-size:12px;color:#9a6700;background:#fff3cd;padding:7px 10px;border-radius:20px}
+.payment{border:1px solid #dce5ef}
+.payment input{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:6px;margin:10px 0;font-size:15px}
+.payment button{width:100%;padding:12px;background:#16834b;color:white;border:0;border-radius:6px;font-size:15px;font-weight:bold;cursor:pointer}
+.note{font-size:12px;color:#64748b;line-height:1.5;margin-top:10px}
+footer{background:#0d2d52;color:white;text-align:center;padding:18px;font-size:13px;margin-top:35px}
+@media(max-width:500px){.welcome h1{font-size:21px}.container{padding:18px 12px}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">EduHub Kenya</div>
+    <a href="index.html">Logout / Home</a>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h1>Student Dashboard</h1>
+        <p>Welcome to EduHub Kenya. Your learning, academic resources and student services are brought together in one place.</p>
+    </section>
+
+    <section class="card profile">
+        <div>
+            <h3>My Academic Profile</h3>
+            <p>Manage your personal and academic information.</p>
+        </div>
+        <span class="status">Account not connected</span>
+    </section>
+
+    <h2 class="section-title">Academic Tools</h2>
+    <section class="grid">
+
+        <article class="card">
+            <div class="emoji">📄</div>
+            <h3>AI Report Generator</h3>
+            <p>Prepare structured academic and engineering reports.</p>
+            <a href="report-generator.html">Open Tool</a>
+        </article>
+
+        <article class="card">
+            <div class="emoji">🧮</div>
+            <h3>AI Assignment Solver</h3>
+            <p>Work through academic questions with detailed explanations.</p>
+            <a href="assignment-solver.html">Open Tool</a>
+        </article>
+
+        <article class="card">
+            <div class="emoji">📚</div>
+            <h3>Resource Library</h3>
+            <p>Access learning materials, notes, past papers and textbooks.</p>
+            <a href="resource-library.html">Explore Library</a>
+        </article>
+
+        <article class="card">
+            <div class="emoji">🔎</div>
+            <h3>Project Explorer</h3>
+            <p>Discover project ideas and academic research topics.</p>
+            <a href="project-explorer.html">Explore Projects</a>
+        </article>
+
+    </section>
+
+    <h2 class="section-title">Learning and Development</h2>
+    <section class="grid">
+
+        <article class="card">
+            <div class="emoji">🎓</div>
+            <h3>Short Courses Academy</h3>
+            <p>Learn practical digital and technical skills.</p>
+            <a href="short-courses.html">View Courses</a>
+        </article>
+
+        <article class="card">
+            <div class="emoji">📊</div>
+            <h3>My Performance</h3>
+            <p>Track your learning progress and achievements.</p>
+            <a href="performance.html">View Progress</a>
+        </article>
+
+        <article class="card">
+            <div class="emoji">🏅</div>
+            <h3>Skills Portfolio</h3>
+            <p>Showcase your skills, certificates and completed projects.</p>
+            <a href="skills-portfolio.html">Open Portfolio</a>
+        </article>
+
+    </section>
+
+    <h2 class="section-title">Student Community and Services</h2>
+    <section class="grid">
+
+        <article class="card">
+            <div class="emoji">👥</div>
+            <h3>Student Community</h3>
+            <p>Connect, share ideas and collaborate with other students.</p>
+            <a href="community.html">Join Community</a>
+        </article>
+
+        <article class="card">
+            <div class="emoji">🛍️</div>
+            <h3>Student Marketplace</h3>
+            <p>Discover student services, products and professional support.</p>
+            <a href="marketplace.html">Visit Marketplace</a>
+        </article>
+
+        <article class="card">
+            <div class="emoji">🤖</div>
+            <h3>EduHub AI Guide</h3>
+            <p>Get guidance while navigating your learning journey.</p>
+            <a href="ai-guide.html">Chat with AI</a>
+        </article>
+
+    </section>
+
+    <h2 class="section-title">Subscription and Payments</h2>
+    <section class="card payment">
+        <h3>Manage Your EduHub Subscription</h3>
+        <p class="note">Choose your applicable subscription plan. Payment activation will require verified M-Pesa confirmation.</p>
+
+        <label for="plan">Subscription plan</label>
+        <select id="plan" style="width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:6px;margin-top:10px">
+            <option value="">Select your plan</option>
+            <option value="100">Certificate / Diploma / Degree - KSh 100 per 4 months</option>
+            <option value="500">Masters / PhD - KSh 500 per semester</option>
+        </select>
+
+        <label for="phone" style="display:block;margin-top:15px">M-Pesa phone number</label>
+        <input id="phone" type="tel" placeholder="e.g. 07XXXXXXXX">
+
+        <button type="button" onclick="startPayment()">Pay with M-Pesa</button>
+
+        <p class="note">M-Pesa STK Push is not connected yet. This button currently displays a setup notice; it does not initiate a payment or charge your phone.</p>
+    </section>
+
+</main>
+
+<footer>
+    © <span id="year"></span> EduHub Kenya. All Rights Reserved.
+    <br><br>
+    Support: <a href="https://wa.me/254799446312" style="color:white">WhatsApp 0799446312</a>
+</footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function startPayment(){
+    const plan = document.getElementById("plan").value;
+    const phone = document.getElementById("phone").value.trim();
+
+    if(!plan){
+        alert("Please select a subscription plan.");
+        return;
+    }
+
+    if(!/^(\+254|254|0)7\d{8}$/.test(phone)){
+        alert("Please enter a valid Kenyan mobile number.");
+        return;
+    }
+
+    alert("M-Pesa STK Push is not connected yet. We will connect it through the secure EduHub backend.");
+}
+</script>
+
+</body>
+  </html>
+  
