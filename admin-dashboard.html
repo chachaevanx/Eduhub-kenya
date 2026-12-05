@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Admin Dashboard | EduHub Kenya</title>
+
+<style>
+:root{
+  --blue:#123b70;
+  --blue2:#1d5ca8;
+  --light:#f3f6fb;
+  --white:#fff;
+  --text:#1d2939;
+  --muted:#667085;
+  --border:#e4e9f1;
+  --green:#16834b;
+  --orange:#b76e00;
+  --red:#c0392b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+.topbar{
+  height:65px;
+  background:var(--blue);
+  color:white;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 22px;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.brand{font-size:20px;font-weight:bold}
+.top-right{display:flex;align-items:center;gap:15px}
+.top-right a{color:white;text-decoration:none;font-size:13px}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+.sidebar{
+  width:245px;
+  background:white;
+  border-right:1px solid var(--border);
+  padding:20px 12px;
+  flex-shrink:0;
+}
+.admin-label{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:var(--muted);
+  padding:8px 12px;
+}
+.nav-button{
+  display:block;
+  width:100%;
+  border:0;
+  background:transparent;
+  padding:12px;
+  text-align:left;
+  border-radius:7px;
+  margin-bottom:4px;
+  color:#344054;
+  cursor:pointer;
+  font-size:14px;
+}
+.nav-button:hover,.nav-button.active{
+  background:#eaf1fb;
+  color:var(--blue);
+  font-weight:bold;
+}
+.main{
+  flex:1;
+  min-width:0;
+  padding:25px;
+}
+.page-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:22px;
+}
+.page-heading h1{margin:0;font-size:25px}
+.page-heading p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.badge{
+  background:#fff1d8;
+  color:#8b5a00;
+  padding:7px 10px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:bold;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:13px;
+  margin-bottom:22px;
+}
+.stat,.panel{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:17px;
+}
+.stat small{color:var(--muted);font-size:12px}
+.stat strong{
+  display:block;
+  font-size:26px;
+  color:var(--blue);
+  margin:10px 0 5px;
+}
+.stat span{font-size:11px;color:var(--muted)}
+.panel{margin-bottom:18px}
+.panel h2{font-size:17px;margin:0 0 15px;color:var(--blue)}
+.section{display:none}
+.section.active{display:block}
+.table-wrap{overflow-x:auto}
+table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:650px;
+  font-size:13px;
+}
+th,td{
+  padding:12px 10px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+}
+th{background:#f7f9fc;color:#475467}
+.status{
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:20px;
+  font-size:11px;
+}
+.pending{background:#fff2d8;color:#946200}
+.approved{background:#e5f6ed;color:#137443}
+.rejected{background:#fde9e7;color:#b42318}
+.btn{
+  border:0;
+  background:var(--blue2);
+  color:white;
+  padding:9px 13px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12px;
+}
+.btn-outline{
+  background:white;
+  color:var(--blue);
+  border:1px solid var(--blue2);
+}
+.btn-danger{background:#b42318;color:white}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
+}
+input,select,textarea{
+  padding:11px;
+  border:1px solid #d5dce7;
+  border-radius:7px;
+  font:inherit;
+  font-size:13px;
+  background:white;
+}
+.toolbar input{flex:1;min-width:180px}
+.toolbar select{min-width:150px}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.form-grid label{
+  display:block;
+  font-size:12px;
+  margin-bottom:6px;
+  font-weight:bold;
+}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%}
+.full{grid-column:1/-1}
+.notice{
+  background:#fff8e8;
+  border:1px solid #f2dfb2;
+  color:#76551b;
+  padding:12px;
+  border-radius:8px;
+  font-size:12px;
+  line-height:1.6;
+  margin-bottom:15px;
+}
+.activity{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+.activity small{color:var(--muted)}
+.quick-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+}
+.quick-card{
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:#fbfcfe;
+}
+.quick-card strong{display:block;color:var(--blue);margin-bottom:7px}
+.quick-card span{font-size:12px;color:var(--muted)}
+.mobile-menu{display:none}
+footer{
+  text-align:center;
+  padding:20px;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(max-width:850px){
+  .layout{display:block}
+  .sidebar{
+    display:none;
+    width:100%;
+    border-right:0;
+    border-bottom:1px solid var(--border);
+  }
+  .sidebar.open{display:block}
+  .mobile-menu{display:inline-block}
+  .main{padding:17px 12px}
+  .topbar{padding:0 13px}
+  .form-grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">EduHub Kenya | Admin</div>
+  <div class="top-right">
+    <button class="btn mobile-menu" onclick="toggleMenu()">☰ Menu</button>
+    <a href="index.html">View Website</a>
+    <a href="login.html">Logout</a>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+  <div class="admin-label">Administration</div>
+
+  <button class="nav-button active" onclick="showSection('overview',this)">📊 Overview</button>
+  <button class="nav-button" onclick="showSection('students',this)">👨‍🎓 Students</button>
+  <button class="nav-button" onclick="showSection('institutions',this)">🏫 Institutions</button>
+  <button class="nav-button" onclick="showSection('subscriptions',this)">💳 Subscriptions</button>
+  <button class="nav-button" onclick="showSection('payments',this)">📱 M-Pesa Payments</button>
+  <button class="nav-button" onclick="showSection('resources',this)">📚 Resources</button>
+  <button class="nav-button" onclick="showSection('courses',this)">🎓 Short Courses</button>
+  <button class="nav-button" onclick="showSection('ai',this)">🤖 AI Services</button>
+  <button class="nav-button" onclick="showSection('community',this)">🌍 Community</button>
+  <button class="nav-button" onclick="showSection('marketplace',this)">🛍️ Marketplace</button>
+  <button class="nav-button" onclick="showSection('reports',this)">📈 Reports</button>
+  <button class="nav-button" onclick="showSection('settings',this)">⚙️ Settings</button>
+
+  <div class="admin-label" style="margin-top:15px">Other</div>
+  <a href="student-dashboard.html" style="display:block;padding:12px;color:#344054;text-decoration:none;font-size:14px">Student Dashboard ↗</a>
+  <a href="index.html" style="display:block;padding:12px;color:#344054;text-decoration:none;font-size:14px">Public Homepage ↗</a>
+</aside>
+
+<main class="main">
+
+<div class="page-heading">
+  <div>
+    <h1 id="pageTitle">Admin Overview</h1>
+    <p id="pageDescription">Monitor and manage the EduHub Kenya platform.</p>
+  </div>
+  <span class="badge">Frontend Preview</span>
+</div>
+
+<div class="notice">
+  Demonstration dashboard: the figures and records below are sample data,
+  not live EduHub student or payment records. Administrative actions
+  will require secure backend authentication and database permissions.
+</div>
+
+<!-- OVERVIEW -->
+<section class="section active" id="overview">
+
+  <div class="stats">
+    <div class="stat">
+      <small>Total Students</small>
+      <strong>0</strong>
+      <span>Live data pending backend connection</span>
+    </div>
+    <div class="stat">
+      <small>Institutions</small>
+      <strong>0</strong>
+      <span>Registered institutions</span>
+    </div>
+    <div class="stat">
+      <small>Active Subscriptions</small>
+      <strong>0</strong>
+      <span>Verified active plans</span>
+    </div>
+    <div class="stat">
+      <small>Payments Received</small>
+      <strong>KSh 0</strong>
+      <span>Confirmed transactions only</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Platform Management</h2>
+    <div class="quick-grid">
+      <div class="quick-card">
+        <strong>Student Accounts</strong>
+        <span>Manage registration, verification and account status.</span>
+      </div>
+      <div class="quick-card">
+        <strong>Academic Resources</strong>
+        <span>Review contributions and manage learning materials.</span>
+      </div>
+      <div class="quick-card">
+        <strong>Payments</strong>
+        <span>Monitor verified M-Pesa transactions and subscriptions.</span>
+      </div>
+      <div class="quick-card">
+        <strong>Content Management</strong>
+        <span>Manage courses, lessons and educational content.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Recent Platform Activity</h2>
+    <p style="font-size:13px;color:#667085">
+      No live activity is available until the backend is connected.
+    </p>
+  </div>
+</section>
+
+<!-- STUDENTS -->
+<section class="section" id="students">
+  <div class="panel">
+    <h2>Student Account Management</h2>
+    <div class="toolbar">
+      <input type="search" placeholder="Search student name, email or registration number..." oninput="searchTable(this,'studentTable')">
+      <select onchange="filterTable(this,'studentTable',5)">
+        <option value="all">All account statuses</option>
+        <option>Active</option>
+        <option>Pending</option>
+        <option>Suspended</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table id="studentTable">
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Institution</th><th>Programme</th><th>Level</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>No live student records</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- INSTITUTIONS -->
+<section class="section" id="institutions">
+  <div class="panel">
+    <h2>Institution Management</h2>
+    <p style="font-size:13px;color:#667085">
+      Manage universities, colleges, TVET institutions and KMTC campuses.
+    </p>
+    <form id="institutionForm">
+      <div class="form-grid">
+        <div>
+          <label>Institution name</label>
+          <input id="institutionName" required placeholder="Institution name">
+        </div>
+        <div>
+          <label>Institution type</label>
+          <select id="institutionType" required>
+            <option value="">Select type</option>
+            <option>University</option>
+            <option>College</option>
+            <option>TVET</option>
+            <option>KMTC</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label>County</label>
+          <input id="institutionCounty" required placeholder="County">
+        </div>
+        <div>
+          <label>Website (optional)</label>
+          <input id="institutionWebsite" type="url" placeholder="https://">
+        </div>
+        <div class="full">
+          <button class="btn" type="submit">Preview Institution</button>
+        </div>
+      </div>
+    </form>
+    <div id="institutionOutput" style="margin-top:15px"></div>
+  </div>
+</section>
+
+<!-- SUBSCRIPTIONS -->
+<section class="section" id="subscriptions">
+  <div class="panel">
+    <h2>Subscription Plans</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student Category</th><th>Price</th><th>Duration</th><th>Payment Method</th></tr></thead>
+        <tbody>
+          <tr><td>Certificate / Diploma / Degree</td><td>KSh 100</td><td>4 months</td><td>M-Pesa</td></tr>
+          <tr><td>Masters / PhD</td><td>KSh 500</td><td>One semester</td><td>M-Pesa</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px;color:#667085;margin-top:12px">
+      Subscription activation must depend on a verified payment callback, not a browser message.
+    </p>
+  </div>
+</section>
+
+<!-- PAYMENTS -->
+<section class="section" id="payments">
+  <div class="panel">
+    <h2>M-Pesa Payment Monitoring</h2>
+    <div class="notice">
+      Only server-verified Daraja callback transactions should appear as confirmed payments.
+      Never manually activate a paid service using an unverified screenshot or client-side message.
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Confirmed Payments</small><strong>0</strong></div>
+      <div class="stat"><small>Pending Payments</small><strong>0</strong></div>
+      <div class="stat"><small>Failed Payments</small><strong>0</strong></div>
+      <div class="stat"><small>Total Revenue</small><strong>KSh 0</strong></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Transaction ID</th><th>Phone</th><th>Service</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="6">No live payment records. Connect the payment API to display transactions.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section class="section" id="resources">
+  <div class="panel">
+    <h2>Academic Resource Management</h2>
+    <p style="font-size:13px;color:#667085">
+      Review uploaded notes, past papers, textbooks and research materials.
+    </p>
+    <div class="stats">
+      <div class="stat"><small>Pending Approval</small><strong>0</strong></div>
+      <div class="stat"><small>Approved Resources</small><strong>0</strong></div>
+      <div class="stat"><small>Rejected Resources</small><strong>0</strong></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Document</th><th>Institution</th><th>Academic Section</th><th>Contributor</th><th>Status</th></tr></thead>
+        <tbody><tr><td colspan="5">No resource records available yet.</td></tr></tbody>
+      </table>
+    </div>
+    <p style="font-size:12px;color:#667085">
+      Approval workflow will include file checks, duplicate detection, relevance screening and contribution limits.
+    </p>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section class="section" id="courses">
+  <div class="panel">
+    <h2>Short Course Management</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Course</th><th>Category</th><th>Certificate Requirement</th><th>Certificate Fee</th></tr></thead>
+        <tbody>
+          <tr><td>Computer Packages</td><td>Digital Skills</td><td>70% or above</td><td>KSh 100</td></tr>
+          <tr><td>Python Programming</td><td>Programming</td><td>70% or above</td><td>KSh 100</td></tr>
+          <tr><td>Web Design and Development</td><td>Technology</td><td>70% or above</td><td>KSh 100</td></tr>
+          <tr><td>Introduction to AI</td><td>Technology</td><td>70% or above</td><td>KSh 100</td></tr>
+          <tr><td>Data Science with Python</td><td>Data Science</td><td>70% or above</td><td>KSh 100</td></tr>
+          <tr><td>Digital Marketing</td><td>Business</td><td>70% or above</td><td>KSh 100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="btn" onclick="demoNotice('Course creation will be connected to the course management backend.')">Add Course</button>
+  </div>
+</section>
+
+<!-- AI -->
+<section class="section" id="ai">
+  <div class="panel">
+    <h2>AI Services Monitoring</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>AI Service</th><th>Pricing</th><th>Payment Requirement</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>AI Report Generator</td><td>KSh 70 / 100 / 200 by page count</td><td>Before PDF download</td><td>Backend pending</td></tr>
+          <tr><td>AI Assignment Solver</td><td>KSh 30 per complex question; KSh 50 for theory</td><td>Before PDF download</td><td>Backend pending</td></tr>
+          <tr><td>Project Explorer</td><td>Planned KSh 200 per project</td><td>Before paid generation</td><td>Backend pending</td></tr>
+          <tr><td>AI Learning Assistant</td><td>To be configured</td><td>To be configured</td><td>Demo only</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice">
+      AI-generated academic material must be reviewed for accuracy.
+      The system should identify missing information instead of inventing data or references.
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="section" id="community">
+  <div class="panel">
+    <h2>Community Moderation</h2>
+    <div class="stats">
+      <div class="stat"><small>Reported Posts</small><strong>0</strong></div>
+      <div class="stat"><small>Reported Accounts</small><strong>0</strong></div>
+      <div class="stat"><small>Pending Reviews</small><strong>0</strong></div>
+    </div>
+    <p style="font-size:13px;color:#667085">
+      Manage reports, remove harmful content, investigate abuse and protect students.
+      Real moderation records will appear after backend integration.
+    </p>
+  </div>
+</section>
+
+<!-- MARKETPLACE -->
+<section class="section" id="marketplace">
+  <div class="panel">
+    <h2>Marketplace Management</h2>
+    <div class="stats">
+      <div class="stat"><small>Active Listings</small><strong>0</strong></div>
+      <div class="stat"><small>Pending Listings</small><strong>0</strong></div>
+      <div class="stat"><small>Reported Listings</small><strong>0</strong></div>
+    </div>
+    <p style="font-size:13px;color:#667085">
+      Review sellers, approve listings, investigate reports and enforce marketplace guidelines.
+    </p>
+  </div>
+</section>
+
+<!-- REPORTS -->
+<section class="section" id="reports">
+  <div class="panel">
+    <h2>Platform Reports and Analytics</h2>
+    <p style="font-size:13px;color:#667085">
+      The following reports will be generated from actual database records after backend integration.
+    </p>
+    <div class="quick-grid">
+      <div class="quick-card"><strong>Student Growth</strong><span>Registrations by institution and period.</span></div>
+      <div class="quick-card"><strong>Revenue Reports</strong><span>Verified M-Pesa income and service breakdown.</span></div>
+      <div class="quick-card"><strong>Course Performance</strong><span>Enrolment, completion and assessment results.</span></div>
+      <div class="quick-card"><strong>AI Usage</strong><span>Requests, processing costs and paid downloads.</span></div>
+      <div class="quick-card"><strong>Resource Activity</strong><span>Uploads, approvals and downloads.</span></div>
+      <div class="quick-card"><strong>Marketplace Activity</strong><span>Listings, enquiries and reported sellers.</span></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="demoNotice('Reports will be available when live database analytics are connected.')">Generate Report</button>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="section" id="settings">
+  <div class="panel">
+    <h2>Platform Settings</h2>
+    <div class="notice">
+      Do not place database passwords, Daraja passkeys, AI API keys or other secret credentials in this public frontend.
+      Store them securely as backend environment variables.
+    </div>
+    <form id="settingsForm">
+      <div class="form-grid">
+        <div>
+          <label>Platform name</label>
+          <input value="EduHub Kenya" readonly>
+        </div>
+        <div>
+          <label>Support WhatsApp</label>
+          <input value="0799446312" readonly>
+        </div>
+        <div>
+          <label>Student support email</label>
+          <input type="email" placeholder="Enter official support email">
+        </div>
+        <div>
+          <label>Default language</label>
+          <select>
+            <option>English</option>
+            <option>Kiswahili</option>
+          </select>
+        </div>
+        <div class="full">
+          <button class="btn" type="submit">Preview Settings</button>
+        </div>
+      </div>
+    </form>
+    <p id="settingsMessage" style="font-size:13px;color:#667085"></p>
+  </div>
+</section>
+
+<footer>EduHub Kenya Administration · 2026</footer>
+
+</main>
+</div>
+
+<script>
+const titles={
+   overview: "Overview",
+  students: "Students",
+  institutions: "Institutions",
+  subscriptions: "Subscriptions",
+  payments: "M-Pesa Payments",
+  resources: "Resources",
+  courses: "Short Courses",
+  ai: "AI Services",
+  community: "Community Moderation",
+  marketplace: "Marketplace",
+  reports: "Reports",
+  settings: "Settings"
+};
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  // Sidebar navigation
+  const navLinks = document.querySelectorAll("[data-page], .nav-link");
+  const sections = document.querySelectorAll("[data-section], .dashboard-section");
+
+  navLinks.forEach(link => {
+    link.addEventListener("click", function (event) {
+      const target = this.dataset.page || this.getAttribute("href");
+
+      if (!target || target.startsWith("#")) {
+        event.preventDefault();
+
+        const sectionId = target ? target.replace("#", "") : "";
+
+        sections.forEach(section => {
+          section.style.display =
+            section.id === sectionId ||
+            section.dataset.section === sectionId
+              ? "block"
+              : "none";
+        });
+
+        navLinks.forEach(item => item.classList.remove("active"));
+        this.classList.add("active");
+
+        const heading = document.querySelector("h1, .page-title");
+
+        if (heading && titles[sectionId]) {
+          heading.textContent = titles[sectionId];
+        }
+      }
+    });
+  });
+
+  // Search tables and lists
+  document.querySelectorAll("[data-search]").forEach(search => {
+    search.addEventListener("input", function () {
+      const targetId = this.dataset.search;
+      const target = document.getElementById(targetId);
+
+      if (!target) return;
+
+      const query = this.value.toLowerCase();
+
+      target.querySelectorAll("tr, .search-item").forEach(item => {
+        item.style.display = item.textContent
+          .toLowerCase()
+          .includes(query) ? "" : "none";
+      });
+    });
+  });
+
+  // Demo action buttons
+  document.querySelectorAll("[data-demo-action]").forEach(button => {
+    button.addEventListener("click", function () {
+      const action = this.dataset.demoAction;
+
+      if (action === "approve") {
+        alert("Demo only: Resource approval will work after backend integration.");
+      } else if (action === "reject") {
+        alert("Demo only: Resource rejection will work after backend integration.");
+      } else if (action === "view") {
+        alert("Demo only: Detailed records will appear after connecting the database.");
+      } else {
+        alert("This feature requires backend integration.");
+      }
+    });
+  });
+
+  // Prevent unfinished forms from reloading the page
+  document.querySelectorAll("form").forEach(form => {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      alert("Demo only: This action is not yet connected to the EduHub database.");
+    });
+  });
+
+});
+
+</script>
+
+</body>
+</html>
