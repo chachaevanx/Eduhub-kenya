@@ -7,38 +7,23 @@ const { Pool } = require("pg");
 const authRoutes = require("./auth");
 const profileRoutes = require("./profile");
 const academicProfileRoutes = require("./academic-profile");
+const mpesaRoutes = require("./mpesa");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-// CORS configuration
 app.use(cors({
-    origin: [
-        "https://chachaevanx.github.io"
-    ],
-    methods: [
-        "GET",
-        "POST",
-        "PUT",
-        "PATCH",
-        "DELETE",
-        "OPTIONS"
-    ],
-    allowedHeaders: [
-        "Content-Type",
-        "Authorization"
-    ]
+    origin: ["https://chachaevanx.github.io"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 app.use(express.json({ limit: "10mb" }));
 
-// PostgreSQL connection
 const pool = process.env.DATABASE_URL
     ? new Pool({
         connectionString: process.env.DATABASE_URL,
-        ssl: {
-            rejectUnauthorized: false
-        },
+        ssl: { rejectUnauthorized: false },
         max: 10,
         idleTimeoutMillis: 30000,
         connectionTimeoutMillis: 10000
@@ -47,7 +32,6 @@ const pool = process.env.DATABASE_URL
 
 app.locals.pool = pool;
 
-// API homepage
 app.get("/", (req, res) => {
     res.json({
         service: "EduHub Kenya API",
@@ -56,7 +40,6 @@ app.get("/", (req, res) => {
     });
 });
 
-// General health check
 app.get("/api/health", (req, res) => {
     res.json({
         service: "EduHub Kenya API",
@@ -65,7 +48,6 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// Database health check
 app.get("/api/db-health", async (req, res) => {
     if (!pool) {
         return res.status(503).json({
@@ -75,23 +57,17 @@ app.get("/api/db-health", async (req, res) => {
     }
 
     try {
-        const result = await pool.query(`
-            SELECT
-                NOW() AS server_time,
-                current_database() AS database
-        `);
+        const result = await pool.query(
+            "SELECT NOW() AS server_time, current_database() AS database"
+        );
 
         res.json({
             status: "connected",
             database: result.rows[0].database,
             server_time: result.rows[0].server_time
         });
-
     } catch (error) {
-        console.error(
-            "Database connection failed:",
-            error.message
-        );
+        console.error("Database connection failed:", error.message);
 
         res.status(503).json({
             status: "error",
@@ -100,26 +76,17 @@ app.get("/api/db-health", async (req, res) => {
     }
 });
 
-// Authentication routes
 app.use("/api/auth", authRoutes);
-
-// Student account routes
 app.use("/api/student", profileRoutes);
+app.use("/api/student/academic-profile", academicProfileRoutes);
+app.use("/api/payments/mpesa", mpesaRoutes);
 
-// Student academic profile routes
-app.use(
-    "/api/student/academic-profile",
-    academicProfileRoutes
-);
-
-// 404 handler
 app.use((req, res) => {
     res.status(404).json({
         error: "API endpoint not found."
     });
 });
 
-// General error handler
 app.use((error, req, res, next) => {
     console.error("Server error:", error.message);
 
@@ -128,14 +95,10 @@ app.use((error, req, res, next) => {
     });
 });
 
-// Start server
 const server = app.listen(PORT, "0.0.0.0", () => {
-    console.log(
-        `EduHub Kenya API running on port ${PORT}`
-    );
+    console.log(`EduHub Kenya API running on port ${PORT}`);
 });
 
-// Graceful shutdown
 async function shutdown() {
     console.log("Shutting down EduHub Kenya API...");
 
