@@ -3,7 +3,6 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const path = require("path");
-const OpenAI = require("openai");
 const mammoth = require("mammoth");
 const pdfParse = require("pdf-parse");
 const ExcelJS = require("exceljs");
@@ -18,56 +17,52 @@ const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_FILES = 10;
 const MAX_TOTAL_TEXT = 45000;
 const PREVIEW_CHARACTERS = 6000;
-const MAX_GENERATION_ATTEMPTS = 2;
+const MAX_GENERATION_ATTEMPTS = 5;
+
+const GEMINI_MODEL =
+    process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
 
 const ALLOWED_TYPES = {
     ".pdf": ["application/pdf"],
-    ".doc": ["application/msword"],
+
     ".docx": [
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ],
+
     ".txt": ["text/plain"],
+
     ".csv": [
         "text/csv",
         "application/vnd.ms-excel",
         "text/plain",
         "application/octet-stream"
     ],
-    ".xls": [
-        "application/vnd.ms-excel",
-        "application/octet-stream"
-    ],
+
     ".xlsx": [
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "application/octet-stream"
-    ],
-    ".jpg": ["image/jpeg"],
-    ".jpeg": ["image/jpeg"],
-    ".png": ["image/png"]
+    ]
 };
 
 const upload = multer({
     storage: multer.memoryStorage(),
+
     limits: {
         fileSize: MAX_FILE_SIZE,
         files: MAX_FILES
     },
-    fileFilter: (req, file, callback) => {
-        const extension = path.extname(file.originalname).toLowerCase();
-        const allowedMimes = ALLOWED_TYPES[extension];
 
-        if (!allowedMimes) {
+    fileFilter: (req, file, callback) => {
+        const extension = path.extname(
+            file.originalname
+        ).toLowerCase();
+
+        const allowed = ALLOWED_TYPES[extension];
+
+        if (!allowed || !allowed.includes(file.mimetype)) {
             return callback(
                 new Error(
                     "Unsupported file type: " + extension
-                )
-            );
-        }
-
-        if (!allowedMimes.includes(file.mimetype)) {
-            return callback(
-                new Error(
-                    "Invalid file format for " + file.originalname
                 )
             );
         }
@@ -125,7 +120,13 @@ function createPreview(content) {
 
     return (
         text.slice(0, PREVIEW_CHARACTERS) +
-        "\n\n[Free preview ends here. The complete report is available after payment confirmation.]"
+        "\n\n[Free preview ends here. The complete report will be available after payment confirmation.]"
+    );
+}
+
+function isValidUUID(value) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        value
     );
 }
 
@@ -152,22 +153,19 @@ function verifyReportAccessToken(token, storedHash) {
         return false;
     }
 
-    const suppliedHash = Buffer.from(
+    const supplied = Buffer.from(
         hashReportAccessToken(token),
         "hex"
     );
 
-    const expectedHash = Buffer.from(
+    const expected = Buffer.from(
         storedHash,
         "hex"
     );
 
     return (
-        suppliedHash.length === expectedHash.length &&
-        crypto.timingSafeEqual(
-            suppliedHash,
-            expectedHash
-        )
+        supplied.length === expected.length &&
+        crypto.timingSafeEqual(supplied, expected)
     );
 }
 
@@ -192,15 +190,6 @@ function getOptionalUser(req) {
         };
     }
 
-    const token = authorization.substring(7).trim();
-
-    if (!token) {
-        return {
-            userId: null,
-            error: "Invalid authorization token."
-        };
-    }
-
     if (!process.env.JWT_SECRET) {
         return {
             userId: null,
@@ -210,7 +199,7 @@ function getOptionalUser(req) {
 
     try {
         const decoded = jwt.verify(
-            token,
+            authorization.substring(7).trim(),
             process.env.JWT_SECRET
         );
 
@@ -222,7 +211,6 @@ function getOptionalUser(req) {
                 null,
             error: null
         };
-
     } catch (error) {
         return {
             userId: null,
@@ -233,9 +221,6 @@ function getOptionalUser(req) {
 
 /* =========================================
    FILE TABLE COLUMN DISCOVERY
-
-   Supports common column names in the
-   existing report_request_files table.
 ========================================= */
 
 async function getFileColumnMap(pool) {
@@ -243,7 +228,7 @@ async function getFileColumnMap(pool) {
         `SELECT column_name
          FROM information_schema.columns
          WHERE table_schema = 'public'
-           AND table_name = 'report_request_files'`
+         AND table_name = 'report_request_files'`
     );
 
     const available = result.rows.map(
@@ -301,7 +286,7 @@ async function getFileColumnMap(pool) {
 
     if (missing.length) {
         throw new Error(
-            "The report_request_files table is missing required file columns: " +
+            "report_request_files is missing required columns: " +
             missing.join(", ")
         );
     }
@@ -349,9 +334,7 @@ async function saveUploadedFiles(
         INSERT INTO report_request_files (
             ${columnNames.join(", ")}
         )
-        VALUES (
-            ${placeholders.join(", ")}
-        )
+        VALUES (${placeholders.join(", ")})
     `;
 
     for (const item of files) {
@@ -367,7 +350,7 @@ async function saveUploadedFiles(
 }
 
 /* =========================================
-   LOAD SAVED REPORT FILES
+   LOAD SAVED FILES
 ========================================= */
 
 async function loadReportFiles(pool, requestId, columns) {
@@ -387,7 +370,7 @@ async function loadReportFiles(pool, requestId, columns) {
 }
 
 /* =========================================
-   EXTRACT TEXT FROM UPLOADED FILES
+   EXTRACT UPLOADED FILE CONTENT
 ========================================= */
 
 async function extractFileText(file) {
@@ -411,7 +394,7 @@ async function extractFileText(file) {
 
         if (typeof parsePdf !== "function") {
             throw new Error(
-                "PDF extraction library is not available."
+                "PDF extraction library is unavailable."
             );
         }
 
@@ -464,47 +447,104 @@ async function extractFileText(file) {
         return output.join("\n");
     }
 
-    if (extension === ".doc") {
-        throw new Error(
-            "Please convert " +
-            file.original_filename +
-            " to DOCX before uploading."
-        );
-    }
-
-    if (extension === ".xls") {
-        throw new Error(
-            "Please convert " +
-            file.original_filename +
-            " to XLSX before uploading."
-        );
-    }
-
-    if (
-        extension === ".jpg" ||
-        extension === ".jpeg" ||
-        extension === ".png"
-    ) {
-        throw new Error(
-            "Image text extraction is not available yet. " +
-            "Please provide the information in a PDF, DOCX or text file."
-        );
-    }
-
     throw new Error(
         "Cannot extract text from " +
-        file.original_filename
+        file.original_filename +
+        ". Please use PDF, DOCX, TXT, CSV or XLSX."
     );
 }
 
 /* =========================================
-   SUBMIT REPORT REQUEST
+   GEMINI AI GENERATION
+========================================= */
 
-   Guests and registered students are allowed.
+async function generateWithGemini(
+    systemInstructions,
+    userPrompt
+) {
+    if (!process.env.GEMINI_API_KEY) {
+        throw new Error(
+            "Gemini API is not configured. Add GEMINI_API_KEY in Render."
+        );
+    }
+
+    const url =
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+        encodeURIComponent(GEMINI_MODEL) +
+        ":generateContent";
+
+    const response = await fetch(url, {
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": process.env.GEMINI_API_KEY
+        },
+
+        body: JSON.stringify({
+            systemInstruction: {
+                parts: [
+                    {
+                        text: systemInstructions
+                    }
+                ]
+            },
+
+            contents: [
+                {
+                    role: "user",
+                    parts: [
+                        {
+                            text: userPrompt
+                        }
+                    ]
+                }
+            ],
+
+            generationConfig: {
+                temperature: 0.3,
+                maxOutputTokens: 7000
+            }
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        const message =
+            data.error?.message ||
+            "Gemini API returned HTTP " + response.status;
+
+        throw new Error(
+            "Gemini API error (" +
+            response.status +
+            "): " +
+            message
+        );
+    }
+
+    const generatedContent =
+        data.candidates?.[0]?.content?.parts
+            ?.map(part => part.text || "")
+            .join("\n") || "";
+
+    if (generatedContent.trim().length < 200) {
+        throw new Error(
+            "Gemini returned an incomplete report."
+        );
+    }
+
+    return generatedContent.trim();
+}
+
+/* =========================================
+   SUBMIT REPORT REQUEST
+   Guests and registered students allowed.
 ========================================= */
 
 router.post(
     "/submit",
+
     (req, res, next) => {
         uploadFiles(req, res, error => {
             if (error) {
@@ -601,14 +641,6 @@ router.post(
             });
         }
 
-        for (const file of all) {
-            if (file.size > MAX_FILE_SIZE) {
-                return res.status(400).json({
-                    error: "A file exceeds the 8 MB limit."
-                });
-            }
-        }
-
         const reportAccessToken =
             createReportAccessToken();
 
@@ -686,9 +718,9 @@ router.post(
 
             return res.status(201).json({
                 message: "Your report request and files have been saved.",
+
                 request: report,
 
-                // Frontend requires this exact property.
                 accessToken: reportAccessToken,
 
                 account_type: userId
@@ -708,7 +740,7 @@ router.post(
                     await client.query("ROLLBACK");
                 } catch (rollbackError) {
                     console.error(
-                        "Report submission rollback error:",
+                        "Report rollback error:",
                         rollbackError.message
                     );
                 }
@@ -744,19 +776,15 @@ router.post("/:id/generate", async (req, res) => {
         });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
+    if (!process.env.GEMINI_API_KEY) {
         return res.status(503).json({
-            error: "AI service is not configured."
+            error: "Gemini AI service is not configured."
         });
     }
 
     const requestId = req.params.id;
 
-    if (
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-            requestId
-        )
-    ) {
+    if (!isValidUUID(requestId)) {
         return res.status(400).json({
             error: "Invalid report request ID."
         });
@@ -778,11 +806,6 @@ router.post("/:id/generate", async (req, res) => {
     let generationStarted = false;
 
     try {
-        /*
-         * Lock the report row to prevent two simultaneous
-         * requests from generating the same report.
-         */
-
         client = await pool.connect();
 
         await client.query("BEGIN");
@@ -812,17 +835,12 @@ router.post("/:id/generate", async (req, res) => {
             )
         ) {
             await client.query("ROLLBACK");
-
-            return res.status(403).json({
+return res.status(403).json({
                 error: "Invalid report access token."
             });
         }
 
-        /*
-         * If already generated, return the existing preview.
-         * Do not spend another AI generation attempt.
-         */
-if (
+        if (
             report.status === "generated" ||
             report.status === "awaiting_payment" ||
             report.status === "paid" ||
@@ -834,12 +852,13 @@ if (
                 message: "Your report has already been generated.",
                 request_id: requestId,
                 status: report.status,
-                preview: report.preview_content,
+               preview: report.preview_content,
                 preview_content: report.preview_content,
                 payment_required: true
             });
-}
-       if (report.status === "processing") {
+        }
+
+        if (report.status === "processing") {
             await client.query("ROLLBACK");
 
             return res.status(409).json({
@@ -850,11 +869,11 @@ if (
         const attempts = Number(
             report.generation_attempts || 0
         );
-
-        if (attempts >= MAX_GENERATION_ATTEMPTS) {
+       if (attempts >= MAX_GENERATION_ATTEMPTS) {
             await client.query("ROLLBACK");
-           return res.status(429).json({
-                error: "You have reached the maximum number of generation attempts for this report."
+
+            return res.status(429).json({
+                error: "Maximum generation attempts reached for this report."
             });
         }
 
@@ -872,7 +891,7 @@ if (
             `UPDATE report_requests
              SET status = 'processing',
                  generation_attempts =
-                     COALESCE(generation_attempts, 0) + 1,
+                    COALESCE(generation_attempts, 0) + 1,
                  updated_at = NOW()
              WHERE id = $1`,
             [requestId]
@@ -882,22 +901,16 @@ if (
 
         generationStarted = true;
 
-        /*
-         * Release the row lock before the slower AI operation.
-         */
-
         client.release();
         client = null;
 
-        /* =========================================
-           LOAD ORIGINAL UPLOADED FILES
-        ========================================= */
+        /* LOAD ORIGINAL FILES */
 
         const fileColumns =
             await getFileColumnMap(pool);
 
         const savedFiles = await loadReportFiles(
-            pool,
+           pool,
             requestId,
             fileColumns
         );
@@ -910,7 +923,7 @@ if (
             if (extracted.trim()) {
                 extractedParts.push(
                     "\n\nFILE: " +
-                   file.original_filename +
+                    file.original_filename +
                     "\n" +
                     extracted
                 );
@@ -923,15 +936,13 @@ if (
                 break;
             }
         }
-
-        const sourceMaterial = extractedParts
+       const sourceMaterial = extractedParts
             .join("\n")
             .slice(0, MAX_TOTAL_TEXT);
 
-        /* =========================================
-           PREPARE AI INSTRUCTIONS
-        ========================================= */
-       const reportInformation = `
+        /* PREPARE REPORT INFORMATION */
+
+        const reportInformation = `
 STUDENT DETAILS
 
 Full name: ${report.full_name}
@@ -952,95 +963,65 @@ ADDITIONAL INFORMATION
 
 ${report.additional_information || "None provided"}
 
-UPLOADED REFERENCE AND DATA MATERIALS
+            UPLOADED REFERENCE AND DATA MATERIALS
 
 ${sourceMaterial || "No readable uploaded text was provided."}
 `;
 
-       const systemInstructions = `
+        const systemInstructions = `
 You are an academic report writing assistant for EduHub Kenya.
 
-Your task is to prepare a detailed, well-organised academic report
-using the student's instructions and supplied source materials.
+Prepare a detailed, well-organised academic report using the student's
+instructions and supplied source materials.
 
 STRICT REQUIREMENTS:
 
 1. Never invent experimental results, measurements, observations,
    survey responses, dates, references or institutional facts.
 
-2. If required information is missing, clearly identify it with
+2. If information is missing, clearly identify it with
    [INFORMATION REQUIRED] instead of fabricating it.
 
-3. Use uploaded reference materials and experimental data
-   wherever relevant.
-
-4. Do not claim that an experiment was performed if no evidence
-   of its performance was supplied.
+3. Use uploaded reference materials and experimental data wherever relevant.
+4. Never claim an experiment was performed without supplied evidence.
 
 5. Explain calculations clearly and show formulas where relevant.
-6. Use appropriate academic language and a logical report structure.
 
-7. Include a title page section, abstract or executive summary
-   where appropriate, introduction, objectives, methodology,
-   results, discussion, conclusion and recommendations where
-   suitable for the report type.
+6. Use appropriate academic language and logical report structure.
 
-8. Include tables only where supported by the supplied data.
+7. Include relevant sections such as:
+   title page, abstract, introduction, objectives, methodology,
+   results, discussion, conclusion and recommendations.
+
+8. Include tables only where supported by supplied data.
 
 9. Do not fabricate citations or bibliographic sources.
    Identify references that need verification.
 
-10. Make the report detailed and useful, not merely an outline.
-
+10. Produce detailed and useful academic content, not merely an outline.
 11. Respect the student's specific report requirements.
 
-12. Return the report content only, with clear headings.
+12. Return report content only, with clear headings.
 `;
-       /* =========================================
-           CALL OPENAI
-        ========================================= */
 
-        const openai = new OpenAI({
-            apiKey: process.env.OPENAI_API_KEY
-        });
+        /* CALL GOOGLE GEMINI */
 
-        const response = await openai.responses.create({
-            model:
-                process.env.OPENAI_MODEL ||
-                "gpt-4.1-mini",
+        const generatedContent = await generateWithGemini(
+            systemInstructions,
+            reportInformation
+        );
 
-            instructions: systemInstructions,
-
-            input: reportInformation,
-
-            max_output_tokens: 7000
-        });
-
-        const generatedContent =
-            response.output_text || "";
-       
-if (generatedContent.trim().length < 200) {
-            throw new Error(
-                "The AI returned an incomplete report."
-            );
-        }
-
-        /* =========================================
-           CREATE FREE PREVIEW
-        ========================================= */
+        /* CREATE FREE PREVIEW */
 
         const preview = createPreview(
             generatedContent
         );
-
-        const wordCount = generatedContent
+       const wordCount = generatedContent
             .trim()
             .split(/\s+/)
             .length;
-       
-/* =========================================
-           SAVE GENERATED REPORT
-        ========================================= */
+
+        /* SAVE GENERATED REPORT */
 
         const saveResult = await pool.query(
             `UPDATE report_requests
@@ -1056,23 +1037,21 @@ if (generatedContent.trim().length < 200) {
                 preview,
                 requestId
             ]
-        );
-       if (!saveResult.rows.length) {
+        );if (!saveResult.rows.length) {
             throw new Error(
-                "The generated report could not be saved."
+                "Generated report could not be saved."
             );
         }
 
-        /* =========================================
-           RETURN FREE PREVIEW
-        ========================================= */
-
         return res.json({
             message: "Your academic report has been generated.",
+
             request_id: requestId,
+
             status: "generated",
 
-            preview: preview,
+            preview,
+
             preview_content: preview,
 
             word_count: wordCount,
@@ -1080,12 +1059,11 @@ if (generatedContent.trim().length < 200) {
             payment_required: true,
 
             next_step:
-               "Your free preview is ready. Final page count, pricing, M-Pesa payment and complete PDF download will be connected next."
+                "Your free preview is ready. Final page count, pricing, M-Pesa payment and complete PDF download will be connected next."
         });
-
-    } catch (error) {
+       } catch (error) {
         console.error(
-            "AI report generation error:",
+            "Gemini report generation error:",
             error.message
         );
 
@@ -1099,17 +1077,16 @@ if (generatedContent.trim().length < 200) {
                        AND status = 'processing'`,
                     [requestId]
                 );
-               } catch (resetError) {
+            } catch (resetError) {
                 console.error(
                     "Could not reset report status:",
                     resetError.message
                 );
             }
         }
-
-        return res.status(500).json({
+       return res.status(500).json({
             error:
-                "Unable to generate your report. Please try again if attempts remain."
+                "Unable to generate your report. Please check the AI service and try again if attempts remain."
         });
 
     } finally {
@@ -1122,6 +1099,7 @@ if (generatedContent.trim().length < 200) {
 /* =========================================
    CHECK REPORT STATUS
 ========================================= */
+
 router.get("/:id/status", async (req, res) => {
     const pool = getPool(req);
 
@@ -1130,8 +1108,14 @@ router.get("/:id/status", async (req, res) => {
             error: "Database is currently unavailable."
         });
     }
+   const requestId = req.params.id;
 
-    const requestId = req.params.id;
+    if (!isValidUUID(requestId)) {
+        return res.status(400).json({
+            error: "Invalid report request ID."
+        });
+    }
+
     const accessToken =
         req.headers["x-report-access-token"];
 
@@ -1146,8 +1130,8 @@ router.get("/:id/status", async (req, res) => {
 
     try {
         const result = await pool.query(
-            `SELECT
-            id,
+           `SELECT
+                id,
                 status,
                 preview_content,
                 page_count,
@@ -1171,9 +1155,9 @@ router.get("/:id/status", async (req, res) => {
         if (
             !verifyReportAccessToken(
                 accessToken,
-                report.access_token_hash
+               report.access_token_hash
             )
-           ) {
+        ) {
             return res.status(403).json({
                 error: "Invalid report access token."
             });
@@ -1193,11 +1177,14 @@ router.get("/:id/status", async (req, res) => {
         console.error(
             "Report status error:",
             error.message
-        );
-       return res.status(500).json({
+           );
+
+        return res.status(500).json({
             error: "Unable to retrieve report status."
         });
     }
 });
 
 module.exports = router;
+
+           
