@@ -15,8 +15,19 @@ const PORT = process.env.PORT || 10000;
 
 app.use(cors({
     origin: ["https://chachaevanx.github.io"],
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
+    methods: [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS"
+    ],
+    allowedHeaders: [
+        "Content-Type",
+        "Authorization",
+        "X-Report-Access-Token"
+    ]
 }));
 
 app.use(express.json({ limit: "10mb" }));
@@ -68,7 +79,10 @@ app.get("/api/db-health", async (req, res) => {
             server_time: result.rows[0].server_time
         });
     } catch (error) {
-        console.error("Database connection failed:", error.message);
+        console.error(
+            "Database connection failed:",
+            error.message
+        );
 
         res.status(503).json({
             status: "error",
@@ -79,7 +93,10 @@ app.get("/api/db-health", async (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/student", profileRoutes);
-app.use("/api/student/academic-profile", academicProfileRoutes);
+app.use(
+    "/api/student/academic-profile",
+    academicProfileRoutes
+);
 app.use("/api/payments/mpesa", mpesaRoutes);
 app.use("/api/reports", reportsRoutes);
 
@@ -98,7 +115,9 @@ app.use((error, req, res, next) => {
 });
 
 const server = app.listen(PORT, "0.0.0.0", () => {
-    console.log(`EduHub Kenya API running on port ${PORT}`);
+    console.log(
+        `EduHub Kenya API running on port ${PORT}`
+    );
 });
 
 async function shutdown() {
@@ -115,3 +134,4 @@ async function shutdown() {
 
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
+        
