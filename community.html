@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Student Community | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263548}
+header{background:#123b70;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none}
+.logo{font-size:21px;font-weight:bold}
+.container{max-width:1050px;margin:auto;padding:23px 15px}
+.hero{background:linear-gradient(120deg,#123b70,#1976b9);color:white;padding:27px 22px;border-radius:12px;margin-bottom:22px}
+.hero h1{font-size:25px;margin-bottom:9px}
+.hero p{font-size:14px;line-height:1.6}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:18px}
+.panel,.post,.side-card{background:white;padding:19px;border-radius:11px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.04)}
+h2{font-size:18px;color:#123b70;margin-bottom:14px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:7px;font-size:14px;margin-bottom:12px;font-family:Arial}
+textarea{min-height:100px;resize:vertical}
+button{background:#1769aa;color:white;border:0;padding:10px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+button:hover{background:#0e4f86}
+.post-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+.post h3{font-size:16px;color:#123b70;margin-bottom:8px}
+.post p{font-size:14px;line-height:1.6;color:#526174;white-space:pre-wrap}
+.meta{font-size:11px;color:#8995a5}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.actions button{background:#eaf2fb;color:#1769aa}
+.actions button:hover{background:#d8e8fa}
+.comments{border-top:1px solid #e7edf4;margin-top:14px;padding-top:13px}
+.comment{background:#f4f7fb;padding:9px;border-radius:6px;margin:7px 0;font-size:13px;line-height:1.5}
+.comment-form{display:flex;gap:7px;margin-top:10px}
+.comment-form input{margin:0;min-width:0}
+.comment-form button{flex-shrink:0}
+.poll-option{display:block;background:#f1f5fa;padding:10px;border-radius:6px;margin:8px 0;font-size:13px}
+.poll-option input{width:auto;margin:0 7px 0 0}
+.poll-option button{float:right;padding:5px 9px}
+.side-card h3{font-size:15px;color:#123b70;margin-bottom:10px}
+.side-card p{font-size:13px;color:#64748b;line-height:1.6;margin-bottom:12px}
+.empty{text-align:center;color:#64748b;padding:18px;font-size:13px}
+.note{font-size:12px;color:#64748b;line-height:1.6;margin-top:12px}
+footer{background:#0d2d52;color:white;text-align:center;padding:18px;margin-top:30px;font-size:13px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.hero h1{font-size:21px}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">EduHub Kenya</div>
+    <a href="student-dashboard.html">← Dashboard</a>
+</header>
+
+<main class="container">
+
+<section class="hero">
+    <h1>EduHub Student Community</h1>
+    <p>Connect with students across Kenya. Share knowledge, discuss academic challenges, exchange ideas and collaborate.</p>
+</section>
+
+<div class="layout">
+
+<div>
+
+<section class="panel">
+    <h2>Create a Community Post</h2>
+
+    <form id="postForm">
+        <input id="postName" type="text" placeholder="Your display name" required maxlength="60">
+
+        <select id="postCategory" required>
+            <option value="">Choose a discussion category</option>
+            <option>Academic Discussion</option>
+            <option>Engineering and Technology</option>
+            <option>Research and Projects</option>
+            <option>Career Opportunities</option>
+            <option>Student Life</option>
+            <option>General Discussion</option>
+        </select>
+
+        <textarea id="postContent" placeholder="What would you like to share with other students?" required maxlength="3000"></textarea>
+
+        <button type="submit">Publish Post</button>
+    </form>
+
+    <p class="note">Community publishing will require an authenticated student account when the backend is connected.</p>
+</section>
+
+<section class="panel">
+    <h2>Community Polls</h2>
+
+    <form id="pollForm">
+        <input id="pollQuestion" type="text" placeholder="Enter your poll question" required maxlength="250">
+
+        <input class="poll-choice" type="text" placeholder="Option 1" required maxlength="100">
+        <input class="poll-choice" type="text" placeholder="Option 2" required maxlength="100">
+
+        <button type="button" onclick="addPollOption()">+ Add Option</button>
+        <button type="submit">Create Poll</button>
+    </form>
+
+    <p class="note">Poll voting and results will be stored permanently after backend integration.</p>
+</section>
+
+<h2 style="margin:24px 0 14px">Community Feed</h2>
+
+<div id="feed">
+    <p class="empty">No community posts yet. Be the first to start a discussion!</p>
+</div>
+
+</div>
+
+<aside>
+
+<section class="side-card">
+    <h3>Community Guidelines</h3>
+    <p>Respect other students and their opinions.</p>
+    <p>Share accurate and helpful information.</p>
+    <p>Avoid harassment, discrimination and abusive language.</p>
+    <p>Do not publish private information belonging to others.</p>
+    <p>Respect copyright when sharing academic materials.</p>
+</section>
+
+<section class="side-card">
+    <h3>Academic Collaboration</h3>
+    <p>Find students with similar interests and work together on academic projects and research.</p>
+    <button onclick="alert('Collaboration matching will be activated after backend integration.')">Find Collaborators</button>
+</section>
+
+<section class="side-card">
+    <h3>Private Messages</h3>
+    <p>Communicate directly with other registered EduHub students.</p>
+    <button onclick="alert('Private messaging will be available after secure account and messaging integration.')">Open Messages</button>
+</section>
+
+<section class="side-card">
+    <h3>Report a Problem</h3>
+    <p>Report inappropriate content or community behaviour.</p>
+    <button onclick="alert('Community reporting will be connected to the moderation system.')">Report Content</button>
+</section>
+
+</aside>
+
+</div>
+</main>
+
+<footer>
+    © <span id="year"></span> EduHub Kenya. All Rights Reserved.
+    <br><br>
+    Support: <a href="https://wa.me/254799446312" style="color:white">WhatsApp 0799446312</a>
+</footer>
+
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+
+const feed=document.getElementById("feed");
+
+function addPollOption(){
+    const choices=document.querySelectorAll(".poll-choice");
+
+    if(choices.length>=6){
+        alert("A poll can have a maximum of six options.");
+        return;
+    }
+
+    const input=document.createElement("input");
+    input.type="text";
+    input.className="poll-choice";
+    input.placeholder="Option "+(choices.length+1);
+    input.maxLength=100;
+    input.required=true;
+
+    document.getElementById("pollForm").insertBefore(
+        input,
+        document.querySelector("#pollForm button")
+    );
+}
+
+document.getElementById("postForm").addEventListener("submit",function(e){
+    e.preventDefault();
+
+    const name=document.getElementById("postName").value.trim();
+    const category=document.getElementById("postCategory").value;
+    const content=document.getElementById("postContent").value.trim();
+
+    if(!name||!category||!content)return;
+
+    const empty=feed.querySelector(".empty");
+    if(empty)empty.remove();
+
+    const article=document.createElement("article");
+    article.className="post";
+
+    const heading=document.createElement("h3");
+    heading.textContent=name;
+
+    const meta=document.createElement("div");
+    meta.className="meta";
+    meta.textContent=category+" • Just now";
+
+    const text=document.createElement("p");
+    text.style.marginTop="12px";
+    text.textContent=content;
+
+    const actions=document.createElement("div");
+    actions.className="actions";
+
+    const like=document.createElement("button");
+    like.textContent="♡ Like (0)";
+    let likes=0;
+
+    like.onclick=function(){
+        likes++;
+        like.textContent="♥ Like ("+likes+")";
+    };
+
+    const commentButton=document.createElement("button");
+    commentButton.textContent="Comment";
+
+    const comments=document.createElement("div");
+    comments.className="comments";
+    comments.style.display="none";
+
+    commentButton.onclick=function(){
+        comments.style.display=comments.style.display==="none"?"block":"none";
+    };
+
+    const commentForm=document.createElement("form");
+    commentForm.className="comment-form";
+
+    const commentInput=document.createElement("input");
+    commentInput.placeholder="Write a comment...";
+    commentInput.required=true;
+    commentInput.maxLength=1000;
+
+    const send=document.createElement("button");
+    send.textContent="Send";
+
+    commentForm.append(commentInput,send);
+
+    commentForm.onsubmit=function(event){
+        event.preventDefault();
+
+        const comment=document.createElement("div");
+        comment.className="comment";
+
+        const commentName=document.createElement("strong");
+        commentName.textContent=name+": ";
+
+        const commentText=document.createElement("span");
+        commentText.textContent=commentInput.value.trim();
+
+        comment.append(commentName,commentText);
+        comments.insertBefore(comment,commentForm);
+        commentInput.value="";
+    };
+
+    actions.append(like,commentButton);
+    comments.appendChild(commentForm);
+    article.append(heading,meta,text,actions,comments);
+
+    feed.prepend(article);
+    this.reset();
+});
+
+document.getElementById("pollForm").addEventListener("submit",function(e){
+    e.preventDefault();
+
+    const question=document.getElementById("pollQuestion").value.trim();
+    const options=[...document.querySelectorAll(".poll-choice")]
+        .map(input=>input.value.trim())
+        .filter(Boolean);
+
+    if(!question||options.length<2){
+        alert("Enter a question and at least two options.");
+        return;
+    }
+
+    if(new Set(options.map(x=>x.toLowerCase())).size!==options.length){
+        alert("Please use different poll options.");
+        return;
+    }
+
+    const poll=document.createElement("article");
+    poll.className="post";
+
+    const heading=document.createElement("h3");
+    heading.textContent="Community Poll";
+
+    const questionText=document.createElement("p");
+    questionText.textContent=question;
+
+    poll.append(heading,questionText);
+
+    let voted=false;
+
+    options.forEach(option=>{
+        const label=document.createElement("label");
+        label.className="poll-option";
+
+        const radio=document.createElement("input");
+        radio.type="radio";
+        radio.name="poll-"+Date.now();
+        radio.value=option;
+
+        const text=document.createTextNode(option);
+        label.append(radio,text);
+        poll.appendChild(label);
+    });
+
+    const vote=document.createElement("button");
+    vote.textContent="Submit Vote";
+
+    vote.onclick=function(){
+        if(voted){
+            alert("You have already voted in this preview poll.");
+            return;
+        }
+
+        const selected=poll.querySelector("input:checked");
+
+        if(!selected){
+            alert("Please select an option.");
+            return;
+        }
+
+        voted=true;
+        vote.disabled=true;
+        vote.textContent="Vote Submitted";
+        alert("Your vote has been recorded in this temporary page preview.");
+    };
+
+    poll.appendChild(vote);
+    feed.prepend(poll);
+    this.reset();
+
+    document.querySelectorAll(".poll-choice").forEach((input,index)=>{
+        if(index>1)input.remove();
+    });
+});
+</script>
+
+</body>
+</html>
