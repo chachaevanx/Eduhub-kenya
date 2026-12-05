@@ -9,6 +9,7 @@ const profileRoutes = require("./profile");
 const academicProfileRoutes = require("./academic-profile");
 const mpesaRoutes = require("./mpesa");
 const reportsRoutes = require("./reports");
+const reportPdfRoutes = require("./report-pdf");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -93,12 +94,19 @@ app.get("/api/db-health", async (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/student", profileRoutes);
+
 app.use(
     "/api/student/academic-profile",
     academicProfileRoutes
 );
+
 app.use("/api/payments/mpesa", mpesaRoutes);
+
+// Existing AI report routes
 app.use("/api/reports", reportsRoutes);
+
+// New PDF preparation and secure download routes
+app.use("/api/reports", reportPdfRoutes);
 
 app.use((req, res) => {
     res.status(404).json({
@@ -134,4 +142,3 @@ async function shutdown() {
 
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
-        
