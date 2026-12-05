@@ -3,22 +3,21 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
+
 const authRoutes = require("./auth");
+const profileRoutes = require("./profile");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
 
 app.use(cors({
-  origin: [
-    "https://chachaevanx.github.io"
-  ],
+  origin: ["https://chachaevanx.github.io"],
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 app.use(express.json({ limit: "10mb" }));
 
-// Neon PostgreSQL connection
 const pool = process.env.DATABASE_URL
   ? new Pool({
       connectionString: process.env.DATABASE_URL,
@@ -29,10 +28,8 @@ const pool = process.env.DATABASE_URL
     })
   : null;
 
-// Make database pool available to routes
 app.locals.pool = pool;
 
-// Main API route
 app.get("/", (req, res) => {
   res.json({
     service: "EduHub Kenya API",
@@ -41,7 +38,6 @@ app.get("/", (req, res) => {
   });
 });
 
-// API health check
 app.get("/api/health", (req, res) => {
   res.json({
     service: "EduHub Kenya API",
@@ -50,7 +46,6 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Database health check
 app.get("/api/db-health", async (req, res) => {
   if (!pool) {
     return res.status(503).json({
@@ -61,9 +56,8 @@ app.get("/api/db-health", async (req, res) => {
 
   try {
     const result = await pool.query(
-      `SELECT
-        NOW() AS server_time,
-        current_database() AS database`
+      `SELECT NOW() AS server_time,
+              current_database() AS database`
     );
 
     res.json({
@@ -71,7 +65,6 @@ app.get("/api/db-health", async (req, res) => {
       database: result.rows[0].database,
       server_time: result.rows[0].server_time
     });
-
   } catch (error) {
     console.error("Database connection failed:", error.message);
 
@@ -82,17 +75,15 @@ app.get("/api/db-health", async (req, res) => {
   }
 });
 
-// Student authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/student", profileRoutes);
 
-// Unknown routes
 app.use((req, res) => {
   res.status(404).json({
     error: "API endpoint not found."
   });
 });
 
-// General error handler
 app.use((error, req, res, next) => {
   console.error("Server error:", error.message);
 
@@ -101,12 +92,10 @@ app.use((error, req, res, next) => {
   });
 });
 
-// Start server
 const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`EduHub Kenya API running on port ${PORT}`);
 });
 
-// Graceful shutdown
 async function shutdown() {
   console.log("Shutting down EduHub Kenya API...");
 
@@ -121,3 +110,4 @@ async function shutdown() {
 
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
+        
