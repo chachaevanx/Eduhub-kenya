@@ -26,6 +26,10 @@ button:disabled{background:#78988a;cursor:not-allowed}
 #result{display:none;margin-top:20px;padding:16px;border-radius:8px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line}
 .success{background:#edf8f1}
 .error{background:#fff0f0;color:#8b1e1e}
+.preview-box{display:none;margin-top:20px;padding:18px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+.preview-box h2{margin-top:0}
+#previewContent{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:14px}
+.preview-note{background:#fff7e6;padding:12px;border-radius:8px;font-size:13px;line-height:1.5}
 .back{display:inline-block;margin-top:18px;color:#0756a0;text-decoration:none}
 footer{text-align:center;padding:22px;color:#64748b}
 </style>
@@ -46,7 +50,8 @@ footer{text-align:center;padding:22px;color:#64748b}
 <p class="note">
 Enter your academic details and upload your reference materials
 and experimental data. You do not need an EduHub account.
-Your request and uploaded files will be saved for processing.
+Your request will be submitted for AI report generation.
+You will receive a free preview before payment is requested.
 </p>
 
 <form id="reportForm" enctype="multipart/form-data">
@@ -83,23 +88,13 @@ Your request and uploaded files will be saved for processing.
 placeholder="Describe your report requirements, objectives, structure and expected content."></textarea>
 
 <label>Upload Manual / Reference Documents</label>
-<input
-    type="file"
-    name="references"
-    id="references"
-    multiple
-    accept=".pdf,.doc,.docx,.txt"
->
+<input type="file" name="references" id="references" multiple
+accept=".pdf,.doc,.docx,.txt">
 <div id="referenceList" class="file-list"></div>
 
 <label>Upload Experimental Data</label>
-<input
-    type="file"
-    name="dataFiles"
-    id="dataFiles"
-    multiple
-    accept=".csv,.xlsx,.xls,.pdf,.docx,.jpg,.jpeg,.png"
->
+<input type="file" name="dataFiles" id="dataFiles" multiple
+accept=".csv,.xlsx,.xls,.pdf,.docx,.jpg,.jpeg,.png">
 <div id="dataList" class="file-list"></div>
 
 <p class="small-note">
@@ -112,12 +107,25 @@ Each file must be 8 MB or smaller.
 placeholder="Enter any other information relevant to your report."></textarea>
 
 <button type="submit" id="submitButton">
-Submit Report Request
+Submit and Generate Report
 </button>
 
 </form>
 
 <div id="result" aria-live="polite"></div>
+
+<section id="previewBox" class="preview-box">
+<h2>Your Free Report Preview</h2>
+
+<p class="preview-note">
+This is a preview of your generated report. The complete PDF
+will only be available after successful payment confirmation.
+</p>
+
+<div id="reportDetails"></div>
+<hr>
+<div id="previewContent"></div>
+</section>
 
 <a class="back" href="index.html">← Back to EduHub Homepage</a>
 
@@ -136,7 +144,11 @@ const submitButton = document.getElementById("submitButton");
 const referencesInput = document.getElementById("references");
 const dataInput = document.getElementById("dataFiles");
 
-function getToken(){
+const previewBox = document.getElementById("previewBox");
+const previewContent = document.getElementById("previewContent");
+const reportDetails = document.getElementById("reportDetails");
+
+function getStudentToken(){
     return localStorage.getItem("eduhub_token") ||
            sessionStorage.getItem("eduhub_token") ||
            localStorage.getItem("token") ||
@@ -152,7 +164,7 @@ function showMessage(message,type){
     result.scrollIntoView({behavior:"smooth"});
 }
 
-function showFiles(input, container){
+function showFiles(input,container){
     const files = Array.from(input.files || []);
 
     if(files.length === 0){
@@ -160,11 +172,11 @@ function showFiles(input, container){
         return;
     }
 
-    container.textContent = files
-        .map(file => file.name + " (" +
-            (file.size / (1024 * 1024)).toFixed(2) +
-            " MB)")
-        .join("\n");
+    container.textContent = files.map(file =>
+        file.name + " (" +
+        (file.size / (1024 * 1024)).toFixed(2) +
+        " MB)"
+    ).join("\n");
 }
 
 referencesInput.addEventListener("change",function(){
@@ -174,6 +186,78 @@ referencesInput.addEventListener("change",function(){
 dataInput.addEventListener("change",function(){
     showFiles(dataInput,document.getElementById("dataList"));
 });
+
+async function generateReport(reportId,accessToken){
+
+    const response = await fetch(
+        API_URL + "/api/reports/" +
+        encodeURIComponent(reportId) + "/generate",
+        {
+            method:"POST",
+            headers:{
+                "X-Report-Access-Token":accessToken
+            }
+        }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok){
+        throw new Error(
+            data.error || "AI report generation failed."
+        );
+    }
+
+    return data;
+}
+
+function displayPreview(data,request){
+
+    const preview =
+        data.preview_content ||
+        data.preview ||
+        data.generated_content ||
+        data.content ||
+        "";
+
+    if(!preview){
+        throw new Error(
+            "The AI endpoint responded, but no preview content was returned. Please check the backend response."
+        );
+    }
+
+    previewContent.textContent = preview;
+
+    const pageCount =
+        data.page_count ??
+        data.pageCount ??
+        request.page_count;
+
+    const amount =
+        data.amount_kes ??
+        data.amount ??
+        request.amount_kes;
+
+    let details = "";
+
+    details += "Report ID: " + request.id + "\n";
+
+    if(pageCount !== undefined && pageCount !== null){
+        details += "Estimated/final pages: " + pageCount + "\n";
+    }
+
+    if(amount !== undefined && amount !== null){
+        details += "Report price: KSh " + amount + "\n";
+    }
+
+    details += "Generation status: " +
+        (data.status || request.status || "Generated");
+
+    reportDetails.textContent = details;
+
+    previewBox.style.display = "block";
+    previewBox.scrollIntoView({behavior:"smooth"});
+}
 
 form.addEventListener("submit",async function(event){
 
@@ -187,12 +271,18 @@ form.addEventListener("submit",async function(event){
     const dataFiles = Array.from(dataInput.files);
 
     if(referenceFiles.length > 5){
-        showMessage("You can upload a maximum of 5 reference documents.","error");
+        showMessage(
+            "You can upload a maximum of 5 reference documents.",
+            "error"
+        );
         return;
     }
 
     if(dataFiles.length > 5){
-        showMessage("You can upload a maximum of 5 experimental data files.","error");
+        showMessage(
+            "You can upload a maximum of 5 experimental data files.",
+            "error"
+        );
         return;
     }
 
@@ -210,23 +300,24 @@ form.addEventListener("submit",async function(event){
     }
 
     const formData = new FormData(form);
-
     const headers = {};
 
-    // Login is optional.
-    const token = getToken();
+    const studentToken = getStudentToken();
 
-    if(token){
-        headers.Authorization = "Bearer " + token;
+    if(studentToken){
+        headers.Authorization = "Bearer " + studentToken;
     }
 
     submitButton.disabled = true;
-    submitButton.textContent = "Uploading and saving...";
+    submitButton.textContent = "Uploading report materials...";
     result.style.display = "none";
+    previewBox.style.display = "none";
 
     try{
 
-        const response = await fetch(
+        // STEP 1: Submit the report and files.
+
+        const submitResponse = await fetch(
             API_URL + "/api/reports/submit",
             {
                 method:"POST",
@@ -235,32 +326,79 @@ form.addEventListener("submit",async function(event){
             }
         );
 
-        const responseData = await response.json();
+        const submitData = await submitResponse.json();
 
-        if(!response.ok){
+        if(!submitResponse.ok){
             throw new Error(
-                responseData.error ||
+                submitData.error ||
                 "Unable to submit your report request."
             );
         }
 
-        const uploaded = responseData.uploaded_files || {};
+        const request = submitData.request;
+
+        if(!request || !request.id){
+            throw new Error(
+                "The backend did not return a valid report request ID."
+            );
+        }
+
+        const accessToken =
+            submitData.accessToken ||
+            submitData.access_token;
+
+        if(!accessToken){
+            throw new Error(
+                "Your report was saved, but the secure generation token was not returned. Contact support and provide request ID: " +
+                request.id
+            );
+        }
+
+        // Keep the private access token in this browser session.
+
+        sessionStorage.setItem(
+            "eduhub_report_access_" + request.id,
+            accessToken
+        );
+
+        const uploaded = submitData.uploaded_files || {};
 
         showMessage(
-            "Your report request and files have been saved successfully.\n\n" +
-            "Request ID: " + responseData.request.id + "\n" +
-            "Report Title: " + responseData.request.report_title + "\n" +
-            "Status: " + responseData.request.status + "\n\n" +
-            "Reference documents uploaded: " +
-            (uploaded.references || 0) + "\n" +
-            "Data files uploaded: " +
-            (uploaded.data_files || 0) + "\n" +
-            "Total files uploaded: " +
-            (uploaded.total || 0) + "\n\n" +
-            "AI report generation, free preview, M-Pesa payment " +
-            "and PDF download are the remaining steps.",
+            "Your report request has been saved successfully.\n\n" +
+            "Request ID: " + request.id + "\n" +
+            "Reference documents: " + (uploaded.references || 0) + "\n" +
+            "Data files: " + (uploaded.data_files || 0) + "\n\n" +
+            "Your materials are being prepared for AI analysis...",
             "success"
         );
+
+        // STEP 2: Generate the report.
+
+        submitButton.textContent = "AI is generating your report...";
+
+        showMessage(
+            "Your report has been saved.\n\n" +
+            "Request ID: " + request.id +
+            "\n\nAI is now analysing your instructions and uploaded materials. Please wait.",
+            "success"
+        );
+
+        const generationData = await generateReport(
+            request.id,
+            accessToken
+        );
+
+        // STEP 3: Display the free preview.
+
+        displayPreview(generationData,request);
+
+        showMessage(
+            "Your AI report has been generated successfully.\n\n" +
+            "Your free preview is displayed below. The full PDF remains locked until payment is confirmed.",
+            "success"
+        );
+
+        // Clear the form only after successful generation.
 
         form.reset();
 
@@ -269,12 +407,16 @@ form.addEventListener("submit",async function(event){
 
     }catch(error){
 
-        showMessage(error.message,"error");
+        showMessage(
+            error.message +
+            "\n\nIf your report was already submitted, keep the request ID shown above. Do not repeatedly submit the same report.",
+            "error"
+        );
 
     }finally{
 
         submitButton.disabled = false;
-        submitButton.textContent = "Submit Report Request";
+        submitButton.textContent = "Submit and Generate Report";
 
     }
 
