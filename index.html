@@ -1,11 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123b70">
-<title>AI Report Generator | EduHub Kenya</title>
+
+<title>EduHub Kenya | Learn, Connect, Grow</title>
+
+<meta name="description" content="EduHub Kenya is a nationwide academic learning, AI assistance, student resources and skills development platform.">
+
+<link rel="stylesheet" href="assets/css/styles.css">
 
 <style>
 :root {
@@ -13,239 +17,487 @@
     --secondary: #1769aa;
     --accent: #21a6a1;
     --light: #f4f7fb;
+    --white: #ffffff;
+    --dark: #172b4d;
     --text: #53647b;
     --border: #e1e8f0;
-    --white: #ffffff;
-    --success: #16845b;
+    --shadow: 0 8px 28px rgba(20,48,80,.09);
+    --radius: 14px;
 }
 
 * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
 }
 
 body {
+    margin: 0;
     font-family: Arial, sans-serif;
+    color: var(--dark);
     background: var(--light);
-    color: #172b4d;
     line-height: 1.6;
 }
 
-header {
-    background: var(--primary);
-    color: white;
-    padding: 18px 6%;
+a {
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.site-header {
+    background: var(--white);
+    padding: 14px 6%;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.brand {
+    color: var(--primary);
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.brand span {
+    color: var(--accent);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-links a:hover {
+    color: var(--secondary);
+}
+
+.header-actions {
+    display: flex;
+    gap: 9px;
+}
+
+.btn {
+    display: inline-block;
+    border: 0;
+    padding: 12px 19px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    text-align: center;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-secondary {
+    background: var(--accent);
+    color: white;
+}
+
+.btn-outline {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    background: transparent;
+}
+
+.btn:hover {
+    opacity: .88;
+    transform: translateY(-1px);
+}
+
+.menu-toggle {
+    display: none;
+    background: var(--primary);
+    color: white;
+    border: 0;
+    padding: 9px 13px;
+    border-radius: 7px;
+    font-size: 20px;
+}
+
+.container {
+    width: min(1120px, 92%);
+    margin: auto;
+}
+
+.page-section {
+    display: none;
+    min-height: 70vh;
+}
+
+.page-section.active {
+    display: block;
+}
+
+.hero {
+    background: linear-gradient(120deg, #09294f, #1769aa);
+    color: white;
+    padding: 75px 7%;
+    border-radius: 0 0 25px 25px;
+}
+
+.hero-content {
+    max-width: 850px;
+    margin: auto;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.15;
+    margin: 0 0 20px;
+}
+
+.hero p {
+    font-size: 17px;
+    color: #e5effa;
+    max-width: 750px;
+    margin: 0 auto 28px;
+}
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 12px;
 }
 
-.brand {
-    font-size: 22px;
-    font-weight: bold;
+.hero-actions .btn {
+    min-width: 155px;
 }
 
-header a {
-    color: white;
-    text-decoration: none;
+.section {
+    padding: 55px 0;
 }
 
-.container {
-    max-width: 1050px;
-    margin: 35px auto;
-    padding: 0 18px;
+.section-heading {
+    text-align: center;
+    margin-bottom: 32px;
 }
 
-.hero {
-    background: linear-gradient(120deg, #123b70, #1769aa);
-    color: white;
-    padding: 35px 25px;
-    border-radius: 16px;
-    margin-bottom: 25px;
-}
-
-.hero h1 {
-    font-size: clamp(25px, 5vw, 36px);
-    margin-bottom: 10px;
-}
-
-.hero p {
-    max-width: 700px;
-    opacity: .92;
-}
-
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 14px;
-    margin-bottom: 22px;
-    box-shadow: 0 5px 22px rgba(20,48,80,.06);
-}
-
-.card h2 {
+.section-heading h2 {
+    font-size: clamp(24px, 4vw, 33px);
     color: var(--primary);
-    font-size: 21px;
-    margin-bottom: 18px;
+    margin: 0 0 9px;
+}
+
+.section-heading p {
+    color: var(--text);
+    max-width: 700px;
+    margin: auto;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 17px;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 20px;
 }
 
-.field {
-    margin-bottom: 17px;
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 23px;
+    box-shadow: var(--shadow);
 }
 
-.field.full {
-    grid-column: 1 / -1;
+.card h3 {
+    color: var(--primary);
+    margin: 0 0 10px;
+    font-size: 19px;
 }
 
-label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 7px;
+.card p {
+    color: var(--text);
     font-size: 14px;
 }
 
-input, select, textarea {
+.card-icon {
+    font-size: 31px;
+    margin-bottom: 12px;
+}
+
+.card .btn {
+    margin-top: 12px;
+}
+
+.feature-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.feature-card .btn {
+    margin-top: auto;
+}
+
+.tool-card {
+    border-top: 4px solid var(--accent);
+}
+
+.highlight {
+    background: #eaf4ff;
+    border-left: 4px solid var(--secondary);
+    padding: 17px;
+    border-radius: 8px;
+    color: var(--text);
+    margin-top: 22px;
+}
+
+.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    align-items: center;
+}
+
+.list-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+.plan-card {
+    text-align: center;
+}
+
+.plan-card strong {
+    display: block;
+    color: var(--primary);
+    font-size: 28px;
+    margin: 12px 0;
+}
+
+.plan-card .btn {
+    width: 100%;
+}
+
+.auth-wrap {
+    max-width: 520px;
+    margin: 55px auto;
+    padding: 0 15px;
+}
+
+.form-card {
+    background: white;
+    border-radius: 15px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+}
+
+.form-card h2 {
+    color: var(--primary);
+}
+
+.form-field {
+    margin: 15px 0;
+}
+
+.form-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-field input,
+.form-field select {
     width: 100%;
     padding: 13px;
     border: 1px solid var(--border);
     border-radius: 8px;
     font-size: 15px;
-    background: white;
-    color: #172b4d;
 }
 
-input:focus, select:focus, textarea:focus {
-    outline: 2px solid #8bbce8;
-    border-color: var(--secondary);
-}
-
-textarea {
-    min-height: 110px;
-    resize: vertical;
-}
-
-.upload-box {
-    border: 2px dashed #a9bfd6;
-    background: #f7faff;
-    border-radius: 12px;
-    padding: 23px;
-    text-align: center;
-}
-
-.upload-box p {
-    color: var(--text);
-    font-size: 13px;
-    margin: 8px 0 13px;
-}
-
-.upload-box input {
-    border: 0;
-    padding: 5px;
-    background: transparent;
-}
-
-.file-list {
+.form-card button {
+    width: 100%;
     margin-top: 12px;
-    font-size: 13px;
-    color: var(--text);
-    overflow-wrap: anywhere;
 }
 
-.notice {
-    background: #eaf4ff;
-    border-left: 4px solid var(--secondary);
-    padding: 14px;
-    border-radius: 7px;
-    font-size: 14px;
-    margin: 18px 0;
+.dashboard-box {
+    background: white;
+    padding: 25px;
+    margin: 30px auto;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
 }
 
-.price-list {
+.site-footer {
+    background: #09294f;
+    color: white;
+    padding: 40px 6% 20px;
+    margin-top: 40px;
+}
+
+.footer-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(3,1fr);
+    gap: 25px;
 }
 
-.price {
-    background: #f5f8fc;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    text-align: center;
-    padding: 16px 8px;
+.site-footer h3 {
+    color: white;
 }
 
-.price strong {
+.site-footer a {
+    color: #d6e5f5;
     display: block;
-    color: var(--primary);
-    font-size: 24px;
+    margin: 8px 0;
+    font-size: 14px;
 }
 
-.price span {
+.footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.2);
+    margin-top: 25px;
+    padding-top: 18px;
+    text-align: center;
     font-size: 13px;
-    color: var(--text);
+    color: #d6e5f5;
 }
 
-button {
-    border: 0;
+#aiGuideToggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1500;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    font-size: 25px;
+    box-shadow: var(--shadow);
+}
+
+#aiGuidePanel {
+    display: none;
+    position: fixed;
+    right: 20px;
+    bottom: 90px;
+    z-index: 1500;
+    background: white;
+    width: min(350px, calc(100% - 40px));
+    padding: 18px;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.2);
+}
+
+#aiGuidePanel.active {
+    display: block;
+}
+
+#aiGuideMessages {
+    height: 210px;
+    overflow-y: auto;
+    padding: 10px 0;
+}
+
+.bot-message, .user-message {
+    padding: 9px 12px;
+    margin: 7px 0;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.bot-message {
+    background: #eaf4ff;
+}
+
+.user-message {
+    background: #e8f6f1;
+    text-align: right;
+}
+
+#aiGuideForm {
+    display: flex;
+    gap: 7px;
+}
+
+#aiGuideInput {
+    min-width: 0;
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+#aiGuideForm button {
     background: var(--primary);
     color: white;
-    border-radius: 9px;
-    padding: 15px 22px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    width: 100%;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 13px;
 }
 
-button:hover {
-    background: var(--secondary);
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.result {
-    display: none;
-    background: #eef8f3;
-    border: 1px solid #b9e2ce;
-    padding: 18px;
-    border-radius: 10px;
-    margin-top: 20px;
-    overflow-wrap: anywhere;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: var(--text);
-    font-size: 13px;
-}
-
-@media(max-width: 650px) {
+@media(max-width: 850px) {
     .grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px 0;
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .header-actions {
+        margin-left: auto;
+    }
+}
+
+@media(max-width: 600px) {
+    .grid, .split, .footer-grid {
         grid-template-columns: 1fr;
     }
 
-    .price-list {
-        grid-template-columns: 1fr;
+    .site-header {
+        padding: 12px 4%;
     }
 
-    .card {
-        padding: 19px;
+    .brand {
+        font-size: 20px;
     }
 
-    header {
-        padding: 15px 5%;
+    .header-actions .btn {
+        padding: 9px 11px;
+        font-size: 12px;
+    }
+
+    .hero {
+        padding: 55px 5%;
+    }
+
+    .section {
+        padding: 40px 0;
     }
 }
 </style>
@@ -253,285 +505,337 @@ footer {
 
 <body>
 
-<header>
-    <div class="brand">EduHub Kenya</div>
-    <a href="index.html">← Back to Home</a>
+<!-- HEADER -->
+<header class="site-header">
+
+    <a href="index.html" class="brand">
+        EduHub <span>Kenya</span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle"
+        type="button" aria-label="Open navigation"
+        aria-expanded="false">
+        ☰
+    </button>
+
+    <nav class="nav-links" id="mainNavigation">
+        <a href="#home" data-page="home">Home</a>
+        <a href="#features" data-section="features">Features</a>
+        <a href="#library" data-section="library">Library</a>
+        <a href="#courses" data-section="courses">Short Courses</a>
+        <a href="#community" data-section="community">Community</a>
+        <a href="#marketplace" data-section="marketplace">Marketplace</a>
+    </nav>
+
+    <div class="header-actions">
+        <button class="btn btn-outline" id="loginButton" type="button">
+            Login
+        </button>
+        <button class="btn btn-primary" id="registerButton" type="button">
+            Join EduHub
+        </button>
+    </div>
+
 </header>
 
-<main class="container">
+<!-- MAIN CONTENT -->
+<main id="mainContent">
+
+<!-- =====================================
+     HOMEPAGE
+===================================== -->
+
+<section class="page-section active" id="home">
 
     <section class="hero">
-        <h1>AI Academic Report Generator</h1>
-        <p>
-            Prepare academic, laboratory, engineering, research,
-            attachment and project reports using your own reference
-            materials and experimental data.
-        </p>
+        <div class="hero-content">
+            <h1>Learn. Connect. Grow.</h1>
+
+            <p>
+                Welcome to EduHub Kenya, a national academic and
+                skills-development platform connecting university,
+                college and TVET students with learning resources,
+                AI academic tools and practical opportunities.
+            </p>
+
+            <div class="hero-actions">
+                <button class="btn btn-secondary"
+                    id="heroRegister" type="button">
+                    Join EduHub
+                </button>
+
+                <button class="btn btn-outline"
+                    id="exploreFeatures" type="button"
+                    style="color:white;border-color:white">
+                    Explore Platform
+                </button>
+            </div>
+        </div>
     </section>
 
-    <form id="reportForm">
-
-        <section class="card">
-            <h2>1. Student Information</h2>
-
-            <div class="grid">
-                <div class="field">
-                    <label for="fullName">Full Names *</label>
-                    <input id="fullName" name="fullName"
-                        type="text" required
-                        placeholder="Enter your full names">
-                </div>
-
-                <div class="field">
-                    <label for="regNumber">Registration Number *</label>
-                    <input id="regNumber" name="regNumber"
-                        type="text" required
-                        placeholder="Enter registration number">
-                </div>
-
-                <div class="field">
-                    <label for="institution">Institution *</label>
-                    <input id="institution" name="institution"
-                        type="text" required
-                        placeholder="University or college">
-                </div>
-
-                <div class="field">
-                    <label for="programme">Programme / Course</label>
-                    <input id="programme" name="programme"
-                        type="text"
-                        placeholder="e.g. Electrical Engineering">
-                </div>
-            </div>
-        </section>
-
-        <section class="card">
-            <h2>2. Report Details</h2>
-
-            <div class="field">
-                <label for="reportTitle">Report Title *</label>
-                <input id="reportTitle" name="reportTitle"
-                    type="text" required
-                    placeholder="Enter your report title">
+    <!-- INTRODUCTION -->
+    <section class="section">
+        <div class="container">
+            <div class="section-heading">
+                <h2>Your Academic Journey, Supported</h2>
+                <p>
+                    One platform for academic resources, AI assistance,
+                    practical learning, student collaboration and
+                    professional development.
+                </p>
             </div>
 
             <div class="grid">
-                <div class="field">
-                    <label for="reportType">Report Type *</label>
-                    <select id="reportType" name="reportType" required>
-                        <option value="">Select report type</option>
-                        <option>Laboratory Report</option>
-                        <option>Engineering Practical Report</option>
-                        <option>Fieldwork Report</option>
-                        <option>Industrial Attachment Report</option>
-                        <option>Research Report</option>
-                        <option>Project Report</option>
-                        <option>Academic Assignment</option>
-                        <option>Other Academic Report</option>
-                    </select>
-                </div>
+                <article class="card">
+                    <div class="card-icon">📚</div>
+                    <h3>Learn</h3>
+                    <p>
+                        Access academic resources, short courses,
+                        practical lessons and learning support.
+                    </p>
+                </article>
 
-                <div class="field">
-                    <label for="format">Preferred Document Style</label>
-                    <select id="format" name="format">
-                        <option>Formal Academic Format</option>
-                        <option>IEEE Style</option>
-                        <option>APA Style</option>
-                        <option>Harvard Style</option>
-                    </select>
-                </div>
+                <article class="card">
+                    <div class="card-icon">🤝</div>
+                    <h3>Connect</h3>
+                    <p>
+                        Share knowledge, communicate with other
+                        students and collaborate on ideas.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <div class="card-icon">🚀</div>
+                    <h3>Grow</h3>
+                    <p>
+                        Develop practical skills, build your portfolio
+                        and discover professional opportunities.
+                    </p>
+                </article>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section class="card">
-            <h2>3. Upload Supporting Documents</h2>
+    <!-- AI TOOLS -->
+    <section class="section" id="features"
+        style="background:#edf3fa">
 
-            <div class="field">
-                <label for="manuals">Manuals and Reference Documents</label>
-                <div class="upload-box">
-                    <strong>Upload your manuals and references</strong>
-                    <p>PDF, DOC, DOCX, PPT, PPTX and TXT</p>
-                    <input id="manuals" type="file" multiple
-                        accept=".pdf,.doc,.docx,.ppt,.pptx,.txt">
-                    <div class="file-list" id="manualList">
-                        No files selected.
-                    </div>
-                </div>
-            </div>
-
-            <div class="field">
-                <label for="dataFiles">Experimental Data and Tables</label>
-                <div class="upload-box">
-                    <strong>Upload your data files</strong>
-                    <p>Excel, CSV and PDF files</p>
-                    <input id="dataFiles" type="file" multiple
-                        accept=".xlsx,.xls,.csv,.pdf">
-                    <div class="file-list" id="dataList">
-                        No files selected.
-                    </div>
-                </div>
+        <div class="container">
+            <div class="section-heading">
+                <h2>EduHub AI Academic Tools</h2>
+                <p>
+                    Academic assistance designed to help students
+                    understand, prepare and improve their work.
+                </p>
             </div>
 
-            <div class="field">
-                <label for="images">Practical Photos, Diagrams and Graphs</label>
-                <div class="upload-box">
-                    <strong>Upload images</strong>
-                    <p>JPG, JPEG and PNG</p>
-                    <input id="images" type="file" multiple
-                        accept=".jpg,.jpeg,.png">
-                    <div class="file-list" id="imageList">
-                        No files selected.
-                    </div>
-                </div>
+            <div class="grid">
+
+                <article class="card tool-card feature-card">
+                    <div class="card-icon">📝</div>
+                    <h3>AI Report Generator</h3>
+                    <p>
+                        Upload laboratory manuals, reference documents,
+                        experimental data, tables and photos to prepare
+                        structured academic reports.
+                    </p>
+                    <button class="btn btn-primary"
+                        data-service="reports" type="button">
+                        Open Report Generator
+                    </button>
+                </article>
+
+                <article class="card tool-card feature-card">
+                    <div class="card-icon">🧮</div>
+                    <h3>AI Assignment Solver</h3>
+                    <p>
+                        Submit assignment questions and receive
+                        step-by-step explanations, calculations,
+                        formulas and worked solutions.
+                    </p>
+                    <button class="btn btn-primary"
+                        data-service="assignments" type="button">
+                        Solve Assignment
+                    </button>
+                </article>
+
+                <article class="card feature-card">
+                    <div class="card-icon">💡</div>
+                    <h3>AI Project Explorer</h3>
+                    <p>
+                        Discover academic and engineering project
+                        ideas, research directions and practical
+                        project opportunities.
+                    </p>
+                    <button class="btn btn-outline"
+                        data-service="projects" type="button">
+                        Explore Projects
+                    </button>
+                </article>
+
+                <article class="card feature-card">
+                    <div class="card-icon">🎓</div>
+                    <h3>AI Learning Assistant</h3>
+                    <p>
+                        Get learning guidance, concept explanations
+                        and study support across different subjects.
+                    </p>
+                    <button class="btn btn-outline"
+                        data-service="learning" type="button">
+                        Explore Learning
+                    </button>
+                </article>
+
+                <article class="card feature-card">
+                    <div class="card-icon">📖</div>
+                    <h3>Academic Library</h3>
+                    <p>
+                        Find academic resources, learning materials,
+                        notes, textbooks and past examination papers.
+                    </p>
+                    <button class="btn btn-outline"
+                        data-section="library" type="button">
+                        Visit Library
+                    </button>
+                </article>
+
+                <article class="card feature-card">
+                    <div class="card-icon">🏅</div>
+                    <h3>Skills Portfolio</h3>
+                    <p>
+                        Build a record of practical projects,
+                        certificates, achievements and verified skills.
+                    </p>
+                    <button class="btn btn-outline"
+                        data-dashboard="portfolio" type="button">
+                        My Portfolio
+                    </button>
+                </article>
+
             </div>
 
-            <div class="notice">
-                Upload genuine reference materials and your own data.
-                The completed system must not invent experimental results
-                or claim that an experiment was performed when it was not.
+            <div class="highlight">
+                <strong>AI tools for everyone:</strong>
+                The Report Generator and Assignment Solver are
+                designed to be accessible without first creating
+                a student account. Preview and payment functionality
+                will be activated after backend integration.
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section class="card">
-            <h2>4. Additional Instructions</h2>
-
-            <div class="field">
-                <label for="instructions">Special Instructions</label>
-                <textarea id="instructions" name="instructions"
-                    placeholder="Describe the required report structure, calculations, formatting, diagrams or other instructions..."></textarea>
-            </div>
-        </section>
-
-        <section class="card">
-            <h2>5. Report Pricing</h2>
-            <p style="color:#53647b;margin-bottom:15px">
-                The final price depends on the number of pages generated.
-            </p>
-
-            <div class="price-list">
-                <div class="price">
-                    <strong>KSh 70</strong>
-                    <span>Up to 10 pages</span>
-                </div>
-
-                <div class="price">
-                    <strong>KSh 100</strong>
-                    <span>11–29 pages</span>
-                </div>
-
-                <div class="price">
-                    <strong>KSh 200</strong>
-                    <span>30 pages or more</span>
-                </div>
+    <!-- LIBRARY -->
+    <section class="section" id="library">
+        <div class="container">
+            <div class="section-heading">
+                <h2>Academic Resource Library</h2>
+                <p>
+                    A planned central learning library for university,
+                    college and TVET students across Kenya.
+                </p>
             </div>
 
-            <div class="notice">
-                You will receive a free preview before payment.
-                The final page count and applicable price will be
-                calculated after report generation.
+            <div class="grid">
+                <article class="card">
+                    <div class="card-icon">📄</div>
+                    <h3>Lecture Notes</h3>
+                    <p>
+                        Organised learning notes by institution,
+                        faculty, programme and academic unit.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <div class="card-icon">📑</div>
+                    <h3>Past Papers</h3>
+                    <p>
+                        Academic examination resources and revision
+                        materials.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <div class="card-icon">📚</div>
+                    <h3>Open Learning Resources</h3>
+                    <p>
+                        Access authorised educational books,
+                        guides and learning references.
+                    </p>
+                </article>
             </div>
 
-            <button type="submit" id="generateButton">
-                Prepare Report Request
-            </button>
+            <div class="highlight">
+                Library uploads, approvals, institutional permissions
+                and resource downloads will be connected to the backend.
+            </div>
+        </div>
+    </section>
 
-            <div class="result" id="requestResult" aria-live="polite"></div>
-        </section>
+    <!-- SHORT COURSES -->
+    <section class="section" id="courses"
+        style="background:#edf3fa">
 
-    </form>
+        <div class="container">
+            <div class="section-heading">
+                <h2>Free Short Courses Academy</h2>
+                <p>
+                    Develop practical digital and technical skills
+                    alongside your academic studies.
+                </p>
+            </div>
 
-</main>
+            <div class="grid">
+                <article class="card">
+                    <div class="card-icon">💻</div>
+                    <h3>Computer Packages</h3>
+                    <p>
+                        Learn essential computer applications,
+                        productivity and digital literacy.
+                    </p>
+                </article>
 
-<footer>
-    EduHub Kenya © <span id="year"></span> |
-    Learn • Connect • Grow
-</footer>
+                <article class="card">
+                    <div class="card-icon">🌐</div>
+                    <h3>Web Design</h3>
+                    <p>
+                        Learn website development and the foundations
+                        of building online platforms.
+                    </p>
+                </article>
 
-<script>
-"use strict";
+                <article class="card">
+                    <div class="card-icon">🤖</div>
+                    <h3>Artificial Intelligence</h3>
+                    <p>
+                        Understand AI tools and their applications
+                        in learning and professional work.
+                    </p>
+                </article>
 
-document.getElementById("year").textContent =
-    new Date().getFullYear();
+                <article class="card">
+                    <div class="card-icon">🐍</div>
+                    <h3>Programming</h3>
+                    <p>
+                        Learn coding fundamentals and practical
+                        software development.
+                    </p>
+                </article>
 
-function showFiles(inputId, outputId) {
-    const input = document.getElementById(inputId);
-    const output = document.getElementById(outputId);
+                <article class="card">
+                    <div class="card-icon">📊</div>
+                    <h3>Data Science</h3>
+                    <p>
+                        Explore data analysis, visualisation
+                        and introductory machine learning.
+                    </p>
+                </article>
 
-    input.addEventListener("change", function () {
-        const files = Array.from(this.files);
-
-        if (!files.length) {
-            output.textContent = "No files selected.";
-            return;
-        }
-
-        output.innerHTML = files.map(file =>
-            `<div>${escapeHTML(file.name)} (${(file.size / 1024 / 1024).toFixed(2)} MB)</div>`
-        ).join("");
-    });
-}
-
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
-}
-
-showFiles("manuals", "manualList");
-showFiles("dataFiles", "dataList");
-showFiles("images", "imageList");
-
-document.getElementById("reportForm")
-    .addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        const form = event.currentTarget;
-
-        if (!form.reportValidity()) return;
-
-        const allFiles = [
-            ...document.getElementById("manuals").files,
-            ...document.getElementById("dataFiles").files,
-            ...document.getElementById("images").files
-        ];
-
-        const maxSize = 20 * 1024 * 1024;
-
-        if (allFiles.some(file => file.size > maxSize)) {
-            alert("Each file must be 20 MB or smaller.");
-            return;
-        }
-
-        const result = document.getElementById("requestResult");
-
-        result.style.display = "block";
-        result.innerHTML = `
-            <h3>Report request form completed</h3>
-            <p><strong>Student:</strong> ${
-                escapeHTML(document.getElementById("fullName").value)
-            }</p>
-            <p><strong>Registration:</strong> ${
-                escapeHTML(document.getElementById("regNumber").value)
-            }</p>
-            <p><strong>Report:</strong> ${
-                escapeHTML(document.getElementById("reportTitle").value)
-            }</p>
-            <p><strong>Supporting files:</strong> ${allFiles.length}</p>
-            <p style="margin-top:12px">
-                The frontend form is ready. AI generation, secure
-                document upload, free preview and M-Pesa payment
-                will be activated after the backend is connected.
-            </p>
-        `;
-
-        result.scrollIntoView({ behavior: "smooth" });
-    });
-</script>
-
-</body>
-                    </html>
-                    
+                <article class="card">
+                    <div class="card-icon">🔧</div>
+                    <h3>Information Technology</h3>
+                    <p>
+                        Develop foundational technical and
+                        information technology skills.
+                    </p>
+                </article>
+                
