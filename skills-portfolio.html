@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Skills Portfolio | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263548}
+header{background:#123b70;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none}
+.logo{font-size:21px;font-weight:bold}
+.container{max-width:1100px;margin:auto;padding:25px 16px}
+.hero{background:linear-gradient(120deg,#123b70,#1976b9);color:white;padding:28px 22px;border-radius:12px;margin-bottom:22px}
+.hero h1{font-size:25px;margin-bottom:10px}
+.hero p{font-size:14px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:white;padding:20px;border-radius:11px;box-shadow:0 3px 12px rgba(0,0,0,.05);margin-bottom:15px}
+.card h3{color:#123b70;font-size:16px;margin-bottom:10px}
+.card p{font-size:13px;color:#64748b;line-height:1.6}
+.section-title{font-size:19px;color:#123b70;margin:26px 0 15px}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 7px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:7px;font-size:14px}
+textarea{min-height:90px;resize:vertical}
+button{background:#1769aa;color:white;border:0;padding:11px 15px;border-radius:6px;cursor:pointer;margin-top:13px}
+.delete{background:#b42318;padding:7px 10px;font-size:12px}
+.tag{display:inline-block;background:#eaf2fb;color:#1769aa;padding:6px 10px;border-radius:15px;font-size:12px;margin:5px 4px 0 0}
+.item{border:1px solid #e3eaf2;padding:15px;border-radius:8px;margin-bottom:12px}
+.item h4{color:#123b70;margin-bottom:7px}
+.empty{color:#64748b;font-size:13px}
+.note{font-size:12px!important;color:#64748b;line-height:1.6;margin-top:12px}
+footer{background:#0d2d52;color:white;text-align:center;padding:18px;margin-top:35px;font-size:13px}
+@media(max-width:500px){.hero h1{font-size:21px}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">EduHub Kenya</div>
+    <a href="student-dashboard.html">← Dashboard</a>
+</header>
+
+<main class="container">
+
+<section class="hero">
+    <h1>My Skills Portfolio</h1>
+    <p>Showcase your abilities, academic projects, professional experience and achievements in one place.</p>
+</section>
+
+<section class="card">
+    <h3>Professional Profile</h3>
+    <p>Create a portfolio that can help employers, institutions and collaborators understand your capabilities.</p>
+
+    <label for="fullName">Full Name</label>
+    <input id="fullName" type="text" placeholder="Enter your full name">
+
+    <label for="programme">Programme or Course</label>
+    <input id="programme" type="text" placeholder="e.g. Bachelor of Electrical Engineering">
+
+    <label for="about">Professional Summary</label>
+    <textarea id="about" placeholder="Describe your background, interests and career goals..."></textarea>
+
+    <button onclick="saveProfile()">Save Profile</button>
+</section>
+
+<h2 class="section-title">My Skills</h2>
+
+<section class="card">
+    <h3>Add a Skill</h3>
+
+    <form id="skillForm">
+        <label for="skillName">Skill Name</label>
+        <input id="skillName" type="text" placeholder="e.g. Python Programming" required>
+
+        <label for="skillLevel">Proficiency Level</label>
+        <select id="skillLevel" required>
+            <option value="">Select proficiency</option>
+            <option>Beginner</option>
+            <option>Intermediate</option>
+            <option>Advanced</option>
+            <option>Expert</option>
+        </select>
+
+        <button type="submit">Add Skill</button>
+    </form>
+
+    <div id="skillsList" style="margin-top:18px">
+        <p class="empty">No skills added yet.</p>
+    </div>
+</section>
+
+<h2 class="section-title">My Projects</h2>
+
+<section class="card">
+    <h3>Add a Project</h3>
+
+    <form id="projectForm">
+        <label for="projectTitle">Project Title</label>
+        <input id="projectTitle" type="text" placeholder="Enter project title" required>
+
+        <label for="projectDescription">Project Description</label>
+        <textarea id="projectDescription" placeholder="Describe the project and your contribution..." required></textarea>
+
+        <label for="projectLink">Project Link (Optional)</label>
+        <input id="projectLink" type="url" placeholder="https://example.com">
+
+        <button type="submit">Add Project</button>
+    </form>
+
+    <div id="projectsList" style="margin-top:18px">
+        <p class="empty">No projects added yet.</p>
+    </div>
+</section>
+
+<h2 class="section-title">My Certificates</h2>
+
+<section class="card">
+    <h3>Add a Certificate</h3>
+
+    <form id="certificateForm">
+        <label for="certificateName">Certificate Name</label>
+        <input id="certificateName" type="text" placeholder="e.g. Python Programming" required>
+
+        <label for="issuer">Issuing Institution</label>
+        <input id="issuer" type="text" placeholder="Institution or organisation" required>
+
+        <label for="certificateFile">Certificate Document</label>
+        <input id="certificateFile" type="file" accept=".pdf,.jpg,.jpeg,.png">
+
+        <button type="submit">Add Certificate</button>
+    </form>
+
+    <div id="certificatesList" style="margin-top:18px">
+        <p class="empty">No certificates added yet.</p>
+    </div>
+
+    <p class="note">
+        Uploaded certificates will eventually undergo verification before receiving a verified status.
+    </p>
+</section>
+
+<section class="card">
+    <h3>Portfolio Privacy and Sharing</h3>
+    <p>
+        Your portfolio should allow you to control which information is private and which information can be shared publicly.
+    </p>
+    <p class="note">
+        Public portfolio links, QR codes, account synchronisation and secure document storage will be implemented through the backend.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    © <span id="year"></span> EduHub Kenya. All Rights Reserved.
+    <br><br>
+    Support: <a href="https://wa.me/254799446312" style="color:white">WhatsApp 0799446312</a>
+</footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function saveProfile(){
+    const name=document.getElementById("fullName").value.trim();
+    const programme=document.getElementById("programme").value.trim();
+    const about=document.getElementById("about").value.trim();
+
+    if(!name || !programme || !about){
+        alert("Please complete all profile fields.");
+        return;
+    }
+
+    alert("Profile details validated. Permanent account storage will be enabled when the backend is connected.");
+}
+
+function addItem(containerId,title,description,extra=""){
+    const container=document.getElementById(containerId);
+    const empty=container.querySelector(".empty");
+    if(empty) empty.remove();
+
+    const item=document.createElement("div");
+    item.className="item";
+
+    const heading=document.createElement("h4");
+    heading.textContent=title;
+    item.appendChild(heading);
+
+    const details=document.createElement("p");
+    details.textContent=description;
+    item.appendChild(details);
+
+    if(extra){
+        const link=document.createElement("a");
+        link.href=extra;
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+        link.textContent="View Project";
+        link.style.display="inline-block";
+        link.style.marginTop="10px";
+        link.style.color="#1769aa";
+        item.appendChild(link);
+    }
+
+    const remove=document.createElement("button");
+    remove.className="delete";
+    remove.textContent="Remove";
+    remove.onclick=()=>item.remove();
+    item.appendChild(remove);
+
+    container.appendChild(item);
+}
+
+document.getElementById("skillForm").addEventListener("submit",function(e){
+    e.preventDefault();
+
+    const name=document.getElementById("skillName").value.trim();
+    const level=document.getElementById("skillLevel").value;
+
+    addItem("skillsList",name,"Proficiency: "+level);
+    this.reset();
+});
+
+document.getElementById("projectForm").addEventListener("submit",function(e){
+    e.preventDefault();
+
+    const title=document.getElementById("projectTitle").value.trim();
+    const description=document.getElementById("projectDescription").value.trim();
+    const link=document.getElementById("projectLink").value.trim();
+
+    if(link){
+        try{
+            const parsed=new URL(link);
+            if(!["http:","https:"].includes(parsed.protocol)){
+                alert("Please enter a valid HTTP or HTTPS project link.");
+                return;
+            }
+        }catch{
+            alert("Please enter a valid project link.");
+            return;
+        }
+    }
+
+    addItem("projectsList",title,description,link);
+    this.reset();
+});
+
+document.getElementById("certificateForm").addEventListener("submit",function(e){
+    e.preventDefault();
+
+    const name=document.getElementById("certificateName").value.trim();
+    const issuer=document.getElementById("issuer").value.trim();
+    const file=document.getElementById("certificateFile").files[0];
+
+    addItem(
+        "certificatesList",
+        name,
+        "Issued by: "+issuer+(file?" | File selected: "+file.name:" | No document attached")
+    );
+
+    this.reset();
+    alert("Certificate details added to this temporary page preview. Permanent upload and verification are not yet connected.");
+});
+</script>
+
+</body>
+</html>
