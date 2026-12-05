@@ -5,6 +5,10 @@ const router = express.Router();
 
 const BASE_URL = "https://api.safaricom.co.ke";
 
+// Prevent repeated STK Query requests for the same payment.
+const queryCooldown = new Map();
+const QUERY_COOLDOWN_MS = 30000;
+
 /* =========================================
    CONFIGURATION
 ========================================= */
@@ -66,7 +70,6 @@ function normalizePhone(phone) {
 
 /* =========================================
    SAFARICOM TIMESTAMP
-   Kenya time: Africa/Nairobi
 ========================================= */
 
 function getTimestamp() {
@@ -187,6 +190,51 @@ function getCallbackItems(callback) {
 }
 
 /* =========================================
+   STK QUERY
+========================================= */
+
+async function querySafaricomPayment(checkoutRequestId) {
+    const config = getConfig();
+    const token = await getAccessToken();
+    const timestamp = getTimestamp();
+
+    const password = Buffer.from(
+        config.shortcode + config.passkey + timestamp
+    ).toString("base64");
+
+    const response = await fetch(
+        `${BASE_URL}/mpesa/stkpushquery/v1/query`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                BusinessShortCode: config.shortcode,
+                Password: password,
+                Timestamp: timestamp,
+                CheckoutRequestID: checkoutRequestId
+            }),
+            signal: AbortSignal.timeout(30000)
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || String(data.ResponseCode) !== "0") {
+        console.error("STK Query response:", data);
+        throw new Error(
+            data.errorMessage ||
+            data.ResponseDescription ||
+            "Safaricom could not verify this payment yet."
+        );
+    }
+
+    return data;
+}
+
+/* =========================================
    PAYMENT FAILURE HANDLING
 ========================================= */
 
@@ -228,9 +276,8 @@ async function processFailedCallback(pool, payment, callback, payload) {
             [
                 failedStatus,
                 String(callback.ResultCode),
-                callback.ResultDesc ||
-                    "Payment was not completed.",
-                payload,
+                callback.ResultDesc || "Payment was not completed.",
+                JSON.stringify(payload),
                 payment.id
             ]
         );
@@ -246,7 +293,7 @@ async function processFailedCallback(pool, payment, callback, payload) {
                 payment.id,
                 callback.CheckoutRequestID,
                 failedStatus,
-                payload
+                JSON.stringify(payload)
             ]
         );
 
@@ -261,7 +308,6 @@ async function processFailedCallback(pool, payment, callback, payload) {
 
 /* =========================================
    SUCCESSFUL PAYMENT AND SUBSCRIPTION
-   Both are processed atomically.
 ========================================= */
 
 async function processSuccessfulCallback(
@@ -273,16 +319,10 @@ async function processSuccessfulCallback(
 ) {
     const amount = Number(items.Amount);
     const phone = normalizePhone(items.PhoneNumber);
-    const receipt = String(
-        items.MpesaReceiptNumber || ""
-    ).trim();
+    const receipt = String(items.MpesaReceiptNumber || "").trim();
 
     if (!Number.isSafeInteger(amount) || amount < 1) {
         throw new Error("Invalid payment amount in callback.");
-    }
-
-    if (!phone) {
-        throw new Error("Invalid phone number in callback.");
     }
 
     if (!receipt) {
@@ -294,7 +334,6 @@ async function processSuccessfulCallback(
     try {
         await client.query("BEGIN");
 
-        // Lock the payment to prevent duplicate callback processing.
         const paymentResult = await client.query(
             `SELECT *
              FROM payment_transactions
@@ -309,19 +348,16 @@ async function processSuccessfulCallback(
 
         const current = paymentResult.rows[0];
 
-        // Safaricom can send duplicate callbacks.
         if (current.status === "successful") {
             await client.query("COMMIT");
             return;
         }
 
-        // Never activate a payment that is no longer pending.
         if (current.status !== "pending") {
             await client.query("COMMIT");
             return;
         }
 
-        // Verify callback details against the original transaction.
         if (
             Number(current.amount_kes) !== amount ||
             normalizePhone(current.phone_number) !== phone
@@ -335,19 +371,14 @@ async function processSuccessfulCallback(
             throw new Error("Payment record is incomplete.");
         }
 
-        // Prevent simultaneous renewals for the same student and plan.
         await client.query(
             `SELECT pg_advisory_xact_lock(
                 hashtext($1),
                 hashtext($2)
             )`,
-            [
-                String(current.user_id),
-                String(current.plan_id)
-            ]
+            [String(current.user_id), String(current.plan_id)]
         );
 
-        // Confirm that the purchased plan is still active.
         const planResult = await client.query(
             `SELECT id, duration_days
              FROM subscription_plans
@@ -360,19 +391,14 @@ async function processSuccessfulCallback(
             throw new Error("Subscription plan is unavailable.");
         }
 
-        const plan = planResult.rows[0];
-        const durationDays = Number(plan.duration_days);
+        const durationDays = Number(planResult.rows[0].duration_days);
 
-        if (
-            !Number.isSafeInteger(durationDays) ||
-            durationDays < 1
-        ) {
+        if (!Number.isSafeInteger(durationDays) || durationDays < 1) {
             throw new Error("Invalid subscription duration.");
         }
 
         const now = new Date();
 
-        // Find an existing active subscription.
         const existingResult = await client.query(
             `SELECT id, expires_at
              FROM student_subscriptions
@@ -382,30 +408,22 @@ async function processSuccessfulCallback(
              ORDER BY expires_at DESC
              LIMIT 1
              FOR UPDATE`,
-            [
-                current.user_id,
-                current.plan_id
-            ]
+            [current.user_id, current.plan_id]
         );
 
         let subscriptionId;
-        let previousExpiry = null;
         let newExpiry;
 
         if (existingResult.rows.length > 0) {
-            // Renew the existing subscription.
             const subscription = existingResult.rows[0];
-
-            previousExpiry = subscription.expires_at;
+            const previousExpiry = subscription.expires_at;
 
             const existingExpiry = previousExpiry
                 ? new Date(previousExpiry)
                 : now;
 
             const startFrom =
-                existingExpiry > now
-                    ? existingExpiry
-                    : now;
+                existingExpiry > now ? existingExpiry : now;
 
             newExpiry = new Date(
                 startFrom.getTime() +
@@ -419,24 +437,15 @@ async function processSuccessfulCallback(
                      status = 'active',
                      updated_at = NOW()
                  WHERE id = $3`,
-                [
-                    current.id,
-                    newExpiry,
-                    subscription.id
-                ]
+                [current.id, newExpiry, subscription.id]
             );
 
             subscriptionId = subscription.id;
 
-            // Preserve the renewal history.
             await client.query(
                 `INSERT INTO subscription_renewals
-                 (
-                    subscription_id,
-                    payment_id,
-                    previous_expiry,
-                    new_expiry
-                 )
+                 (subscription_id, payment_id,
+                  previous_expiry, new_expiry)
                  VALUES ($1, $2, $3, $4)`,
                 [
                     subscriptionId,
@@ -445,31 +454,19 @@ async function processSuccessfulCallback(
                     newExpiry
                 ]
             );
-
         } else {
-            // Create a new subscription.
             newExpiry = new Date(
                 now.getTime() +
                 durationDays * 24 * 60 * 60 * 1000
             );
 
-            const insertedSubscription = await client.query(
+            const inserted = await client.query(
                 `INSERT INTO student_subscriptions
-                 (
-                    user_id,
-                    plan_id,
-                    payment_id,
-                    status,
-                    started_at,
-                    expires_at,
-                    auto_renew,
-                    created_at,
-                    updated_at
-                 )
-                 VALUES (
-                    $1, $2, $3, 'active',
-                    $4, $5, FALSE, NOW(), NOW()
-                 )
+                 (user_id, plan_id, payment_id, status,
+                  started_at, expires_at, auto_renew,
+                  created_at, updated_at)
+                 VALUES ($1, $2, $3, 'active',
+                         $4, $5, FALSE, NOW(), NOW())
                  RETURNING id`,
                 [
                     current.user_id,
@@ -480,11 +477,9 @@ async function processSuccessfulCallback(
                 ]
             );
 
-            subscriptionId = insertedSubscription.rows[0].id;
+            subscriptionId = inserted.rows[0].id;
         }
 
-        // Mark the payment successful.
-        // This is committed together with subscription activation.
         await client.query(
             `UPDATE payment_transactions
              SET status = 'successful',
@@ -503,18 +498,13 @@ async function processSuccessfulCallback(
             ]
         );
 
-        // Record the payment verification event.
         await client.query(
             `INSERT INTO payment_verification_logs
-             (
-                payment_id,
-                checkout_request_id,
-                verification_status,
-                verification_response,
-                verified_by,
-                created_at
-             )
-             VALUES ($1, $2, 'verified', $3, 'safaricom_callback', NOW())`,
+             (payment_id, checkout_request_id,
+              verification_status, verification_response,
+              verified_by, created_at)
+             VALUES ($1, $2, 'verified', $3,
+                     'safaricom_callback', NOW())`,
             [
                 current.id,
                 callback.CheckoutRequestID,
@@ -528,17 +518,13 @@ async function processSuccessfulCallback(
             "EduHub subscription activated:",
             subscriptionId
         );
-
     } catch (error) {
         await client.query("ROLLBACK");
         throw error;
-
     } finally {
         client.release();
     }
-}
-   
-
+   }
 
 /* =========================================
    START SUBSCRIPTION PAYMENT
@@ -683,8 +669,7 @@ router.post("/subscription", authenticate, async (req, res) => {
         );
 
         return res.json({
-            message:
-                "Payment prompt sent. Complete payment on your phone.",
+            message: "Payment prompt sent. Complete payment on your phone.",
             payment_id: paymentId,
             amount_kes: amount,
             plan: plan.plan_name,
@@ -711,6 +696,124 @@ router.post("/subscription", authenticate, async (req, res) => {
             error: error.message.includes("valid Kenyan")
                 ? error.message
                 : "Could not confirm M-Pesa request. Check payment status before retrying."
+        });
+    }
+});
+
+/* =========================================
+   INDEPENDENT STK QUERY
+   POST /api/payments/mpesa/query/:paymentId
+========================================= */
+
+router.post("/query/:paymentId", authenticate, async (req, res) => {
+    const pool = req.app.locals.pool;
+
+    if (!pool) {
+        return res.status(503).json({
+            error: "Payment database is unavailable."
+        });
+    }
+
+    const paymentId = String(req.params.paymentId || "");
+
+    if (!/^[0-9a-f-]{36}$/i.test(paymentId)) {
+        return res.status(400).json({
+            error: "Invalid payment ID."
+        });
+    }
+
+    try {
+        const result = await pool.query(
+            `SELECT id, checkout_request_id, status
+             FROM payment_transactions
+             WHERE id = $1
+               AND user_id = $2
+             LIMIT 1`,
+            [paymentId, req.userId]
+        );
+
+        if (!result.rows.length) {
+            return res.status(404).json({
+                error: "Payment record not found."
+            });
+        }
+
+        const payment = result.rows[0];
+
+        if (payment.status !== "pending") {
+            return res.json({
+                payment_id: payment.id,
+                payment_status: payment.status,
+                message: "This payment is no longer pending."
+            });
+        }
+
+        if (!payment.checkout_request_id) {
+            return res.status(409).json({
+                error: "Safaricom has not supplied a Checkout Request ID for this payment."
+            });
+        }
+
+        const lastQuery = queryCooldown.get(paymentId);
+        const now = Date.now();
+
+        if (lastQuery && now - lastQuery < QUERY_COOLDOWN_MS) {
+            return res.status(429).json({
+                error: "Please wait before checking this payment again."
+            });
+        }
+
+        queryCooldown.set(paymentId, now);
+
+        const queryResult = await querySafaricomPayment(
+            payment.checkout_request_id
+        );
+
+        const resultCode =
+            queryResult.ResultCode === undefined
+                ? null
+                : String(queryResult.ResultCode);
+
+        let queryStatus = "pending";
+
+        if (resultCode === "0") {
+            queryStatus = "safaricom_success_reported";
+        } else if (resultCode !== null) {
+            queryStatus = "safaricom_failure_reported";
+        }
+
+        await pool.query(
+            `INSERT INTO payment_verification_logs
+             (payment_id, checkout_request_id,
+              verification_status, verification_response,
+              verified_by, created_at)
+             VALUES ($1, $2, $3, $4,
+                     'safaricom_stk_query', NOW())`,
+            [
+                payment.id,
+                payment.checkout_request_id,
+                queryStatus,
+                JSON.stringify(queryResult)
+            ]
+        );
+
+        return res.json({
+            payment_id: payment.id,
+            payment_status: "pending",
+            query_status: queryStatus,
+            result_code: resultCode,
+            result_description:
+                queryResult.ResultDesc ||
+                queryResult.ResponseDescription ||
+                "Safaricom query completed.",
+            message:
+                "Query result recorded. Subscription activation still requires a validated successful callback."
+        });
+    } catch (error) {
+        console.error("STK Query error:", error.message);
+
+        return res.status(502).json({
+            error: "Could not verify payment with Safaricom. Try again later."
         });
     }
 });
@@ -787,6 +890,7 @@ router.post("/callback", async (req, res) => {
                 req.body
             );
         }
+
         return res.status(200).json({
             ResultCode: 0,
             ResultDesc: "Accepted"
@@ -797,8 +901,6 @@ router.post("/callback", async (req, res) => {
             error.message
         );
 
-        // Do not acknowledge a callback that could not be saved
-        // or processed. This allows the sender to retry if supported.
         return res.status(500).json({
             ResultCode: 1,
             ResultDesc: "Callback processing failed."
@@ -822,6 +924,7 @@ router.get(
                 error: "Payment database is unavailable."
             });
         }
+
         const paymentId = String(req.params.paymentId || "");
 
         if (!/^[0-9a-f-]{36}$/i.test(paymentId)) {
@@ -860,8 +963,8 @@ router.get(
                     error: "Payment record not found."
                 });
             }
-            
-const payment = result.rows[0];
+
+            const payment = result.rows[0];
 
             return res.json({
                 payment_id: payment.id,
@@ -879,7 +982,7 @@ const payment = result.rows[0];
                         status: payment.subscription_status,
                         started_at: payment.started_at,
                         expires_at: payment.expires_at
-                        }
+                    }
                     : null
             });
         } catch (error) {
@@ -900,3 +1003,6 @@ const payment = result.rows[0];
 ========================================= */
 
 module.exports = router;
+
+           
+
