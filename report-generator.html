@@ -8,133 +8,32 @@
 
 <style>
 *{box-sizing:border-box}
-
-body{
-    margin:0;
-    font-family:Arial,sans-serif;
-    background:#f3f6fb;
-    color:#172033;
-}
-
-header{
-    background:#102b50;
-    color:white;
-    padding:22px 16px;
-    text-align:center;
-}
-
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033}
+header{background:#102b50;color:white;padding:22px 16px;text-align:center}
 header h1{margin:0 0 8px}
 header p{margin:0;color:#d9e7f8}
-
-main{
-    max-width:850px;
-    margin:25px auto;
-    padding:16px;
-}
-
-.card{
-    background:white;
-    padding:22px;
-    border-radius:14px;
-    box-shadow:0 4px 18px #00000012;
-}
-
-h2,h3{color:#123d6a}
-
-label{
-    display:block;
-    font-weight:bold;
-    margin:15px 0 7px;
-}
-
-input,select,textarea{
-    width:100%;
-    padding:12px;
-    border:1px solid #cbd5e1;
-    border-radius:8px;
-    font-size:15px;
-}
-
-textarea{
-    min-height:120px;
-    resize:vertical;
-}
-
-button{
-    background:#087443;
-    color:white;
-    border:0;
-    border-radius:8px;
-    padding:13px 18px;
-    font-size:16px;
-    font-weight:bold;
-    margin-top:18px;
-    width:100%;
-    cursor:pointer;
-}
-
-button:hover{background:#065d36}
-
-.note{
-    background:#edf5ff;
-    padding:13px;
-    border-radius:8px;
-    line-height:1.5;
-}
-
-#result{
-    display:none;
-    margin-top:20px;
-    padding:18px;
-    background:#edf8f1;
-    border-radius:8px;
-    line-height:1.6;
-    overflow-wrap:anywhere;
-}
-
-.detail{
-    padding:10px 0;
-    border-bottom:1px solid #d5e5db;
-}
-
-.detail strong{
-    display:block;
-    color:#123d6a;
-    margin-bottom:4px;
-}
-
-#result p{
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-}
-
-.status{
-    background:#fff4dc;
-    padding:12px;
-    border-radius:8px;
-    margin-top:15px;
-}
-
-.back{
-    display:inline-block;
-    margin-top:18px;
-    color:#0756a0;
-    text-decoration:none;
-}
-
-footer{
-    text-align:center;
-    padding:22px;
-    color:#64748b;
-}
+main{max-width:850px;margin:25px auto;padding:16px}
+.card{background:white;padding:22px;border-radius:14px;box-shadow:0 4px 18px #00000012}
+h2{color:#123d6a}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+textarea{min-height:120px;resize:vertical}
+button{background:#087443;color:white;border:0;border-radius:8px;padding:13px 18px;font-size:16px;font-weight:bold;margin-top:18px;width:100%;cursor:pointer}
+button:disabled{background:#78988a;cursor:not-allowed}
+.note{background:#edf5ff;padding:13px;border-radius:8px;line-height:1.5}
+#result{display:none;margin-top:20px;padding:16px;border-radius:8px;line-height:1.6;overflow-wrap:anywhere}
+.success{background:#edf8f1}
+.error{background:#fff0f0;color:#8b1e1e}
+.back{display:inline-block;margin-top:18px;color:#0756a0;text-decoration:none}
+footer{text-align:center;padding:22px;color:#64748b}
 </style>
 </head>
 
 <body>
 
 <header>
-    <h1>EduHub Kenya</h1>
-    <p>AI Academic Report Generator</p>
+<h1>EduHub Kenya</h1>
+<p>AI Academic Report Generator</p>
 </header>
 
 <main>
@@ -143,72 +42,61 @@ footer{
 <h2>Generate Your Academic Report</h2>
 
 <p class="note">
-Provide your academic details and report instructions.
-You can select reference materials and experimental data.
-Your request will be displayed for review before backend
-integration and actual report generation.
+Enter your academic details and report requirements.
+Your request will be saved securely under your EduHub account.
+AI generation, document uploads and payment are not yet connected.
 </p>
 
 <form id="reportForm">
 
 <label>Full Names</label>
-<input type="text" name="fullName" required
-placeholder="Enter your full names">
+<input type="text" name="fullName" maxlength="200" required>
 
 <label>Registration Number</label>
-<input type="text" name="registrationNumber" required
-placeholder="e.g. ENG/001/2023">
+<input type="text" name="registrationNumber" maxlength="100" required>
 
 <label>Institution</label>
-<input type="text" name="institution" required
-placeholder="University or college">
+<input type="text" name="institution" maxlength="200" required>
 
 <label>Programme / Course</label>
-<input type="text" name="programme"
-placeholder="Your programme">
+<input type="text" name="programme" maxlength="200">
 
 <label>Report Title</label>
-<input type="text" name="title" required
-maxlength="250"
-placeholder="Enter the complete report title">
+<input type="text" name="title" maxlength="500" required>
 
 <label>Report Type</label>
 <select name="reportType" required>
-    <option value="">Select report type</option>
-    <option>Laboratory Report</option>
-    <option>Engineering Report</option>
-    <option>Research Report</option>
-    <option>Industrial Attachment Report</option>
-    <option>Project Report</option>
-    <option>Field Report</option>
-    <option>Other Academic Report</option>
+<option value="">Select report type</option>
+<option>Laboratory Report</option>
+<option>Engineering Report</option>
+<option>Research Report</option>
+<option>Industrial Attachment Report</option>
+<option>Project Report</option>
+<option>Field Report</option>
+<option>Other Academic Report</option>
 </select>
 
 <label>Report Instructions and Requirements</label>
-<textarea name="instructions" required
-placeholder="Explain what the report should cover, required sections, formatting and lecturer instructions."></textarea>
+<textarea name="instructions" maxlength="20000" required></textarea>
 
 <label>Upload Manual / Reference Documents</label>
-<input type="file" name="references" multiple
-accept=".pdf,.doc,.docx,.txt">
+<input type="file" name="references" multiple accept=".pdf,.doc,.docx,.txt">
 
 <label>Upload Experimental Data</label>
-<input type="file" name="dataFiles" multiple
-accept=".csv,.xlsx,.xls,.pdf,.docx,.jpg,.jpeg,.png">
+<input type="file" name="dataFiles" multiple accept=".csv,.xlsx,.xls,.pdf,.docx,.jpg,.jpeg,.png">
 
 <label>Additional Information</label>
-<textarea name="additional"
-placeholder="Enter observations, measurements or other relevant information."></textarea>
+<textarea name="additional" maxlength="10000"></textarea>
 
-<button type="submit">Review Report Request</button>
+<button type="submit" id="submitButton">
+Submit Report Request
+</button>
 
 </form>
 
 <div id="result" aria-live="polite"></div>
 
-<a class="back" href="index.html">
-← Back to EduHub Homepage
-</a>
+<a class="back" href="index.html">← Back to EduHub Homepage</a>
 
 </div>
 </main>
@@ -216,91 +104,100 @@ placeholder="Enter observations, measurements or other relevant information."></
 <footer>Powered by EduHub Kenya</footer>
 
 <script>
+const API_URL = "https://eduhub-kenya.onrender.com";
 const form = document.getElementById("reportForm");
 const result = document.getElementById("result");
+const submitButton = document.getElementById("submitButton");
 
-function addDetail(container,label,value){
-    const item=document.createElement("div");
-    item.className="detail";
-
-    const heading=document.createElement("strong");
-    heading.textContent=label;
-
-    const content=document.createElement("div");
-    content.textContent=value || "Not provided";
-
-    item.appendChild(heading);
-    item.appendChild(content);
-    container.appendChild(item);
+function getToken(){
+    return localStorage.getItem("eduhub_token") ||
+           sessionStorage.getItem("eduhub_token") ||
+           localStorage.getItem("token") ||
+           sessionStorage.getItem("token") ||
+           localStorage.getItem("access_token") ||
+           sessionStorage.getItem("access_token");
 }
 
-function addFileList(container,label,fileInput){
-    const item=document.createElement("div");
-    item.className="detail";
-
-    const heading=document.createElement("strong");
-    heading.textContent=label;
-
-    const content=document.createElement("div");
-
-    if(fileInput.files.length===0){
-        content.textContent="No files selected.";
-    }else{
-        const list=document.createElement("ul");
-
-        Array.from(fileInput.files).forEach(file=>{
-            const li=document.createElement("li");
-            li.textContent=file.name;
-            list.appendChild(li);
-        });
-
-        content.appendChild(list);
-    }
-
-    item.appendChild(heading);
-    item.appendChild(content);
-    container.appendChild(item);
+function showMessage(message,type){
+    result.className = type;
+    result.textContent = message;
+    result.style.display = "block";
+    result.scrollIntoView({behavior:"smooth"});
 }
 
-form.addEventListener("submit",function(event){
+form.addEventListener("submit",async function(event){
     event.preventDefault();
+
+    const token = getToken();
+
+    if(!token){
+        showMessage(
+            "Please log in to EduHub Kenya before submitting your report request.",
+            "error"
+        );
+        return;
+    }
 
     if(!form.reportValidity()) return;
 
-    const data=new FormData(form);
+    const data = new FormData(form);
 
-    result.innerHTML="";
-    result.style.display="block";
+    const payload = {
+        fullName: data.get("fullName").trim(),
+        registrationNumber: data.get("registrationNumber").trim(),
+        institution: data.get("institution").trim(),
+        programme: data.get("programme").trim(),
+        title: data.get("title").trim(),
+        reportType: data.get("reportType"),
+        instructions: data.get("instructions").trim(),
+        additional: data.get("additional").trim()
+    };
 
-    const heading=document.createElement("h3");
-    heading.textContent="Review Your Report Request";
-    result.appendChild(heading);
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting request...";
+    result.style.display = "none";
 
-    addDetail(result,"Full Names",data.get("fullName"));
-    addDetail(result,"Registration Number",data.get("registrationNumber"));
-    addDetail(result,"Institution",data.get("institution"));
-    addDetail(result,"Programme / Course",data.get("programme"));
-    addDetail(result,"Complete Report Title",data.get("title"));
-    addDetail(result,"Report Type",data.get("reportType"));
-    addDetail(result,"Report Instructions",data.get("instructions"));
-    addFileList(result,"Reference Documents",form.elements.references);
-    addFileList(result,"Experimental Data",form.elements.dataFiles);
-    addDetail(result,"Additional Information",data.get("additional"));
+    try{
+        const response = await fetch(
+            API_URL + "/api/reports/submit",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json",
+                    "Authorization":"Bearer " + token
+                },
+                body:JSON.stringify(payload)
+            }
+        );
 
-    const notice=document.createElement("div");
-    notice.className="status";
+        const responseData = await response.json();
 
-    const status=document.createElement("p");
-    status.textContent=
-        "DEMONSTRATION MODE: Your request is displayed for review only. Files have not been uploaded, AI generation has not taken place, and no payment has been made.";
+        if(!response.ok){
+            throw new Error(
+                responseData.error || "Unable to submit your request."
+            );
+        }
 
-    notice.appendChild(status);
-    result.appendChild(notice);
+        form.reset();
 
-    result.scrollIntoView({behavior:"smooth"});
+        showMessage(
+            "Your report request has been saved successfully.\n\n" +
+            "Request ID: " + responseData.request.id + "\n" +
+            "Report Title: " + responseData.request.report_title + "\n" +
+            "Status: " + responseData.request.status + "\n\n" +
+            "Your report details are saved in EduHub. " +
+            "AI generation, file uploads and M-Pesa payment are not yet connected.",
+            "success"
+        );
+
+    }catch(error){
+        showMessage(error.message,"error");
+    }finally{
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Report Request";
+    }
 });
 </script>
 
 </body>
-  </html>
-  
+</html>
