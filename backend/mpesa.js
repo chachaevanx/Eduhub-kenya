@@ -1,6 +1,4 @@
-
 const express = require("express");
-const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 
 const router = express.Router();
@@ -81,7 +79,7 @@ async function getAccessToken() {
     const data = await response.json();
 
     if (!response.ok || !data.access_token) {
-        throw new Error("Could not authenticate with M-Pesa.");
+        throw new Error("M-Pesa authentication failed.");
     }
 
     return data.access_token;
@@ -114,7 +112,7 @@ function authenticate(req, res, next) {
         next();
     } catch {
         return res.status(401).json({
-            error: "Your session is invalid or has expired. Please log in again."
+            error: "Your session is invalid or has expired."
         });
     }
 }
@@ -148,7 +146,7 @@ async function queryStkStatus(checkoutRequestId) {
     const data = await response.json();
 
     if (!response.ok) {
-        throw new Error("M-Pesa payment verification is temporarily unavailable.");
+        throw new Error("M-Pesa verification is temporarily unavailable.");
     }
 
     return data;
@@ -192,7 +190,13 @@ async function activateSubscription(pool, payment) {
             return;
         }
 
-        const now = new Date();
+        if (
+            !current.user_id ||
+            !current.plan_id ||
+            !current.mpesa_receipt_number
+        ) {
+            throw new Error("Payment record is incomplete.");
+        }
 
         const planResult = await client.query(
             `SELECT id, duration_days
@@ -206,6 +210,7 @@ async function activateSubscription(pool, payment) {
         }
 
         const plan = planResult.rows[0];
+        const now = new Date();
 
         const existing = await client.query(
             `SELECT id, expires_at
@@ -219,12 +224,10 @@ async function activateSubscription(pool, payment) {
             [current.user_id, current.plan_id]
         );
 
-        let subscriptionId;
-
         if (existing.rows.length) {
             const subscription = existing.rows[0];
-
             const previousExpiry = subscription.expires_at;
+
             const startFrom =
                 previousExpiry && new Date(previousExpiry) > now
                     ? new Date(previousExpiry)
@@ -235,23 +238,22 @@ async function activateSubscription(pool, payment) {
                 Number(plan.duration_days) * 86400000
             );
 
-            subscriptionId = subscription.id;
-
             await client.query(
                 `UPDATE student_subscriptions
                  SET expires_at = $1,
                      status = 'active',
                      updated_at = NOW()
                  WHERE id = $2`,
-                [newExpiry, subscriptionId]
+                [newExpiry, subscription.id]
             );
 
             await client.query(
                 `INSERT INTO subscription_renewals
-                 (subscription_id, payment_id, previous_expiry, new_expiry)
+                 (subscription_id, payment_id,
+                  previous_expiry, new_expiry)
                  VALUES ($1, $2, $3, $4)`,
                 [
-                    subscriptionId,
+                    subscription.id,
                     current.id,
                     previousExpiry,
                     newExpiry
@@ -263,14 +265,13 @@ async function activateSubscription(pool, payment) {
                 Number(plan.duration_days) * 86400000
             );
 
-            const created = await client.query(
+            await client.query(
                 `INSERT INTO student_subscriptions
                  (user_id, plan_id, payment_id, status,
                   started_at, expires_at, auto_renew,
                   created_at, updated_at)
                  VALUES ($1, $2, $3, 'active',
-                         $4, $5, FALSE, NOW(), NOW())
-                 RETURNING id`,
+                         $4, $5, FALSE, NOW(), NOW())`,
                 [
                     current.user_id,
                     current.plan_id,
@@ -279,8 +280,6 @@ async function activateSubscription(pool, payment) {
                     newExpiry
                 ]
             );
-
-            subscriptionId = created.rows[0].id;
         }
 
         await client.query(
@@ -293,8 +292,6 @@ async function activateSubscription(pool, payment) {
         );
 
         await client.query("COMMIT");
-
-        return subscriptionId;
     } catch (error) {
         await client.query("ROLLBACK");
         throw error;
@@ -316,7 +313,7 @@ router.post("/subscription", authenticate, async (req, res) => {
         });
     }
 
-    let client;
+    let paymentId = null;
 
     try {
         const phone = normalizePhone(req.body.phone);
@@ -350,9 +347,7 @@ router.post("/subscription", authenticate, async (req, res) => {
             });
         }
 
-        client = await pool.connect();
-
-        const inserted = await client.query(
+        const inserted = await pool.query(
             `INSERT INTO payment_transactions
              (user_id, plan_id, payment_type, phone_number,
               amount_kes, currency, payment_method, status,
@@ -363,7 +358,7 @@ router.post("/subscription", authenticate, async (req, res) => {
             [req.userId, plan.id, phone, amount]
         );
 
-        const paymentId = inserted.rows[0].id;
+        paymentId = inserted.rows[0].id;
 
         const config = getConfig();
         const token = await getAccessToken();
@@ -373,7 +368,7 @@ router.post("/subscription", authenticate, async (req, res) => {
             config.shortcode + config.passkey + timestamp
         ).toString("base64");
 
-        const stkResponse = await fetch(
+        const response = await fetch(
             `${BASE_URL}/mpesa/stkpush/v1/processrequest`,
             {
                 method: "POST",
@@ -399,10 +394,10 @@ router.post("/subscription", authenticate, async (req, res) => {
             }
         );
 
-        const stkData = await stkResponse.json();
+        const stkData = await response.json();
 
         if (
-            !stkResponse.ok ||
+            !response.ok ||
             String(stkData.ResponseCode) !== "0" ||
             !stkData.CheckoutRequestID
         ) {
@@ -415,7 +410,7 @@ router.post("/subscription", authenticate, async (req, res) => {
                 [
                     stkData.errorMessage ||
                     stkData.ResponseDescription ||
-                    "M-Pesa could not initiate the payment.",
+                    "M-Pesa could not initiate payment.",
                     paymentId
                 ]
             );
@@ -424,7 +419,7 @@ router.post("/subscription", authenticate, async (req, res) => {
                 error:
                     stkData.errorMessage ||
                     stkData.ResponseDescription ||
-                    "M-Pesa could not initiate the payment."
+                    "M-Pesa could not initiate payment."
             });
         }
 
@@ -441,10 +436,9 @@ router.post("/subscription", authenticate, async (req, res) => {
             ]
         );
 
-        return res.status(200).json({
-            message: "M-Pesa payment prompt sent. Complete payment on your phone.",
+        return res.json({
+            message: "Payment prompt sent. Complete payment on your phone.",
             payment_id: paymentId,
-            checkout_request_id: stkData.CheckoutRequestID,
             amount_kes: amount,
             plan: plan.plan_name,
             status: "pending"
@@ -452,24 +446,34 @@ router.post("/subscription", authenticate, async (req, res) => {
     } catch (error) {
         console.error("STK initiation error:", error.message);
 
+        if (paymentId) {
+            await pool.query(
+                `UPDATE payment_transactions
+                 SET status = 'failed',
+                     result_description = $1,
+                     updated_at = NOW()
+                 WHERE id = $2 AND status = 'pending'`,
+                ["STK initiation failed.", paymentId]
+            ).catch(() => {});
+        }
+
         return res.status(500).json({
             error: error.message.includes("valid Kenyan")
                 ? error.message
                 : "Could not start M-Pesa payment. Please try again."
         });
-    } finally {
-        if (client) client.release();
     }
 });
 
 /*
- * Safaricom callback.
+ * Safaricom payment callback.
  * POST /api/payments/mpesa/callback
  */
 router.post("/callback", async (req, res) => {
     const pool = req.app.locals.pool;
+    let payment = null;
 
-    // Acknowledge the callback even if later processing needs retry.
+    // Respond promptly to Safaricom.
     res.status(200).json({
         ResultCode: 0,
         ResultDesc: "Accepted"
@@ -492,7 +496,7 @@ router.post("/callback", async (req, res) => {
 
         if (!result.rows.length) return;
 
-        const payment = result.rows[0];
+        payment = result.rows[0];
 
         if (payment.status === "successful") return;
 
@@ -511,8 +515,7 @@ router.post("/callback", async (req, res) => {
                      result_description = $3,
                      callback_payload = $4,
                      updated_at = NOW()
-                 WHERE id = $5
-                   AND status = 'pending'`,
+                 WHERE id = $5 AND status = 'pending'`,
                 [
                     failedStatus,
                     String(callback.ResultCode),
@@ -539,8 +542,7 @@ router.post("/callback", async (req, res) => {
             return;
         }
 
-        // Do not trust an unsigned callback alone.
-        // Confirm the CheckoutRequestID directly with Daraja.
+        // Confirm success directly with Safaricom.
         const verification = await queryStkStatus(
             callback.CheckoutRequestID
         );
@@ -567,16 +569,20 @@ router.post("/callback", async (req, res) => {
             return;
         }
 
+        const callbackAmount = Number(items.Amount);
+        const callbackPhone = normalizePhone(items.PhoneNumber);
+        const receipt = String(items.MpesaReceiptNumber || "");
+
         if (
-            items.Amount !== undefined &&
-            Number(items.Amount) !== Number(payment.amount_kes)
+            !Number.isFinite(callbackAmount) ||
+            callbackAmount !== Number(payment.amount_kes)
         ) {
-            throw new Error("Payment amount does not match the transaction.");
+            throw new Error("Payment amount does not match.");
         }
 
-        const receipt = items.MpesaReceiptNumber
-            ? String(items.MpesaReceiptNumber)
-            : null;
+        if (callbackPhone !== payment.phone_number) {
+            throw new Error("Payment phone number does not match.");
+        }
 
         if (!receipt) {
             throw new Error("M-Pesa receipt number is missing.");
@@ -596,27 +602,28 @@ router.post("/callback", async (req, res) => {
             );
 
             if (
-                locked.rows.length &&
-                locked.rows[0].status !== "successful"
+                !locked.rows.length ||
+                locked.rows[0].status === "successful"
             ) {
-                await client.query(
-                    `UPDATE payment_transactions
-                     SET status = 'pending',
-                         mpesa_receipt_number = $1,
-                         result_code = '0',
-                         result_description = $2,
-                         callback_payload = $3,
-                         verified_at = NOW(),
-                         updated_at = NOW()
-                     WHERE id = $4`,
-                    [
-                        receipt,
-                        callback.ResultDesc,
-                        req.body,
-                        payment.id
-                    ]
-                );
+                await client.query("COMMIT");
+                return;
             }
+
+            await client.query(
+                `UPDATE payment_transactions
+                 SET mpesa_receipt_number = $1,
+                     result_code = '0',
+                     result_description = $2,
+                     callback_payload = $3,
+                     updated_at = NOW()
+                 WHERE id = $4`,
+                [
+                    receipt,
+                    callback.ResultDesc || "Payment verified.",
+                    req.body,
+                    payment.id
+                ]
+            );
 
             await client.query("COMMIT");
         } catch (error) {
@@ -626,7 +633,6 @@ router.post("/callback", async (req, res) => {
             client.release();
         }
 
-        // Activate in a separate transaction.
         await activateSubscription(pool, payment);
 
         await pool.query(
@@ -643,7 +649,7 @@ router.post("/callback", async (req, res) => {
             ]
         );
     } catch (error) {
-        console.error("M-Pesa callback processing error:", error.message);
+        console.error("M-Pesa callback error:", error.message);
 
         try {
             await pool.query(
@@ -654,19 +660,19 @@ router.post("/callback", async (req, res) => {
                  VALUES ($1, $2, 'verification_error', $3,
                          'backend', NOW())`,
                 [
-                    payment?.id || null,
+                    payment ? payment.id : null,
                     callback.CheckoutRequestID,
                     { error: error.message }
                 ]
             );
         } catch (logError) {
-            console.error("Payment log error:", logError.message);
+            console.error("Payment logging error:", logError.message);
         }
     }
 });
 
 /*
- * Check payment and subscription status.
+ * Check payment status.
  * GET /api/payments/mpesa/status/:paymentId
  */
 router.get("/status/:paymentId", authenticate, async (req, res) => {
@@ -682,7 +688,7 @@ router.get("/status/:paymentId", authenticate, async (req, res) => {
                 s.expires_at
              FROM payment_transactions p
              LEFT JOIN student_subscriptions s
-     ON s.payment_id = p.id
+               ON s.payment_id = p.id
              WHERE p.id = $1
                AND p.user_id = $2`,
             [req.params.paymentId, req.userId]
@@ -705,3 +711,5 @@ router.get("/status/:paymentId", authenticate, async (req, res) => {
 });
 
 module.exports = router;
+                
+     
