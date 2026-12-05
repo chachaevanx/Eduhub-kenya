@@ -3,142 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123b70">
-<title>Login | EduHub Kenya</title>
+<meta name="theme-color" content="#071b35">
+<title>Student Login | EduHub Kenya</title>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#f2f6fc;
+  color:#24364b;
+  min-height:100vh;
 }
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f2f6fc;
-    color: #243247;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+header{
+  background:#071b35;
+  padding:18px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:white;
 }
-
-header {
-    background: #123b70;
-    color: white;
-    padding: 18px 6%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.logo{
+  color:white;
+  font-size:22px;
+  font-weight:bold;
+  text-decoration:none;
 }
-
-.logo {
-    font-size: 23px;
-    font-weight: bold;
+.logo span{color:#42d6a1}
+header a.home{color:white;text-decoration:none}
+.container{
+  width:min(440px,92%);
+  margin:65px auto;
 }
-
-header a {
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
+.card{
+  background:white;
+  padding:30px;
+  border-radius:14px;
+  box-shadow:0 7px 25px #102a4d12;
 }
-
-main {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 35px 15px;
+h1{color:#071b35;font-size:27px;margin-bottom:10px}
+.intro{
+  color:#64748b;
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:25px;
 }
-
-.login-card {
-    background: white;
-    width: 100%;
-    max-width: 440px;
-    padding: 32px 25px;
-    border-radius: 14px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+label{
+  display:block;
+  font-weight:bold;
+  font-size:14px;
+  margin-bottom:8px;
 }
-
-.login-card h1 {
-    text-align: center;
-    color: #123b70;
-    margin-bottom: 10px;
+.field{margin-bottom:19px}
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #cbd5e1;
+  border-radius:7px;
+  font-size:15px;
 }
-
-.subtitle {
-    text-align: center;
-    color: #68778b;
-    font-size: 14px;
-    margin-bottom: 25px;
+input:focus{
+  outline:2px solid #1769df;
+  border-color:#1769df;
 }
-
-label {
-    display: block;
-    font-weight: bold;
-    font-size: 14px;
-    margin: 16px 0 7px;
+button{
+  width:100%;
+  padding:14px;
+  background:#0b9b72;
+  color:white;
+  border:0;
+  border-radius:8px;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
 }
-
-input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #ccd5e0;
-    border-radius: 7px;
-    font-size: 15px;
-    outline: none;
+button:disabled{opacity:.6}
+.message{
+  display:none;
+  padding:13px;
+  border-radius:8px;
+  margin-bottom:18px;
+  font-size:14px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
 }
-
-input:focus {
-    border-color: #1769aa;
+.message.error{
+  display:block;
+  background:#fff0f0;
+  color:#a32929;
 }
-
-button {
-    width: 100%;
-    padding: 14px;
-    margin-top: 22px;
-    border: none;
-    border-radius: 7px;
-    background: #1769aa;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+.message.success{
+  display:block;
+  background:#e8f8ef;
+  color:#17643b;
 }
-
-button:hover {
-    background: #0e4f86;
+.links{
+  margin-top:22px;
+  text-align:center;
+  font-size:14px;
+  line-height:2;
+  color:#64748b;
 }
-
-.links {
-    text-align: center;
-    margin-top: 20px;
-    font-size: 14px;
-    line-height: 2;
+.links a{
+  color:#1769df;
+  font-weight:bold;
+  text-decoration:none;
 }
-
-.links a {
-    color: #1769aa;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-footer {
-    background: #0d2d52;
-    color: white;
-    text-align: center;
-    padding: 17px;
-    font-size: 13px;
-}
-
-.message {
-    display: none;
-    background: #fff3cd;
-    color: #765b00;
-    padding: 12px;
-    border-radius: 7px;
-    font-size: 14px;
-    margin-top: 15px;
-    text-align: center;
+footer{
+  text-align:center;
+  color:#64748b;
+  font-size:12px;
+  padding:20px;
 }
 </style>
 </head>
@@ -146,71 +120,133 @@ footer {
 <body>
 
 <header>
-    <div class="logo">EduHub Kenya</div>
-    <a href="index.html">Home</a>
+  <a href="index.html" class="logo">EduHub <span>Kenya</span></a>
+  <a href="index.html" class="home">← Home</a>
 </header>
 
-<main>
-    <section class="login-card">
-        <h1>Welcome Back</h1>
-        <p class="subtitle">Login to your EduHub Kenya account</p>
+<main class="container">
+  <section class="card">
+    <h1>Welcome Back</h1>
+    <p class="intro">
+      Log in to your EduHub Kenya student account.
+    </p>
 
-        <form id="loginForm">
-            <label for="email">Email Address</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Enter your email address"
-                required
-            >
+    <div id="message" class="message" role="status"></div>
 
-            <label for="password">Password</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter your password"
-                required
-            >
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+          required
+        >
+      </div>
 
-            <button type="submit">Login</button>
-        </form>
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
+      </div>
 
-        <div class="message" id="message">
-            Login authentication is not connected yet.
-            Your account will be verified after we connect the backend.
-        </div>
+      <button type="submit" id="loginBtn">Login to EduHub</button>
+    </form>
 
-        <div class="links">
-            <p>Don't have an account?
-                <a href="register.html">Join EduHub</a>
-            </p>
-            <p><a href="index.html">Return to Homepage</a></p>
-        </div>
-    </section>
+    <div class="links">
+      Don't have an account?
+      <a href="register.html">Create an account</a>
+      <br>
+      <a href="index.html">Return to homepage</a>
+    </div>
+  </section>
 </main>
 
 <footer>
-    © <span id="year"></span> EduHub Kenya. All Rights Reserved.
+  © <span id="year"></span> EduHub Kenya. All rights reserved.
 </footer>
 
 <script>
+const API_BASE = "https://eduhub-kenya.onrender.com";
+
 document.getElementById("year").textContent =
-    new Date().getFullYear();
+  new Date().getFullYear();
 
-document.getElementById("loginForm").addEventListener("submit", function(event) {
-    event.preventDefault();
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginBtn = document.getElementById("loginBtn");
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = "message " + type;
+}
 
-    if (!email || !password) {
-        alert("Please enter your email and password.");
-        return;
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = "Signing in...";
+  message.className = "message";
+
+  try {
+    const response = await fetch(
+      API_BASE + "/api/auth/login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email,
+          password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Login failed. Please try again."
+      );
     }
 
-    document.getElementById("message").style.display = "block";
+    if (!data.token || !data.user) {
+      throw new Error("The server returned an incomplete login response.");
+    }
+
+    // Keep the login session in this browser tab.
+    sessionStorage.setItem("eduhub_token", data.token);
+    sessionStorage.setItem(
+      "eduhub_user",
+      JSON.stringify(data.user)
+    );
+
+    showMessage("Login successful. Opening your dashboard...", "success");
+
+    window.location.href = "student-dashboard.html";
+
+  } catch (error) {
+    showMessage(
+      error.message || "Unable to connect to EduHub. Try again.",
+      "error"
+    );
+
+    loginBtn.disabled = false;
+    loginBtn.textContent = "Login to EduHub";
+  }
 });
 </script>
 
