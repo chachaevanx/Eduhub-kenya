@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Student Marketplace | EduHub Kenya</title>
+
+<style>
+:root {
+  --blue:#123b70;
+  --blue2:#1d5ca8;
+  --light:#f3f6fb;
+  --white:#fff;
+  --text:#1d2939;
+  --muted:#667085;
+  --border:#e4e9f1;
+  --green:#13834a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+header{
+  background:var(--blue);
+  color:white;
+  padding:16px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.logo{font-size:21px;font-weight:bold}
+header a{
+  color:white;
+  text-decoration:none;
+  margin-left:14px;
+  font-size:14px;
+}
+.container{max-width:1150px;margin:auto;padding:25px 16px}
+.hero{
+  background:linear-gradient(120deg,#123b70,#2874bd);
+  color:white;
+  padding:32px 25px;
+  border-radius:15px;
+}
+.hero h1{margin:0 0 10px;font-size:29px}
+.hero p{line-height:1.6;max-width:650px}
+.hero button{
+  background:white;color:var(--blue);
+  border:0;padding:12px 18px;border-radius:7px;
+  font-weight:bold;cursor:pointer;
+}
+.section-title{margin:28px 0 15px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;margin-top:20px;
+}
+.stat,.panel,.listing{
+  background:white;border:1px solid var(--border);
+  border-radius:12px;padding:17px;
+}
+.stat strong{display:block;font-size:23px;color:var(--blue)}
+.stat span{font-size:13px;color:var(--muted)}
+.toolbar{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr;
+  gap:10px;margin:18px 0;
+}
+input,select,textarea{
+  width:100%;padding:12px;
+  border:1px solid #d5dce7;border-radius:7px;
+  font-size:14px;background:white;
+}
+textarea{min-height:100px;resize:vertical}
+button{
+  cursor:pointer;
+}
+.primary{
+  background:var(--blue2);color:white;
+  border:0;padding:12px 17px;border-radius:7px;
+  font-weight:bold;
+}
+.secondary{
+  background:white;color:var(--blue);
+  border:1px solid var(--blue2);
+  padding:10px 14px;border-radius:7px;
+}
+.listings{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:15px;
+}
+.listing{padding:0;overflow:hidden}
+.listing-image{
+  height:145px;background:#e8eff8;
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;
+}
+.listing-body{padding:15px}
+.tag{
+  display:inline-block;background:#eaf1fb;
+  color:var(--blue);padding:5px 8px;
+  border-radius:20px;font-size:11px;margin-bottom:8px;
+}
+.listing h3{margin:5px 0 8px;font-size:17px}
+.listing p{font-size:13px;line-height:1.5;color:var(--muted)}
+.price{font-size:19px;font-weight:bold;color:var(--green)}
+.seller{font-size:12px;color:var(--muted);margin:10px 0}
+.listing button{width:100%}
+.form-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.full{grid-column:1/-1}
+.panel h2{margin-top:0;color:var(--blue)}
+.notice{
+  background:#fff8e8;border:1px solid #f2dfb2;
+  padding:12px;border-radius:8px;
+  color:#76551b;font-size:13px;line-height:1.5;
+}
+.empty{
+  display:none;text-align:center;padding:30px;
+  color:var(--muted);background:white;border-radius:10px;
+}
+footer{
+  background:#102e52;color:white;
+  padding:25px 16px;text-align:center;
+  margin-top:35px;font-size:13px;line-height:1.8;
+}
+footer a{color:white}
+@media(max-width:650px){
+  header{align-items:flex-start}
+  header nav{width:100%}
+  header a{margin:0 12px 0 0}
+  .toolbar,.form-grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .hero h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">EduHub Kenya</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="community.html">Community</a>
+  </nav>
+</header>
+
+<main class="container">
+
+<section class="hero">
+  <h1>EduHub Student Marketplace</h1>
+  <p>
+    Discover student products and services, advertise your skills,
+    find business opportunities and connect with fellow students
+    across Kenya.
+  </p>
+  <button onclick="document.getElementById('addListing').scrollIntoView({behavior:'smooth'})">
+    + Advertise Your Product or Service
+  </button>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <strong>Products</strong>
+    <span>Student products and supplies</span>
+  </div>
+  <div class="stat">
+    <strong>Services</strong>
+    <span>Skills and professional services</span>
+  </div>
+  <div class="stat">
+    <strong>Opportunities</strong>
+    <span>Collaboration and partnerships</span>
+  </div>
+</section>
+
+<h2 class="section-title">Explore Marketplace</h2>
+
+<div class="toolbar">
+  <input id="search" type="search" placeholder="Search products or services..." oninput="filterListings()">
+
+  <select id="category" onchange="filterListings()">
+    <option value="all">All categories</option>
+    <option value="Technology">Technology</option>
+    <option value="Academic">Academic Services</option>
+    <option value="Design">Graphic Design</option>
+    <option value="Fashion">Fashion</option>
+    <option value="Electronics">Electronics</option>
+    <option value="Business">Business</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <select id="type" onchange="filterListings()">
+    <option value="all">All listing types</option>
+    <option value="Product">Products</option>
+    <option value="Service">Services</option>
+    <option value="Collaboration">Collaboration</option>
+  </select>
+</div>
+
+<div class="listings" id="listings">
+
+  <article class="listing" data-category="Technology" data-type="Service">
+    <div class="listing-image">💻</div>
+    <div class="listing-body">
+      <span class="tag">Technology · Service</span>
+      <h3>Website Development</h3>
+      <p>Basic business websites, portfolios and student project websites.</p>
+      <div class="price">From KSh 2,000</div>
+      <div class="seller">Student service provider · Demo listing</div>
+      <button class="secondary" onclick="enquire('Website Development')">Enquire</button>
+    </div>
+  </article>
+
+  <article class="listing" data-category="Design" data-type="Service">
+    <div class="listing-image">🎨</div>
+    <div class="listing-body">
+      <span class="tag">Graphic Design · Service</span>
+      <h3>Graphic Design Services</h3>
+      <p>Posters, logos, business cards and social media designs.</p>
+      <div class="price">From KSh 300</div>
+      <div class="seller">Student designer · Demo listing</div>
+      <button class="secondary" onclick="enquire('Graphic Design Services')">Enquire</button>
+    </div>
+  </article>
+
+  <article class="listing" data-category="Electronics" data-type="Product">
+    <div class="listing-image">🎧</div>
+    <div class="listing-body">
+      <span class="tag">Electronics · Product</span>
+      <h3>Student Accessories</h3>
+      <p>Headphones, charging cables and other everyday accessories.</p>
+      <div class="price">From KSh 250</div>
+      <div class="seller">Student seller · Demo listing</div>
+      <button class="secondary" onclick="enquire('Student Accessories')">Enquire</button>
+    </div>
+  </article>
+
+  <article class="listing" data-category="Academic" data-type="Service">
+    <div class="listing-image">📚</div>
+    <div class="listing-body">
+      <span class="tag">Academic Services · Service</span>
+      <h3>Academic Tutoring</h3>
+      <p>Peer tutoring in mathematics, programming and engineering subjects.</p>
+      <div class="price">From KSh 200</div>
+      <div class="seller">Student tutor · Demo listing</div>
+      <button class="secondary" onclick="enquire('Academic Tutoring')">Enquire</button>
+    </div>
+  </article>
+
+  <article class="listing" data-category="Fashion" data-type="Product">
+    <div class="listing-image">👕</div>
+    <div class="listing-body">
+      <span class="tag">Fashion · Product</span>
+      <h3>Student Fashion</h3>
+      <p>Clothing, bags and other fashion accessories for students.</p>
+      <div class="price">From KSh 500</div>
+      <div class="seller">Student seller · Demo listing</div>
+      <button class="secondary" onclick="enquire('Student Fashion')">Enquire</button>
+    </div>
+  </article>
+
+  <article class="listing" data-category="Business" data-type="Collaboration">
+    <div class="listing-image">🤝</div>
+    <div class="listing-body">
+      <span class="tag">Business · Collaboration</span>
+      <h3>Find a Business Partner</h3>
+      <p>Connect with students interested in building student-led businesses.</p>
+      <div class="price">Collaboration</div>
+      <div class="seller">Student opportunity · Demo listing</div>
+      <button class="secondary" onclick="enquire('Business Partnership')">Enquire</button>
+    </div>
+  </article>
+
+</div>
+
+<div class="empty" id="empty">
+  No listings match your search. Try another keyword or category.
+</div>
+
+<section class="panel" id="addListing" style="margin-top:30px">
+  <h2>Advertise on EduHub</h2>
+  <p style="color:#667085;font-size:14px">
+    Submit your product, service or collaboration opportunity.
+  </p>
+
+  <div class="notice">
+    Demonstration form: submissions are not yet saved online.
+    Seller verification, moderation and permanent listings will be
+    implemented through the backend.
+  </div>
+
+  <form id="listingForm" style="margin-top:18px">
+    <div class="form-grid">
+
+      <div>
+        <label>Listing title</label>
+        <input id="title" required maxlength="80" placeholder="e.g. Website development">
+      </div>
+
+      <div>
+        <label>Category</label>
+        <select id="newCategory" required>
+          <option value="">Choose category</option>
+          <option>Technology</option>
+          <option>Academic</option>
+          <option>Design</option>
+          <option>Fashion</option>
+          <option>Electronics</option>
+          <option>Business</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Listing type</label>
+        <select id="newType" required>
+          <option value="">Choose type</option>
+          <option>Product</option>
+          <option>Service</option>
+          <option>Collaboration</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Price in KSh (enter 0 if free)</label>
+        <input id="price" type="number" min="0" required placeholder="e.g. 500">
+      </div>
+
+      <div class="full">
+        <label>Description</label>
+        <textarea id="description" required maxlength="500" placeholder="Describe what you are offering..."></textarea>
+      </div>
+
+      <div>
+        <label>Your name</label>
+        <input id="seller" required placeholder="Your full name">
+      </div>
+
+      <div>
+        <label>WhatsApp number</label>
+        <input id="phone" required type="tel" placeholder="07XXXXXXXX">
+      </div>
+
+      <div class="full">
+        <label>Product image (optional)</label>
+        <input id="photo" type="file" accept="image/*">
+      </div>
+
+      <div class="full">
+        <button class="primary" type="submit">Preview My Listing</button>
+      </div>
+
+    </div>
+  </form>
+
+  <div id="submissionMessage" style="margin-top:15px"></div>
+</section>
+
+<section class="panel" style="margin-top:20px">
+  <h2>Marketplace Guidelines</h2>
+  <ul style="line-height:1.9;font-size:14px;color:#475467">
+    <li>Provide accurate descriptions and prices.</li>
+    <li>Only advertise lawful products and services.</li>
+    <li>Do not post fraudulent offers or misleading information.</li>
+    <li>Respect other students and protect personal information.</li>
+    <li>Report suspicious listings when reporting becomes available.</li>
+    <li>EduHub will introduce seller verification and listing moderation.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <strong>EduHub Kenya</strong><br>
+  Learn · Connect · Grow<br>
+  Need assistance?
+  <a href="https://wa.me/254799446312" target="_blank">Contact us on WhatsApp</a><br>
+  © 2026 EduHub Kenya. All rights reserved.
+</footer>
+
+<script>
+function filterListings(){
+  const search = document.getElementById("search").value.toLowerCase();
+  const category = document.getElementById("category").value;
+  const type = document.getElementById("type").value;
+
+  const cards = document.querySelectorAll("#listings .listing");
+  let visible = 0;
+
+  cards.forEach(card => {
+    const matchesSearch = card.innerText.toLowerCase().includes(search);
+    const matchesCategory = category === "all" || card.dataset.category === category;
+    const matchesType = type === "all" || card.dataset.type === type;
+
+    const show = matchesSearch && matchesCategory && matchesType;
+    card.style.display = show ? "" : "none";
+
+    if(show) visible++;
+  });
+
+  document.getElementById("empty").style.display =
+    visible === 0 ? "block" : "none";
+}
+
+function enquire(item){
+  alert(
+    "You selected: " + item +
+    "\n\nThis is a demonstration listing. Seller enquiries and messaging will be connected when the EduHub backend is ready."
+  );
+}
+
+document.getElementById("listingForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const title = document.getElementById("title").value.trim();
+  const category = document.getElementById("newCategory").value;
+  const type = document.getElementById("newType").value;
+  const price = Number(document.getElementById("price").value);
+  const description = document.getElementById("description").value.trim();
+  const seller = document.getElementById("seller").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const photo = document.getElementById("photo").files[0];
+
+  if(!title || !category || !type || !description || !seller || !phone){
+    alert("Please complete all required fields.");
+    return;
+  }
+
+  if(price < 0 || !Number.isFinite(price)){
+    alert("Enter a valid price.");
+    return;
+  }
+
+  if(!/^(\+?254|0)7\d{8}$/.test(phone.replace(/\s/g,"")) &&
+     !/^(\+?254|0)1\d{8}$/.test(phone.replace(/\s/g,""))){
+    alert("Enter a valid Kenyan mobile number.");
+    return;
+  }
+
+  const card = document.createElement("article");
+  card.className = "listing";
+  card.dataset.category = category;
+  card.dataset.type = type;
+
+  const image = document.createElement("div");
+  image.className = "listing-image";
+  image.textContent = photo ? "🖼️" : "📦";
+
+  const body = document.createElement("div");
+  body.className = "listing-body";
+
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.textContent = category + " · " + type;
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = description;
+
+  const cost = document.createElement("div");
+  cost.className = "price";
+  cost.textContent = price === 0 ? "Free" : "KSh " + price.toLocaleString("en-KE");
+
+  const sellerInfo = document.createElement("div");
+  sellerInfo.className = "seller";
+  sellerInfo.textContent = seller + " · Preview only";
+
+  const button = document.createElement("button");
+  button.className = "secondary";
+  button.textContent = "Enquire";
+  button.type = "button";
+  button.addEventListener("click", () => enquire(title));
+
+  body.append(tag, heading, paragraph, cost, sellerInfo, button);
+  card.append(image, body);
+
+  document.getElementById("listings").prepend(card);
+  document.getElementById("listingForm").reset();
+  document.getElementById("submissionMessage").textContent =
+    "Your listing preview has been added. It is visible only in this browser session and has not been published online.";
+
+  filterListings();
+  document.getElementById("listings").scrollIntoView({behavior:"smooth"});
+});
+</script>
+
+</body>
+  </html>
+      
