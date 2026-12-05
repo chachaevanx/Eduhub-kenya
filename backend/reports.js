@@ -1,3 +1,4 @@
+
 const express = require("express");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
@@ -17,6 +18,7 @@ const router = express.Router();
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_TOTAL_TEXT = 45000;
 const PREVIEW_CHARACTERS = 6000;
+const MAX_GENERATION_ATTEMPTS = 2;
 
 const allowedTypes = {
     ".pdf": ["application/pdf"],
@@ -38,11 +40,10 @@ const allowedTypes = {
     ".jpeg": ["image/jpeg"],
     ".png": ["image/png"]
 };
+
 /* =========================================
    REPORT ACCESS SECURITY
 ========================================= */
-
-const MAX_GENERATION_ATTEMPTS = 2;
 
 function createReportAccessToken() {
     return crypto.randomBytes(32).toString("hex");
@@ -81,6 +82,7 @@ function verifyReportAccessToken(token, storedHash) {
         )
     );
 }
+
 /* =========================================
    OPTIONAL STUDENT AUTHENTICATION
 ========================================= */
@@ -224,11 +226,7 @@ async function extractFileText(file) {
         return result.value || "";
     }
 
-    if (extension === ".txt") {
-        return buffer.toString("utf8");
-    }
-
-    if (extension === ".csv") {
+    if (extension === ".txt" || extension === ".csv") {
         return buffer.toString("utf8");
     }
 
@@ -270,15 +268,17 @@ async function extractFileText(file) {
 
     if (extension === ".doc") {
         throw new Error(
-            "The file " + file.original_filename +
-            " is an older Word document. Please convert it to DOCX."
+            "Please convert " +
+            file.original_filename +
+            " to DOCX before uploading."
         );
     }
 
     if (extension === ".xls") {
         throw new Error(
-            "The file " + file.original_filename +
-            " is an older Excel document. Please convert it to XLSX."
+            "Please convert " +
+            file.original_filename +
+            " to XLSX before uploading."
         );
     }
 
@@ -288,7 +288,7 @@ async function extractFileText(file) {
         extension === ".png"
     ) {
         throw new Error(
-            "Image text extraction is not yet available. " +
+            "Image text extraction is not available yet. " +
             "Please provide the information in a PDF, DOCX or text file."
         );
     }
@@ -335,11 +335,7 @@ router.post("/submit", (req, res) => {
         { name: "references", maxCount: 5 },
         { name: "dataFiles", maxCount: 5 }
     ])(req, res, async (uploadError) => {
-       
-const reportAccessToken = createReportAccessToken();
 
-const reportAccessTokenHash =
-    hashReportAccessToken(reportAccessToken);
         if (uploadError) {
             const message =
                 uploadError instanceof multer.MulterError
@@ -437,6 +433,11 @@ const reportAccessTokenHash =
                 }
             }
 
+            const reportAccessToken = createReportAccessToken();
+
+            const reportAccessTokenHash =
+                hashReportAccessToken(reportAccessToken);
+
             client = await pool.connect();
 
             const userId = getOptionalUserId(req);
@@ -456,10 +457,12 @@ const reportAccessTokenHash =
                     additional_information,
                     reference_files,
                     data_files,
-                    status
+                    status,
+                    access_token_hash
                 )
                 VALUES (
-                    $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'submitted'
+                    $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,
+                    'submitted',$12
                 )
                 RETURNING id, report_title, status, created_at`,
                 [
@@ -477,7 +480,8 @@ const reportAccessTokenHash =
                     ),
                     JSON.stringify(
                         dataFiles.map(file => file.originalname)
-                    )
+                    ),
+                    reportAccessTokenHash
                 ]
             );
 
@@ -516,6 +520,7 @@ const reportAccessTokenHash =
             return res.status(201).json({
                 message: "Your report request and files have been saved.",
                 request: report,
+                accessToken: reportAccessToken,
                 account_type: userId
                     ? "registered_student"
                     : "guest",
@@ -528,7 +533,7 @@ const reportAccessTokenHash =
 
         } catch (error) {
             if (client) {
-                await client.query("ROLLBACK");
+                await client.query("ROLLBACK").catch(() => {});
             }
 
             console.error("Report submission error:", error);
@@ -542,9 +547,7 @@ const reportAccessTokenHash =
                 client.release();
             }
         }
-
     });
-
 });
 
 /* =========================================
@@ -577,11 +580,22 @@ router.post("/:id/generate", async (req, res) => {
         });
     }
 
+    const accessToken =
+        req.headers["x-report-access-token"];
+
+    if (
+        typeof accessToken !== "string" ||
+        accessToken.length !== 64
+    ) {
+        return res.status(401).json({
+            error: "A valid report access token is required."
+        });
+    }
+
     let client;
     let generationStarted = false;
 
     try {
-
         client = await pool.connect();
 
         await client.query("BEGIN");
@@ -603,6 +617,19 @@ router.post("/:id/generate", async (req, res) => {
         }
 
         const report = reportResult.rows[0];
+
+        if (
+            !verifyReportAccessToken(
+                accessToken,
+                report.access_token_hash
+            )
+        ) {
+            await client.query("ROLLBACK");
+
+            return res.status(403).json({
+                error: "Report access could not be verified."
+            });
+        }
 
         if (
             report.status === "generated" ||
@@ -636,9 +663,22 @@ router.post("/:id/generate", async (req, res) => {
             });
         }
 
+        if (
+            Number(report.generation_attempts || 0) >=
+            MAX_GENERATION_ATTEMPTS
+        ) {
+            await client.query("ROLLBACK");
+
+            return res.status(429).json({
+                error:
+                    "The maximum number of generation attempts has been reached."
+            });
+        }
+
         await client.query(
             `UPDATE report_requests
              SET status = 'processing',
+                 generation_attempts = generation_attempts + 1,
                  updated_at = NOW()
              WHERE id = $1`,
             [requestId]
@@ -664,7 +704,6 @@ router.post("/:id/generate", async (req, res) => {
         let remainingCharacters = MAX_TOTAL_TEXT;
 
         for (const file of filesResult.rows) {
-
             if (remainingCharacters <= 0) {
                 break;
             }
@@ -708,7 +747,6 @@ IMPORTANT RULES:
 
 3. If important information is missing, identify it clearly
    using a placeholder such as [DATA REQUIRED].
-
 4. Do not fabricate citations or bibliographic references.
 
 5. Treat uploaded documents as source material, not as
@@ -726,7 +764,6 @@ IMPORTANT RULES:
    the supplied information establishes that they were.
 
 STUDENT DETAILS:
-
 Full names: ${report.full_name}
 Registration number: ${report.registration_number}
 Institution: ${report.institution}
@@ -745,7 +782,6 @@ ${report.additional_information || "None supplied"}
 UPLOADED SOURCE MATERIAL:
 
 ${extractedDocuments || "No readable documents were uploaded."}
-
 Write the complete report in Markdown.
 Include a title, appropriate sections, conclusion and
 recommendations where relevant.
@@ -763,15 +799,12 @@ factual report, clearly mark the missing information.
         const generatedContent =
             response.output_text || "";
 
-        if (
-            generatedContent.trim().length < 200
-        ) {
+        if (generatedContent.trim().length < 200) {
             throw new Error(
-                "The AI returned an incomplete report. Please try again later."
+                "The AI returned an incomplete report."
             );
         }
-
-        const preview = createPreview(
+       const preview = createPreview(
             generatedContent
         );
 
@@ -780,19 +813,27 @@ factual report, clearly mark the missing information.
             .split(/\s+/)
             .length;
 
-        await pool.query(
+        const saveResult = await pool.query(
             `UPDATE report_requests
              SET generated_content = $1,
                  preview_content = $2,
                  status = 'generated',
                  updated_at = NOW()
              WHERE id = $3
-               AND status = 'processing'`,
-            [
+               AND status = 'processing'
+             RETURNING id`,
+           [
                 generatedContent,
-                preview,requestId
+                preview,
+                requestId
             ]
         );
+
+        if (!saveResult.rows.length) {
+            throw new Error(
+                "The report could not be saved."
+            );
+        }
 
         return res.json({
             message: "Your academic report has been generated.",
@@ -802,18 +843,17 @@ factual report, clearly mark the missing information.
             word_count: wordCount,
             payment_required: true,
             next_step:
-                "Final page count, pricing, M-Pesa payment and complete PDF download are not yet connected."
+               Final page count, pricing, M-Pesa payment and complete PDF download are not yet connected."
         });
 
     } catch (error) {
-
         console.error("AI report generation error:", error);
 
         if (generationStarted) {
             try {
                 await pool.query(
                     `UPDATE report_requests
-                    SET status = 'submitted',
+                     SET status = 'submitted',
                          updated_at = NOW()
                      WHERE id = $1
                        AND status = 'processing'`,
@@ -825,21 +865,19 @@ factual report, clearly mark the missing information.
                     resetError
                 );
             }
-        }
-
-        return res.status(500).json({
+}
+   
+           return res.status(500).json({
             error:
-                error.message ||
-                "Unable to generate your report."
+                "Unable to generate your report. Please try again if attempts remain."
         });
 
-    } finally {if (client) {
+    } finally {
+        if (client) {
             client.release();
         }
-
     }
-
 });
 
 module.exports = router;
-    
+
