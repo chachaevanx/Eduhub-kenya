@@ -1,1209 +1,537 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>AI Report Generator | EduHub Kenya</title>
 
-    <title>EduHub Kenya | Learn, Connect, Grow</title>
+<style>
+:root {
+    --primary: #123b70;
+    --secondary: #1769aa;
+    --accent: #21a6a1;
+    --light: #f4f7fb;
+    --text: #53647b;
+    --border: #e1e8f0;
+    --white: #ffffff;
+    --success: #16845b;
+}
 
-    <meta name="description" content="EduHub Kenya is a nationwide academic learning, skills development, AI assistance and student community platform.">
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-    <meta name="theme-color" content="#123b70">
+body {
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: #172b4d;
+    line-height: 1.6;
+}
 
-    <link rel="stylesheet" href="assets/css/styles.css">
+header {
+    background: var(--primary);
+    color: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.brand {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #123b70, #1769aa);
+    color: white;
+    padding: 35px 25px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: clamp(25px, 5vw, 36px);
+    margin-bottom: 10px;
+}
+
+.hero p {
+    max-width: 700px;
+    opacity: .92;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 22px rgba(20,48,80,.06);
+}
+
+.card h2 {
+    color: var(--primary);
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.field {
+    margin-bottom: 17px;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+    color: #172b4d;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #8bbce8;
+    border-color: var(--secondary);
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.upload-box {
+    border: 2px dashed #a9bfd6;
+    background: #f7faff;
+    border-radius: 12px;
+    padding: 23px;
+    text-align: center;
+}
+
+.upload-box p {
+    color: var(--text);
+    font-size: 13px;
+    margin: 8px 0 13px;
+}
+
+.upload-box input {
+    border: 0;
+    padding: 5px;
+    background: transparent;
+}
+
+.file-list {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.notice {
+    background: #eaf4ff;
+    border-left: 4px solid var(--secondary);
+    padding: 14px;
+    border-radius: 7px;
+    font-size: 14px;
+    margin: 18px 0;
+}
+
+.price-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.price {
+    background: #f5f8fc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-align: center;
+    padding: 16px 8px;
+}
+
+.price strong {
+    display: block;
+    color: var(--primary);
+    font-size: 24px;
+}
+
+.price span {
+    font-size: 13px;
+    color: var(--text);
+}
+
+button {
+    border: 0;
+    background: var(--primary);
+    color: white;
+    border-radius: 9px;
+    padding: 15px 22px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+}
+
+button:hover {
+    background: var(--secondary);
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.result {
+    display: none;
+    background: #eef8f3;
+    border: 1px solid #b9e2ce;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+@media(max-width: 650px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .price-list {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 19px;
+    }
+
+    header {
+        padding: 15px 5%;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<!-- ================= HEADER ================= -->
-
-<header class="main-header">
-    <div class="container header-content">
-
-        <a href="#" class="brand" data-page="home">
-            <span class="brand-icon">🎓</span>
-            <span>
-                <strong>EduHub</strong>
-                <small>KENYA</small>
-            </span>
-        </a>
-
-        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">
-            ☰
-        </button>
-
-        <nav class="main-nav" id="mainNav">
-            <a href="#home" data-page="home">Home</a>
-            <a href="#features" data-page="features">Features</a>
-            <a href="#library" data-page="library">Library</a>
-            <a href="#courses" data-page="courses">Short Courses</a>
-            <a href="#community" data-page="community">Community</a>
-            <a href="#marketplace" data-page="marketplace">Marketplace</a>
-        </nav>
-
-        <div class="header-actions">
-            <button class="btn btn-outline" id="loginButton">
-                Login
-            </button>
-
-            <button class="btn btn-primary" id="registerButton">
-                Join EduHub
-            </button>
-        </div>
-
-    </div>
+<header>
+    <div class="brand">EduHub Kenya</div>
+    <a href="index.html">← Back to Home</a>
 </header>
 
+<main class="container">
 
-<!-- ================= MAIN CONTENT ================= -->
+    <section class="hero">
+        <h1>AI Academic Report Generator</h1>
+        <p>
+            Prepare academic, laboratory, engineering, research,
+            attachment and project reports using your own reference
+            materials and experimental data.
+        </p>
+    </section>
 
-<main id="mainContent">
+    <form id="reportForm">
 
-    <!-- HOME PAGE -->
+        <section class="card">
+            <h2>1. Student Information</h2>
 
-    <section class="page-section active" id="home">
-
-        <section class="hero-section">
-            <div class="container hero-content">
-
-                <div class="hero-text">
-                    <span class="hero-label">🇰🇪 Built for Kenyan Learners</span>
-
-                    <h1>
-                        Your Education.<br>
-                        Your Skills.<br>
-                        <span>Your Future.</span>
-                    </h1>
-
-                    <p>
-                        Welcome to EduHub Kenya, a digital platform bringing
-                        students, institutions, academic resources, AI learning
-                        tools and practical skills together.
-                    </p>
-
-                    <div class="hero-buttons">
-                        <button class="btn btn-primary btn-large" id="heroRegister">
-                            Get Started
-                        </button>
-
-                        <button class="btn btn-outline btn-large" id="exploreButton">
-                            Explore EduHub
-                        </button>
-                    </div>
-
-                    <div class="hero-statistics">
-                        <div>
-                            <strong>Nationwide</strong>
-                            <small>Learning community</small>
-                        </div>
-
-                        <div>
-                            <strong>AI Powered</strong>
-                            <small>Academic assistance</small>
-                        </div>
-
-                        <div>
-                            <strong>Practical</strong>
-                            <small>Skills development</small>
-                        </div>
-                    </div>
+            <div class="grid">
+                <div class="field">
+                    <label for="fullName">Full Names *</label>
+                    <input id="fullName" name="fullName"
+                        type="text" required
+                        placeholder="Enter your full names">
                 </div>
 
-                <div class="hero-visual">
-                    <div class="hero-card">
-                        <div class="hero-card-icon">🎓</div>
-                        <h3>Learn Without Limits</h3>
-                        <p>
-                            Study smarter, develop practical skills and
-                            connect with other learners.
-                        </p>
-
-                        <div class="hero-card-items">
-                            <span>📚 Academic Library</span>
-                            <span>🤖 AI Learning Assistant</span>
-                            <span>💻 Free Short Courses</span>
-                            <span>🌍 Student Community</span>
-                        </div>
-                    </div>
+                <div class="field">
+                    <label for="regNumber">Registration Number *</label>
+                    <input id="regNumber" name="regNumber"
+                        type="text" required
+                        placeholder="Enter registration number">
                 </div>
 
-            </div>
-        </section>
-
-
-        <!-- INTRODUCTION -->
-
-        <section class="intro-section container">
-            <div class="section-heading">
-                <span>WELCOME TO EDUHUB</span>
-                <h2>One Platform. Many Opportunities.</h2>
-                <p>
-                    A connected academic and professional development
-                    environment for learners across Kenya.
-                </p>
-            </div>
-
-            <div class="intro-grid">
-
-                <article class="intro-card">
-                    <div class="feature-icon">📖</div>
-                    <h3>Study Smarter</h3>
-                    <p>
-                        Access organised academic resources, revision
-                        materials and learning support.
-                    </p>
-                </article>
-
-                <article class="intro-card">
-                    <div class="feature-icon">🤖</div>
-                    <h3>Learn with AI</h3>
-                    <p>
-                        Get assistance understanding concepts, preparing
-                        reports and developing academic projects.
-                    </p>
-                </article>
-
-                <article class="intro-card">
-                    <div class="feature-icon">🚀</div>
-                    <h3>Build Practical Skills</h3>
-                    <p>
-                        Take short courses, complete practical assignments
-                        and develop your skills portfolio.
-                    </p>
-                </article>
-
-            </div>
-        </section>
-
-
-        <!-- PLATFORM FEATURES -->
-
-        <section class="features-section" id="features">
-            <div class="container">
-
-                <div class="section-heading">
-                    <span>EXPLORE OUR PLATFORM</span>
-                    <h2>Everything You Need to Grow</h2>
-                    <p>
-                        Academic support, technology, collaboration
-                        and professional development.
-                    </p>
+                <div class="field">
+                    <label for="institution">Institution *</label>
+                    <input id="institution" name="institution"
+                        type="text" required
+                        placeholder="University or college">
                 </div>
 
-                <div class="features-grid">
-
-                    <article class="feature-card">
-                        <div class="feature-icon">📚</div>
-                        <h3>Academic Library</h3>
-                        <p>
-                            Browse notes, revision materials, past papers,
-                            practical guides and approved learning resources.
-                        </p>
-                        <button data-page="library" class="text-link">
-                            Explore Library →
-                        </button>
-                    </article>
-
-                    <article class="feature-card">
-                        <div class="feature-icon">📝</div>
-                        <h3>AI Report Generator</h3>
-                        <p>
-                            Generate structured academic, laboratory,
-                            engineering and fieldwork reports.
-                        </p>
-                        <button data-service="reports" class="text-link">
-                            Learn More →
-                        </button>
-                    </article>
-
-                    <article class="feature-card">
-                        <div class="feature-icon">✍️</div>
-                        <h3>AI Assignment Assistant</h3>
-                        <p>
-                            Understand questions through worked solutions,
-                            calculations and explanations.
-                        </p>
-                        <button data-service="assignments" class="text-link">
-                            Learn More →
-                        </button>
-                    </article>
-
-                    <article class="feature-card">
-                        <div class="feature-icon">💡</div>
-                        <h3>AI Project Explorer</h3>
-                        <p>
-                            Discover project ideas and develop proposals,
-                            methodologies, budgets and project plans.
-                        </p>
-                        <button data-service="projects" class="text-link">
-                            Explore Projects →
-                        </button>
-                    </article>
-
-                    <article class="feature-card">
-                        <div class="feature-icon">🎓</div>
-                        <h3>Free Short Courses</h3>
-                        <p>
-                            Learn computer applications, programming,
-                            digital skills, business and more.
-                        </p>
-                        <button data-page="courses" class="text-link">
-                            View Courses →
-                        </button>
-                    </article>
-
-                    <article class="feature-card">
-                        <div class="feature-icon">🤖</div>
-                        <h3>AI Learning Assistant</h3>
-                        <p>
-                            Ask academic questions, practise problems,
-                            revise topics and prepare for examinations.
-                        </p>
-                        <button data-service="learning" class="text-link">
-                            Learn More →
-                        </button>
-                    </article>
-
-                    <article class="feature-card">
-                        <div class="feature-icon">👥</div>
-                        <h3>Student Community</h3>
-                        <p>
-                            Connect with learners, share experiences,
-                            participate in discussions and polls.
-                        </p>
-                        <button data-page="community" class="text-link">
-                            Join Community →
-                        </button>
-                    </article>
-
-                    <article class="feature-card">
-                        <div class="feature-icon">🛍️</div>
-                        <h3>Skills Marketplace</h3>
-                        <p>
-                            Advertise your services, showcase your skills
-                            and connect with potential clients.
-                        </p>
-                        <button data-page="marketplace" class="text-link">
-                            Explore Marketplace →
-                        </button>
-                    </article>
-
-                    <article class="feature-card">
-                        <div class="feature-icon">📊</div>
-                        <h3>Student Dashboard</h3>
-                        <p>
-                            Monitor your learning progress, assignments,
-                            courses, certificates and academic activity.
-                        </p>
-                        <button id="dashboardButton" class="text-link">
-                            Open Dashboard →
-                        </button>
-                    </article>
-
+                <div class="field">
+                    <label for="programme">Programme / Course</label>
+                    <input id="programme" name="programme"
+                        type="text"
+                        placeholder="e.g. Electrical Engineering">
                 </div>
             </div>
         </section>
 
+        <section class="card">
+            <h2>2. Report Details</h2>
 
-        <!-- LIBRARY PREVIEW -->
-
-        <section class="preview-section container" id="library">
-
-            <div class="section-heading">
-                <span>ACADEMIC RESOURCES</span>
-                <h2>Your Digital Academic Library</h2>
-                <p>
-                    Organised resources from participating institutions
-                    and approved national learning collections.
-                </p>
+            <div class="field">
+                <label for="reportTitle">Report Title *</label>
+                <input id="reportTitle" name="reportTitle"
+                    type="text" required
+                    placeholder="Enter your report title">
             </div>
 
-            <div class="resource-grid">
-
-                <div class="resource-card">
-                    <span>📒</span>
-                    <h3>Lecture Notes</h3>
-                    <p>Organised notes for different programmes and units.</p>
+            <div class="grid">
+                <div class="field">
+                    <label for="reportType">Report Type *</label>
+                    <select id="reportType" name="reportType" required>
+                        <option value="">Select report type</option>
+                        <option>Laboratory Report</option>
+                        <option>Engineering Practical Report</option>
+                        <option>Fieldwork Report</option>
+                        <option>Industrial Attachment Report</option>
+                        <option>Research Report</option>
+                        <option>Project Report</option>
+                        <option>Academic Assignment</option>
+                        <option>Other Academic Report</option>
+                    </select>
                 </div>
 
-                <div class="resource-card">
-                    <span>📄</span>
-                    <h3>Past Papers</h3>
-                    <p>Approved examination and revision resources.</p>
+                <div class="field">
+                    <label for="format">Preferred Document Style</label>
+                    <select id="format" name="format">
+                        <option>Formal Academic Format</option>
+                        <option>IEEE Style</option>
+                        <option>APA Style</option>
+                        <option>Harvard Style</option>
+                    </select>
                 </div>
-
-                <div class="resource-card">
-                    <span>🎥</span>
-                    <h3>Learning Videos</h3>
-                    <p>Educational videos and practical demonstrations.</p>
-                </div>
-
-                <div class="resource-card">
-                    <span>🧪</span>
-                    <h3>Practical Guides</h3>
-                    <p>Laboratory, engineering and fieldwork resources.</p>
-                </div>
-
-            </div>
-
-            <div class="center-action">
-                <button class="btn btn-primary" id="libraryButton">
-                    Access Academic Library
-                </button>
-            </div>
-
-        </section>
-
-
-        <!-- SHORT COURSES -->
-
-        <section class="courses-section" id="courses">
-            <div class="container">
-
-                <div class="section-heading">
-                    <span>EDUHUB KENYA ACADEMY</span>
-                    <h2>Free Short Courses</h2>
-                    <p>
-                        Develop useful digital, technical and professional
-                        skills at your own pace.
-                    </p>
-                </div>
-
-                <div class="courses-grid">
-
-                    <article class="course-card">
-                        <span>💻</span>
-                        <h3>Computer Applications</h3>
-                        <p>Microsoft Word, Excel, PowerPoint and Access.</p>
-                    </article>
-
-                    <article class="course-card">
-                        <span>🌐</span>
-                        <h3>Web Development</h3>
-                        <p>HTML, CSS and JavaScript fundamentals.</p>
-                    </article>
-
-                    <article class="course-card">
-                        <span>🐍</span>
-                        <h3>Python Programming</h3>
-                        <p>Programming concepts and practical exercises.</p>
-                    </article>
-
-                    <article class="course-card">
-                        <span>📈</span>
-                        <h3>Data Analytics</h3>
-                        <p>Data handling, analysis and visualisation.</p>
-                    </article>
-
-                    <article class="course-card">
-                        <span>🎨</span>
-                        <h3>Graphic Design</h3>
-                        <p>Design principles, Canva and logo creation.</p>
-                    </article>
-
-                    <article class="course-card">
-                        <span>📢</span>
-                        <h3>Digital Marketing</h3>
-                        <p>SEO, social media and online marketing.</p>
-                    </article>
-
-                </div>
-
-                <div class="center-action">
-                    <button class="btn btn-primary" id="coursesButton">
-                        Explore Short Courses
-                    </button>
-                </div>
-
             </div>
         </section>
 
+        <section class="card">
+            <h2>3. Upload Supporting Documents</h2>
 
-        <!-- COMMUNITY -->
-
-        <section class="community-section container" id="community">
-
-            <div class="community-content">
-                <div class="section-heading align-left">
-                    <span>CONNECT AND COLLABORATE</span>
-                    <h2>A Community for Every Learner</h2>
-                    <p>
-                        One shared EduHub community where registered members
-                        can exchange ideas, discuss academic topics,
-                        participate in polls and support one another.
-                    </p>
+            <div class="field">
+                <label for="manuals">Manuals and Reference Documents</label>
+                <div class="upload-box">
+                    <strong>Upload your manuals and references</strong>
+                    <p>PDF, DOC, DOCX, PPT, PPTX and TXT</p>
+                    <input id="manuals" type="file" multiple
+                        accept=".pdf,.doc,.docx,.ppt,.pptx,.txt">
+                    <div class="file-list" id="manualList">
+                        No files selected.
+                    </div>
                 </div>
-
-                <ul class="check-list">
-                    <li>💬 Shared community discussions</li>
-                    <li>📢 Posts, comments and replies</li>
-                    <li>📊 Community polls and surveys</li>
-                    <li>🤝 Academic collaboration</li>
-                    <li>🔔 Notifications and private messaging</li>
-                </ul>
-
-                <button class="btn btn-primary" data-page="community">
-                    Explore Community
-                </button>
             </div>
 
-            <div class="community-visual">
-                <div class="community-symbol">🌍</div>
-                <h3>Connect. Share. Learn.</h3>
-                <p>Knowledge grows when we share it.</p>
+            <div class="field">
+                <label for="dataFiles">Experimental Data and Tables</label>
+                <div class="upload-box">
+                    <strong>Upload your data files</strong>
+                    <p>Excel, CSV and PDF files</p>
+                    <input id="dataFiles" type="file" multiple
+                        accept=".xlsx,.xls,.csv,.pdf">
+                    <div class="file-list" id="dataList">
+                        No files selected.
+                    </div>
+                </div>
             </div>
 
-        </section>
-
-
-        <!-- MARKETPLACE -->
-
-        <section class="marketplace-section" id="marketplace">
-            <div class="container">
-
-                <div class="section-heading">
-                    <span>STUDENT OPPORTUNITIES</span>
-                    <h2>Student Skills Marketplace</h2>
-                    <p>
-                        Turn your skills into opportunities by connecting
-                        with people who need your services.
-                    </p>
+            <div class="field">
+                <label for="images">Practical Photos, Diagrams and Graphs</label>
+                <div class="upload-box">
+                    <strong>Upload images</strong>
+                    <p>JPG, JPEG and PNG</p>
+                    <input id="images" type="file" multiple
+                        accept=".jpg,.jpeg,.png">
+                    <div class="file-list" id="imageList">
+                        No files selected.
+                    </div>
                 </div>
+            </div>
 
-                <div class="marketplace-grid">
-
-                    <div class="marketplace-card">
-                        <span>🎨</span>
-                        <h3>Graphic Design</h3>
-                        <p>Logos, posters, branding and creative design.</p>
-                    </div>
-
-                    <div class="marketplace-card">
-                        <span>💻</span>
-                        <h3>Web Development</h3>
-                        <p>Websites, blogs and digital solutions.</p>
-                    </div>
-
-                    <div class="marketplace-card">
-                        <span>📊</span>
-                        <h3>Data Services</h3>
-                        <p>Data entry, analysis and reporting.</p>
-                    </div>
-
-                    <div class="marketplace-card">
-                        <span>📷</span>
-                        <h3>Creative Services</h3>
-                        <p>Photography, video and content creation.</p>
-                    </div>
-
-                </div>
-
-                <div class="center-action">
-                    <button class="btn btn-primary" data-page="marketplace">
-                        Visit Marketplace
-                    </button>
-                </div>
-
+            <div class="notice">
+                Upload genuine reference materials and your own data.
+                The completed system must not invent experimental results
+                or claim that an experiment was performed when it was not.
             </div>
         </section>
 
+        <section class="card">
+            <h2>4. Additional Instructions</h2>
 
-        <!-- SUBSCRIPTION -->
-
-        <section class="subscription-section container">
-
-            <div class="section-heading">
-                <span>EDUHUB MEMBERSHIP</span>
-                <h2>Affordable Learning Access</h2>
-                <p>
-                    Subscription plans are designed according to
-                    academic level and learning period.
-                </p>
+            <div class="field">
+                <label for="instructions">Special Instructions</label>
+                <textarea id="instructions" name="instructions"
+                    placeholder="Describe the required report structure, calculations, formatting, diagrams or other instructions..."></textarea>
             </div>
+        </section>
 
-            <div class="pricing-grid">
-
-                <article class="pricing-card">
-                    <h3>Certificate</h3>
-                    <div class="price">KSh 100</div>
-                    <p>Every four months</p>
-                    <button class="btn btn-outline" id="certificatePlan">
-                        Select Plan
-                    </button>
-                </article>
-
-                <article class="pricing-card">
-                    <h3>Diploma</h3>
-                    <div class="price">KSh 100</div>
-                    <p>Every four months</p>
-                    <button class="btn btn-outline" id="diplomaPlan">
-                        Select Plan
-                    </button>
-                </article>
-
-                <article class="pricing-card featured-price">
-                    <span class="popular-label">POPULAR PLAN</span>
-                    <h3>Undergraduate</h3>
-                    <div class="price">KSh 100</div>
-                    <p>Every four months</p>
-                    <button class="btn btn-primary" id="undergraduatePlan">
-                        Select Plan
-                    </button>
-                </article>
-
-                <article class="pricing-card">
-                    <h3>Master's</h3>
-                    <div class="price">KSh 500</div>
-                    <p>Per semester</p>
-                    <button class="btn btn-outline" id="mastersPlan">
-                        Select Plan
-                    </button>
-                </article>
-
-                <article class="pricing-card">
-                    <h3>PhD</h3>
-                    <div class="price">KSh 500</div>
-                    <p>Per semester</p>
-                    <button class="btn btn-outline" id="phdPlan">
-                        Select Plan
-                    </button>
-                </article>
-
-            </div>
-
-            <p class="pricing-note">
-                AI reports, assignments, project development and certificate
-                PDF downloads have separate charges. Free short courses
-                remain available to registered learners.
+        <section class="card">
+            <h2>5. Report Pricing</h2>
+            <p style="color:#53647b;margin-bottom:15px">
+                The final price depends on the number of pages generated.
             </p>
 
-        </section>
-
-
-        <!-- CALL TO ACTION -->
-
-        <section class="cta-section">
-            <div class="container">
-                <h2>Your Next Opportunity Starts Here.</h2>
-                <p>
-                    Join a growing learning community and take charge
-                    of your academic and professional development.
-                </p>
-
-                <button class="btn btn-light btn-large" id="finalRegister">
-                    Create Your Account
-                </button>
-            </div>
-        </section>
-
-    </section>
-
-
-    <!-- ================= LOGIN PAGE ================= -->
-
-    <section class="page-section auth-section" id="loginPage">
-
-        <div class="auth-card">
-            <div class="auth-logo">🎓</div>
-
-            <h2>Welcome Back</h2>
-            <p>Login to your EduHub Kenya account.</p>
-
-            <form id="loginForm">
-
-                <label for="loginEmail">Email Address</label>
-                <input
-                    type="email"
-                    id="loginEmail"
-                    placeholder="Enter your email"
-                    required
-                >
-
-                <label for="loginPassword">Password</label>
-                <input
-                    type="password"
-                    id="loginPassword"
-                    placeholder="Enter your password"
-                    required
-                >
-
-                <button type="submit" class="btn btn-primary full-width">
-                    Login
-                </button>
-
-            </form>
-
-            <button class="text-link" id="forgotPassword">
-                Forgot Password?
-            </button>
-
-            <p>
-                Don't have an account?
-                <button class="text-link" id="switchToRegister">
-                    Register
-                </button>
-            </p>
-
-            <button class="text-link" data-page="home">
-                ← Back to Home
-            </button>
-        </div>
-
-    </section>
-
-
-    <!-- ================= REGISTRATION PAGE ================= -->
-
-    <section class="page-section auth-section" id="registerPage">
-
-        <div class="auth-card register-card">
-
-            <div class="auth-logo">🎓</div>
-
-            <h2>Create Your Account</h2>
-            <p>Join the EduHub Kenya learning community.</p>
-
-            <form id="registerForm">
-
-                <label for="fullName">Full Name</label>
-                <input
-                    type="text"
-                    id="fullName"
-                    placeholder="Enter your full name"
-                    required
-                >
-
-                <label for="registerEmail">Email Address</label>
-                <input
-                    type="email"
-                    id="registerEmail"
-                    placeholder="Enter your email"
-                    required
-                >
-
-                <label for="institution">Institution</label>
-                <select id="institution" required>
-                    <option value="">Select your institution</option>
-                </select>
-
-                <label for="programme">Programme / Course</label>
-                <input
-                    type="text"
-                    id="programme"
-                    placeholder="Enter your programme"
-                    required
-                >
-
-                <label for="academicLevel">Academic Level</label>
-                <select id="academicLevel" required>
-                    <option value="">Select academic level</option>
-                    <option value="Certificate">Certificate</option>
-                    <option value="Diploma">Diploma</option>
-                    <option value="Undergraduate">Undergraduate</option>
-                    <option value="Masters">Master's</option>
-                    <option value="PhD">PhD</option>
-                </select>
-
-                <label for="academicYear">Year / Level of Study</label>
-                <input
-                    type="text"
-                    id="academicYear"
-                    placeholder="e.g. Year 2"
-                    required
-                >
-
-                <label for="academicPeriod">Academic Period</label>
-                <input
-                    type="text"
-                    id="academicPeriod"
-                    placeholder="e.g. Semester 1"
-                    required
-                >
-
-                <label for="registerPassword">Create Password</label>
-                <input
-                    type="password"
-                    id="registerPassword"
-                    placeholder="Create a password"
-                    minlength="8"
-                    required
-                >
-
-                <label for="confirmPassword">Confirm Password</label>
-                <input
-                    type="password"
-                    id="confirmPassword"
-                    placeholder="Confirm your password"
-                    minlength="8"
-                    required
-                >
-
-                <label class="checkbox-label">
-                    <input type="checkbox" id="termsAgreement" required>
-                    I agree to the EduHub Kenya terms and conditions.
-                </label>
-
-                <button type="submit" class="btn btn-primary full-width">
-                    Create Account
-                </button>
-
-            </form>
-
-            <p>
-                Already registered?
-                <button class="text-link" id="switchToLogin">
-                    Login
-                </button>
-            </p>
-
-            <button class="text-link" data-page="home">
-                ← Back to Home
-            </button>
-
-        </div>
-
-    </section>
-
-
-    <!-- ================= STUDENT DASHBOARD ================= -->
-
-    <section class="page-section dashboard-section" id="dashboard">
-
-        <div class="dashboard-layout">
-
-            <aside class="dashboard-sidebar">
-
-                <div class="sidebar-brand">
-                    🎓 EduHub Kenya
+            <div class="price-list">
+                <div class="price">
+                    <strong>KSh 70</strong>
+                    <span>Up to 10 pages</span>
                 </div>
 
-                <div class="sidebar-user">
-                    <div class="user-avatar">👤</div>
-                    <strong id="dashboardUserName">Student</strong>
-                    <small id="dashboardInstitution">My Institution</small>
+                <div class="price">
+                    <strong>KSh 100</strong>
+                    <span>11–29 pages</span>
                 </div>
 
-                <nav class="dashboard-nav">
-
-                    <button class="dashboard-link active" data-dashboard="overview">
-                        🏠 Overview
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="library">
-                        📚 My Institution Library
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="national-library">
-                        🌍 National Library
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="assignments">
-                        📝 Assignments
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="reports">
-                        📄 AI Report Generator
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="projects">
-                        💡 Project Explorer
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="learning">
-                        🤖 AI Learning Assistant
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="quizzes">
-                        🧠 Quizzes & Tests
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="documents">
-                        📁 My Documents
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="contributions">
-                        📤 My Contributions
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="payments">
-                        💳 Payments & Subscription
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="courses">
-                        🎓 Short Courses
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="community">
-                        👥 Community
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="marketplace">
-                        🛍️ Marketplace
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="portfolio">
-                        🏆 Skills Portfolio
-                    </button>
-
-                    <button class="dashboard-link" data-dashboard="profile">
-                        ⚙️ Profile & Settings
-                    </button>
-
-                </nav>
-
-                <button class="dashboard-link logout-button" id="logoutButton">
-                    🚪 Logout
-                </button>
-
-            </aside>
-
-
-            <div class="dashboard-main">
-
-                <header class="dashboard-header">
-                    <div>
-                        <h2 id="dashboardGreeting">Welcome to EduHub!</h2>
-                        <p>Your academic journey starts here.</p>
-                    </div>
-
-                    <button class="notification-button" id="notificationButton">
-                        🔔
-                    </button>
-                </header>
-
-
-                <div class="subscription-banner">
-                    <div>
-                        <strong>Subscription Status</strong>
-                        <p id="subscriptionStatus">
-                            Check your membership status.
-                        </p>
-                    </div>
-
-                    <button class="btn btn-light" id="renewSubscription">
-                        View Plans
-                    </button>
+                <div class="price">
+                    <strong>KSh 200</strong>
+                    <span>30 pages or more</span>
                 </div>
-
-
-                <!-- DASHBOARD OVERVIEW -->
-
-                <div class="dashboard-content active" id="dashboard-overview">
-
-                    <div class="dashboard-stats">
-
-                        <article class="stat-card">
-                            <span>📚</span>
-                            <h3 id="resourceCount">0</h3>
-                            <p>Resources Accessed</p>
-                        </article>
-
-                        <article class="stat-card">
-                            <span>🎓</span>
-                            <h3 id="courseCount">0</h3>
-                            <p>Courses Enrolled</p>
-                        </article>
-
-                        <article class="stat-card">
-                            <span>📝</span>
-                            <h3 id="assignmentCount">0</h3>
-                            <p>Assignments</p>
-                        </article>
-
-                        <article class="stat-card">
-                            <span>🏆</span>
-                            <h3 id="certificateCount">0</h3>
-                            <p>Certificates</p>
-                        </article>
-
-                    </div>
-
-
-                    <div class="dashboard-panel">
-                        <h3>My Academic Information</h3>
-
-                        <div class="academic-info-grid">
-                            <div>
-                                <small>Institution</small>
-                                <strong id="profileInstitution">Not set</strong>
-                            </div>
-
-                            <div>
-                                <small>Programme</small>
-                                <strong id="profileProgramme">Not set</strong>
-                            </div>
-
-                            <div>
-                                <small>Academic Level</small>
-                                <strong id="profileLevel">Not set</strong>
-                            </div>
-
-                            <div>
-                                <small>Academic Period</small>
-                                <strong id="profilePeriod">Not set</strong>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div class="dashboard-panel">
-                        <h3>Learning Progress</h3>
-
-                        <div class="progress-item">
-                            <div class="progress-heading">
-                                <span>Short Courses</span>
-                                <strong id="courseProgressText">0%</strong>
-                            </div>
-
-                            <div class="progress-bar">
-                                <div id="courseProgressBar"></div>
-                            </div>
-                        </div>
-
-                        <div class="progress-item">
-                            <div class="progress-heading">
-                                <span>Assignments</span>
-                                <strong id="assignmentProgressText">0%</strong>
-                            </div>
-
-                            <div class="progress-bar">
-                                <div id="assignmentProgressBar"></div>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div class="dashboard-panel">
-                        <h3>Quick Access</h3>
-
-                        <div class="quick-access-grid">
-
-                            <button data-dashboard="library">
-                                📚<span>Academic Library</span>
-                            </button>
-
-                            <button data-dashboard="reports">
-                                📄<span>Generate Report</span>
-                            </button>
-
-                            <button data-dashboard="learning">
-                                🤖<span>AI Tutor</span>
-                            </button>
-
-                            <button data-dashboard="courses">
-                                🎓<span>Short Courses</span>
-                            </button>
-
-                        </div>
-                    </div>
-
-                </div>
-
-
-                <!-- OTHER DASHBOARD PAGES -->
-
-                <div class="dashboard-content" id="dashboard-library">
-                    <h2>My Institution Library</h2>
-                    <p>Browse approved academic resources from your institution.</p>
-                    <div id="institutionLibraryContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-national-library">
-                    <h2>National Academic Library</h2>
-                    <p>Discover approved shared resources from participating institutions.</p>
-                    <div id="nationalLibraryContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-assignments">
-                    <h2>AI Assignment Assistant</h2>
-                    <p>Upload questions for worked solutions and explanations.</p>
-                    <div id="assignmentContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-reports">
-                    <h2>AI Report Generator</h2>
-                    <p>Generate structured academic and practical reports.</p>
-                    <div id="reportContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-projects">
-                    <h2>AI Project Explorer</h2>
-                    <p>Discover and develop academic project ideas.</p>
-                    <div id="projectContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-learning">
-                    <h2>AI Learning Assistant</h2>
-                    <p>Your personal academic learning assistant.</p>
-                    <div id="learningContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-quizzes">
-                    <h2>Quizzes & Tests</h2>
-                    <p>Practise and evaluate your understanding.</p>
-                    <div id="quizContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-documents">
-                    <h2>My Documents</h2>
-                    <p>Manage your academic documents and generated files.</p>
-                    <div id="documentsContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-contributions">
-                    <h2>My Contributions</h2>
-                    <p>Upload useful academic materials and track approval.</p>
-                    <div id="contributionsContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-payments">
-                    <h2>Payments & Subscription</h2>
-                    <p>View subscription status, transactions and service payments.</p>
-                    <div id="paymentsContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-courses">
-                    <h2>Free Short Courses Academy</h2>
-                    <p>Develop practical and professional skills.</p>
-                    <div id="shortCoursesContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-community">
-                    <h2>EduHub Community</h2>
-                    <p>Connect, discuss and share ideas with registered members.</p>
-                    <div id="communityContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-marketplace">
-                    <h2>Student Skills Marketplace</h2>
-                    <p>Discover services and advertise your skills.</p>
-                    <div id="marketplaceContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-portfolio">
-                    <h2>My Skills Portfolio</h2>
-                    <p>Showcase projects, verified skills and certificates.</p>
-                    <div id="portfolioContent" class="dynamic-content"></div>
-                </div>
-
-                <div class="dashboard-content" id="dashboard-profile">
-                    <h2>Profile & Settings</h2>
-                    <p>Manage your personal and academic information.</p>
-                    <div id="profileContent" class="dynamic-content"></div>
-                </div>
-
             </div>
 
-        </div>
+            <div class="notice">
+                You will receive a free preview before payment.
+                The final page count and applicable price will be
+                calculated after report generation.
+            </div>
 
-    </section>
+            <button type="submit" id="generateButton">
+                Prepare Report Request
+            </button>
+
+            <div class="result" id="requestResult" aria-live="polite"></div>
+        </section>
+
+    </form>
 
 </main>
 
-
-<!-- ================= AI GUIDE ================= -->
-
-<button id="aiGuideButton" class="ai-guide-button" aria-label="Open EduHub AI Guide">
-    🤖
-</button>
-
-<div class="ai-guide-panel" id="aiGuidePanel">
-
-    <div class="ai-guide-header">
-        <div>
-            <strong>EduHub AI Guide</strong>
-            <small>Your platform assistant</small>
-        </div>
-
-        <button id="closeAiGuide" aria-label="Close AI Guide">✕</button>
-    </div>
-
-    <div class="ai-guide-messages" id="aiGuideMessages">
-        <div class="ai-message">
-            Hello! Welcome to EduHub Kenya. How can I help you explore
-            the platform today?
-        </div>
-    </div>
-
-    <form id="aiGuideForm">
-        <input
-            type="text"
-            id="aiGuideInput"
-            placeholder="Ask me anything..."
-            autocomplete="off"
-            required
-        >
-
-        <button type="submit">➤</button>
-    </form>
-
-</div>
-
-
-<!-- ================= NOTIFICATION / MESSAGE AREA ================= -->
-
-<div id="toastContainer" class="toast-container" aria-live="polite"></div>
-
-
-<!-- ================= FOOTER ================= -->
-
-<footer class="main-footer">
-
-    <div class="container footer-grid">
-
-        <div>
-            <a href="#" class="brand footer-brand" data-page="home">
-                <span class="brand-icon">🎓</span>
-                <span>
-                    <strong>EduHub</strong>
-                    <small>KENYA</small>
-                </span>
-            </a>
-
-            <p>
-                Empowering learners through academic resources,
-                technology, skills development and collaboration.
-            </p>
-        </div>
-
-        <div>
-            <h3>Explore</h3>
-            <a href="#features">Platform Features</a>
-            <a href="#library">Academic Library</a>
-            <a href="#courses">Short Courses</a>
-            <a href="#community">Community</a>
-        </div>
-
-        <div>
-            <h3>Services</h3>
-            <a href="#features">AI Learning Assistant</a>
-            <a href="#features">Report Generator</a>
-            <a href="#features">Assignment Assistant</a>
-            <a href="#marketplace">Marketplace</a>
-        </div>
-
-        <div>
-            <h3>Account</h3>
-            <button id="footerLogin">Login</button>
-            <button id="footerRegister">Register</button>
-        </div>
-
-    </div>
-
-    <div class="footer-bottom">
-        <p>
-            © <span id="currentYear">2026</span> EduHub Kenya.
-            All rights reserved.
-        </p>
-        <p>Learn • Connect • Grow</p>
-    </div>
-
+<footer>
+    EduHub Kenya © <span id="year"></span> |
+    Learn • Connect • Grow
 </footer>
 
+<script>
+"use strict";
 
-<!-- ================= JAVASCRIPT ================= -->
+document.getElementById("year").textContent =
+    new Date().getFullYear();
 
-<script src="assets/js/app.js"></script>
+function showFiles(inputId, outputId) {
+    const input = document.getElementById(inputId);
+    const output = document.getElementById(outputId);
+
+    input.addEventListener("change", function () {
+        const files = Array.from(this.files);
+
+        if (!files.length) {
+            output.textContent = "No files selected.";
+            return;
+        }
+
+        output.innerHTML = files.map(file =>
+            `<div>${escapeHTML(file.name)} (${(file.size / 1024 / 1024).toFixed(2)} MB)</div>`
+        ).join("");
+    });
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+showFiles("manuals", "manualList");
+showFiles("dataFiles", "dataList");
+showFiles("images", "imageList");
+
+document.getElementById("reportForm")
+    .addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const form = event.currentTarget;
+
+        if (!form.reportValidity()) return;
+
+        const allFiles = [
+            ...document.getElementById("manuals").files,
+            ...document.getElementById("dataFiles").files,
+            ...document.getElementById("images").files
+        ];
+
+        const maxSize = 20 * 1024 * 1024;
+
+        if (allFiles.some(file => file.size > maxSize)) {
+            alert("Each file must be 20 MB or smaller.");
+            return;
+        }
+
+        const result = document.getElementById("requestResult");
+
+        result.style.display = "block";
+        result.innerHTML = `
+            <h3>Report request form completed</h3>
+            <p><strong>Student:</strong> ${
+                escapeHTML(document.getElementById("fullName").value)
+            }</p>
+            <p><strong>Registration:</strong> ${
+                escapeHTML(document.getElementById("regNumber").value)
+            }</p>
+            <p><strong>Report:</strong> ${
+                escapeHTML(document.getElementById("reportTitle").value)
+            }</p>
+            <p><strong>Supporting files:</strong> ${allFiles.length}</p>
+            <p style="margin-top:12px">
+                The frontend form is ready. AI generation, secure
+                document upload, free preview and M-Pesa payment
+                will be activated after the backend is connected.
+            </p>
+        `;
+
+        result.scrollIntoView({ behavior: "smooth" });
+    });
+</script>
 
 </body>
-</html>
+                    </html>
+                    
