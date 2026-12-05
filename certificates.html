@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Certificates | EduHub Kenya</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263449}
+header{background:#123b70;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}
+header a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:9px 13px;border-radius:7px;font-size:13px}
+.container{max-width:1100px;margin:28px auto;padding:0 16px}
+h1{color:#123b70;margin:0 0 7px;font-size:26px}
+.subtitle{color:#718096;font-size:14px;margin:0 0 22px}
+.notice{background:#fff7e5;border:1px solid #f0dfb5;color:#765b20;padding:13px;border-radius:8px;font-size:12px;line-height:1.6;margin-bottom:20px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}
+.card{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:18px}
+.card p{margin:0 0 10px;color:#718096;font-size:12px}
+.card h2{margin:0;color:#123b70;font-size:25px}
+.section{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:20px;margin-bottom:20px}
+.section h3{margin:0 0 15px;color:#123b70}
+.certificate-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.certificate{border:1px solid #e3e9f1;border-radius:10px;padding:18px}
+.certificate h4{color:#123b70;margin:0 0 9px;font-size:15px}
+.certificate p{color:#718096;font-size:12px;line-height:1.7;margin:5px 0}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:bold;margin:7px 0}
+.eligible{background:#e5f7ed;color:#187344}
+.progress{height:8px;background:#e8edf4;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:#1557a5}
+.certificate button{width:100%;padding:11px;border:0;border-radius:7px;background:#1557a5;color:white;cursor:pointer;margin-top:10px}
+.certificate button:disabled{background:#aeb9c8;cursor:not-allowed}
+.secondary{background:#edf2f8!important;color:#1557a5!important}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px}
+input{width:100%;padding:12px;border:1px solid #d6dfeb;border-radius:7px;font-size:13px}
+.primary{width:100%;padding:12px;background:#1557a5;color:white;border:0;border-radius:7px;margin-top:15px;cursor:pointer}
+.help{font-size:12px;color:#718096;line-height:1.7}
+.result{margin-top:12px;font-size:13px}
+footer{text-align:center;color:#8995a6;padding:22px;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:white;width:100%;max-width:650px;padding:20px;border-radius:12px}
+.certificate-paper{border:7px double #b28b38;padding:35px 20px;text-align:center;background:#fffdf7;color:#24344b}
+.certificate-paper h2{font-family:Georgia,serif;color:#123b70;font-size:26px}
+.certificate-paper h3{font-family:Georgia,serif;color:#a07828;font-size:22px}
+.certificate-paper p{line-height:1.7;font-size:13px}
+.modal-actions{display:flex;gap:10px;margin-top:15px}
+.modal-actions button{flex:1;padding:11px;border:0;border-radius:7px;cursor:pointer}
+.close{background:#edf2f8}
+.print{background:#1557a5;color:white}
+@media(max-width:650px){.summary{grid-template-columns:1fr}.certificate-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.container{margin:20px auto}.certificate-paper{padding:22px 12px}}
+@media print{
+body *{visibility:hidden}
+#certificatePaper,#certificatePaper *{visibility:visible}
+#certificatePaper{position:absolute;left:0;top:0;width:100%;border:7px double #b28b38}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>EduHub Kenya</h2>
+  <a href="student-dashboard.html">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+<h1>My Certificates</h1>
+<p class="subtitle">View your achievements and manage your course completion certificates.</p>
+
+<div class="notice">
+  Demonstration page: the course results and certificates below are sample records. Official certificates will only be issued after verified course completion, assessment approval and payment confirmation.
+</div>
+
+<!-- SUMMARY -->
+<section class="summary">
+  <div class="card">
+    <p>Certificates Earned</p>
+    <h2 id="earnedCount">2</h2>
+  </div>
+
+  <div class="card">
+    <p>Eligible for Certificate</p>
+    <h2 id="eligibleCount">2</h2>
+  </div>
+
+  <div class="card">
+    <p>Courses in Progress</p>
+    <h2 id="progressCount">2</h2>
+  </div>
+</section>
+
+<!-- CERTIFICATES -->
+<section class="section">
+<h3>Completed Courses</h3>
+
+<div class="certificate-grid" id="certificateGrid">
+
+  <article class="certificate">
+    <h4>Computer Packages</h4>
+    <p>Completion score: <strong>85%</strong></p>
+    <p>Course status: Completed</p>
+    <p>Certificate status: Eligible</p>
+    <span class="status eligible">ELIGIBLE</span>
+    <div class="progress"><span style="width:100%"></span></div>
+    <button class="download-button" data-course="Computer Packages" data-score="85" data-id="EDH-DEMO-001">
+      View Certificate
+    </button>
+  </article>
+
+  <article class="certificate">
+    <h4>Introduction to Artificial Intelligence</h4>
+    <p>Completion score: <strong>78%</strong></p>
+    <p>Course status: Completed</p>
+    <p>Certificate status: Eligible</p>
+    <span class="status eligible">ELIGIBLE</span>
+    <div class="progress"><span style="width:100%"></span></div>
+    <button class="download-button" data-course="Introduction to Artificial Intelligence" data-score="78" data-id="EDH-DEMO-002">
+      View Certificate
+    </button>
+  </article>
+
+  <article class="certificate">
+    <h4>Python Programming</h4>
+    <p>Completion score: <strong>55%</strong></p>
+    <p>Course status: In progress</p>
+    <p>Certificate status: Not yet eligible</p>
+    <span class="status" style="background:#fff3d9;color:#946300">IN PROGRESS</span>
+    <div class="progress"><span style="width:55%"></span></div>
+    <button disabled>Score below 70%</button>
+  </article>
+
+  <article class="certificate">
+    <h4>Web Design and Development</h4>
+    <p>Completion score: <strong>40%</strong></p>
+    <p>Course status: In progress</p>
+    <p>Certificate status: Not yet eligible</p>
+    <span class="status" style="background:#fff3d9;color:#946300">IN PROGRESS</span>
+    <div class="progress"><span style="width:40%"></span></div>
+    <button disabled>Score below 70%</button>
+  </article>
+
+</div>
+</section>
+
+<!-- VERIFICATION -->
+<section class="section">
+<h3>Verify a Certificate</h3>
+<p class="help">Enter a certificate verification number to check its demonstration record.</p>
+
+<form id="verifyForm">
+  <label for="certificateNumber">Certificate Number</label>
+  <input id="certificateNumber" placeholder="Example: EDH-DEMO-001" required>
+  <button class="primary" type="submit">Verify Certificate</button>
+</form>
+
+<div class="result" id="verificationResult" aria-live="polite"></div>
+</section>
+
+<!-- PAYMENT INFORMATION -->
+<section class="section">
+<h3>Certificate Fee</h3>
+<p class="help">
+  Certificate download fee: <strong>KSh 100 per certificate.</strong>
+  <br><br>
+  A student must achieve at least 70% in the required course assessment to qualify. Payment alone does not guarantee eligibility.
+  <br><br>
+  Actual payment verification and certificate delivery will be handled securely through the EduHub backend.
+</p>
+</section>
+
+</main>
+
+<footer>EduHub Kenya · Student Certificates · 2026</footer>
+
+<!-- CERTIFICATE PREVIEW -->
+<div class="modal" id="certificateModal">
+  <div class="modal-box">
+
+    <div class="certificate-paper" id="certificatePaper">
+      <p style="letter-spacing:3px;color:#a07828;font-weight:bold">EDUHUB KENYA</p>
+      <h2>Certificate of Completion</h2>
+      <p>This certificate is presented to</p>
+      <h3 id="recipientName">Student Name</h3>
+      <p>For successfully completing the course</p>
+      <h3 id="courseName">Course Name</h3>
+      <p>Assessment score: <strong id="courseScore">85%</strong></p>
+      <p>Certificate Number: <strong id="courseCertificateId">EDH-DEMO-001</strong></p>
+      <p>Issued by EduHub Kenya</p>
+      <p style="margin-top:30px">EduHub Kenya Academic Learning Platform</p>
+      <p style="font-size:10px;color:#8995a6">DEMONSTRATION CERTIFICATE — NOT AN OFFICIAL VERIFIED AWARD</p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="close" id="closeCertificate">Close</button>
+      <button class="print" id="printCertificate">Print Preview</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const certificateRecords = {
+  "EDH-DEMO-001": {
+    course:"Computer Packages",
+    score:85,
+    status:"Eligible"
+  },
+  "EDH-DEMO-002": {
+    course:"Introduction to Artificial Intelligence",
+    score:78,
+    status:"Eligible"
+  }
+};
+
+function openCertificate(course,score,id) {
+  document.getElementById("courseName").textContent = course;
+  document.getElementById("courseScore").textContent = score + "%";
+  document.getElementById("courseCertificateId").textContent = id;
+
+  const name = localStorage.getItem("eduhubStudentName");
+  document.getElementById("recipientName").textContent =
+    name || "Demonstration Student";
+
+  document.getElementById("certificateModal").style.display = "flex";
+}
+
+document.querySelectorAll(".download-button").forEach(button => {
+  button.addEventListener("click",function() {
+    openCertificate(
+      this.dataset.course,
+      this.dataset.score,
+      this.dataset.id
+    );
+  });
+});
+
+document.getElementById("closeCertificate").addEventListener("click",function() {
+  document.getElementById("certificateModal").style.display = "none";
+});
+
+document.getElementById("printCertificate").addEventListener("click",function() {
+  window.print();
+});
+
+document.getElementById("certificateModal").addEventListener("click",function(event) {
+  if(event.target === this) {
+    this.style.display = "none";
+  }
+});
+
+document.getElementById("verifyForm").addEventListener("submit",function(event) {
+  event.preventDefault();
+
+  const number = document.getElementById("certificateNumber").value.trim().toUpperCase();
+  const result = document.getElementById("verificationResult");
+
+  result.replaceChildren();
+
+  const record = certificateRecords[number];
+
+  const message = document.createElement("p");
+
+  if(record) {
+    message.textContent =
+      "Demonstration record found: " + record.course +
+      ". Assessment score: " + record.score +
+      "%. Status: " + record.status +
+      ". This is not an official verification.";
+    message.style.color = "#187344";
+  } else {
+    message.textContent =
+      "No matching demonstration certificate was found. Check the certificate number.";
+    message.style.color = "#b42323";
+  }
+
+  result.appendChild(message);
+});
+</script>
+
+</body>
+</html>
