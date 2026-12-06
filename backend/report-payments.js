@@ -109,7 +109,6 @@ function getTimestamp() {
 }
 
 function getMpesaConfig() {
-function getMpesaConfig() {
     const config = {
         shortcode: String(process.env.MPESA_SHORTCODE || "").trim(),
         tillNumber: String(process.env.MPESA_TILL_NUMBER || "").trim(),
@@ -159,7 +158,7 @@ function getMpesaConfig() {
 
     return config;
 }
-}
+
 
 function getPassword(shortcode, passkey, timestamp) {
     return Buffer.from(
@@ -540,7 +539,7 @@ router.post("/:reportId/stk", async (req, res) => {
             ...(paymentId ? { paymentId } : {})
         });
     }
-
+});
 /* =====================================================
    M-PESA CALLBACK
    POST /api/reports/payments/callback
