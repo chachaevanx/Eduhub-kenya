@@ -409,6 +409,7 @@ function reportHeaders() {
    SUBMIT REPORT
 ===================================== */
 
+
 form.addEventListener("submit", async function(event) {
 
     event.preventDefault();
@@ -427,7 +428,6 @@ form.addEventListener("submit", async function(event) {
     }
 
     for (const file of [...references, ...dataFiles]) {
-
         if (file.size > 8 * 1024 * 1024) {
             alert(file.name + " exceeds the 8 MB file limit.");
             return;
@@ -436,7 +436,7 @@ form.addEventListener("submit", async function(event) {
 
     isGenerating = true;
     generateButton.disabled = true;
-    generateButton.textContent = "Submitting report...";
+    generateButton.textContent = "Generating report...";
 
     try {
 
@@ -450,11 +450,7 @@ form.addEventListener("submit", async function(event) {
             }
         );
 
-        if (
-            !data.request ||
-            !data.request.id ||
-            !data.accessToken
-        ) {
+        if (!data.request || !data.request.id || !data.accessToken) {
             throw new Error(
                 "The server did not return the report access details."
             );
@@ -466,17 +462,14 @@ form.addEventListener("submit", async function(event) {
 
         saveSession();
 
-        document.getElementById("formSection")
-            .classList.add("hidden");
-
-        generationStatus.textContent =
-            "Your report request has been saved. AI generation is starting.";
-
         await generateReport();
 
     } catch (error) {
 
-        alert(error.message);
+        document.getElementById("formSection")
+            .classList.remove("hidden");
+
+        alert("Report generation failed: " + error.message);
 
     } finally {
 
@@ -486,6 +479,10 @@ form.addEventListener("submit", async function(event) {
             "Submit and Generate Report";
     }
 });
+    
+        
+
+        
 
 /* =====================================
    GENERATE AI REPORT
