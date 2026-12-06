@@ -11,6 +11,7 @@ const mpesaRoutes = require("./mpesa");
 const reportsRoutes = require("./reports");
 const reportPdfRoutes = require("./report-pdf");
 const reportPaymentRoutes = require("./report-payments");
+const assignmentRoutes = require("./assignments");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -35,6 +36,7 @@ app.use(cors({
         "Content-Type",
         "Authorization",
         "X-Report-Access-Token"
+       "X-Assignment-Access-Token"
     ]
 }));
 
@@ -194,7 +196,14 @@ app.use(
     "/api/reports",
     reportPdfRoutes
 );
+/* =========================================
+   AI ASSIGNMENT SOLVER ROUTES
+========================================= */
 
+app.use(
+    "/api/assignments",
+    assignmentRoutes
+);
 /* =========================================
    404 HANDLER
 ========================================= */
