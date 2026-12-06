@@ -19,6 +19,16 @@ function required(name) {
     return value;
 }
 
+function getPool(req) {
+    const pool = req.app.locals.pool;
+
+    if (!pool) {
+        throw new Error("Database connection is unavailable.");
+    }
+
+    return pool;
+}
+
 function normalizePhone(phone) {
     let value = String(phone || "").replace(/\D/g, "");
 
@@ -48,17 +58,7 @@ function timestamp() {
     );
 }
 
-function getPool(req) {
-    const pool = req.app.locals.pool;
-
-    if (!pool) {
-        throw new Error("Database connection is unavailable.");
-    }
-
-    return pool;
-}
-
-function getAccessToken(req) {
+function getAccessHash(req) {
     const token = req.headers["x-assignment-access-token"];
 
     if (!token) {
@@ -72,12 +72,11 @@ function getAccessToken(req) {
 }
 
 async function getMpesaToken() {
-    const key = required("MPESA_CONSUMER_KEY");
-    const secret = required("MPESA_CONSUMER_SECRET");
-
-    const credentials = Buffer
-        .from(`${key}:${secret}`)
-        .toString("base64");
+    const credentials = Buffer.from(
+        required("MPESA_CONSUMER_KEY") +
+        ":" +
+        required("MPESA_CONSUMER_SECRET")
+    ).toString("base64");
 
     const response = await axios.get(
         `${BASE_URL}/oauth/v1/generate?grant_type=client_credentials`,
@@ -96,16 +95,15 @@ async function getMpesaToken() {
     return response.data.access_token;
 }
 
-function getMpesaPassword(time) {
-    const shortcode = required("MPESA_SHORTCODE");
-    const passkey = required("MPESA_PASSKEY");
-
-    return Buffer
-        .from(shortcode + passkey + time)
-        .toString("base64");
+function getPassword(time) {
+    return Buffer.from(
+        required("MPESA_SHORTCODE") +
+        required("MPESA_PASSKEY") +
+        time
+    ).toString("base64");
 }
 
-async function queryMpesa(checkoutRequestId) {
+async function queryMpesa(checkoutId) {
     const token = await getMpesaToken();
     const shortcode = required("MPESA_SHORTCODE");
     const time = timestamp();
@@ -114,14 +112,13 @@ async function queryMpesa(checkoutRequestId) {
         `${BASE_URL}/mpesa/stkpushquery/v1/query`,
         {
             BusinessShortCode: shortcode,
-            Password: getMpesaPassword(time),
+            Password: getPassword(time),
             Timestamp: time,
-            CheckoutRequestID: checkoutRequestId
+            CheckoutRequestID: checkoutId
         },
         {
             headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json"
+                Authorization: `Bearer ${token}`
             },
             timeout: 30000
         }
@@ -130,30 +127,32 @@ async function queryMpesa(checkoutRequestId) {
     return response.data;
 }
 
-function getCallbackItems(callback) {
+function callbackItems(callback) {
     return callback?.Body?.stkCallback?.CallbackMetadata?.Item || [];
 }
 
-function getCallbackValue(items, name) {
+function callbackValue(items, name) {
     return items.find(item => item.Name === name)?.Value;
 }
 
 /*
 ==================================================
-1. INITIATE ASSIGNMENT PAYMENT
+1. INITIATE STK PAYMENT
 POST /:assignmentId/stk
 ==================================================
 */
 
 router.post("/:assignmentId/stk", async (req, res) => {
-    const pool = getPool(req);
-    const client = await pool.connect();
+    let client;
+    let paymentId;
 
     try {
+        const pool = getPool(req);
         const assignmentId = req.params.assignmentId;
-        const accessHash = getAccessToken(req);
+        const accessHash = getAccessHash(req);
+        const phone = normalizePhone(req.body.phone || req.body.phone_number);
 
-        const phone = normalizePhone(req.body.phone);
+        client = await pool.connect();
 
         await client.query("BEGIN");
 
@@ -169,63 +168,43 @@ router.post("/:assignmentId/stk", async (req, res) => {
         );
 
         if (!assignmentResult.rows.length) {
-            await client.query("ROLLBACK");
-
-            return res.status(404).json({
-                error: "Assignment not found."
-            });
+            throw new Error("Assignment not found.");
         }
 
         const assignment = assignmentResult.rows[0];
 
         if (!assignment.generated_solution) {
-            await client.query("ROLLBACK");
+            throw new Error("Generate your assignment solution before payment.");
+        }
 
-            return res.status(400).json({
-                error: "Generate your assignment solution before payment."
-            });
+        if (assignment.status === "paid") {
+            throw new Error("This assignment has already been paid for.");
         }
 
         const amount = Number(assignment.amount_kes);
 
         if (!Number.isInteger(amount) || amount < 1) {
-            await client.query("ROLLBACK");
-
-            return res.status(400).json({
-                error: "Invalid assignment payment amount."
-            });
+            throw new Error("Invalid assignment payment amount.");
         }
 
-        if (assignment.status === "paid") {
-            await client.query("ROLLBACK");
-
-            return res.status(409).json({
-                error: "This assignment has already been paid for."
-            });
-        }
-
-        const existingPayment = await client.query(
+        const pending = await client.query(
             `
-            SELECT id, status, checkout_request_id
+            SELECT id
             FROM assignment_payments
             WHERE assignment_id = $1
             AND status = 'pending'
-            ORDER BY created_at DESC
             LIMIT 1
             `,
             [assignmentId]
         );
 
-        if (existingPayment.rows.length) {
-            await client.query("ROLLBACK");
-
-            return res.status(409).json({
-                error: "A payment is already pending for this assignment. Check its status before trying again.",
-                payment: existingPayment.rows[0]
-            });
+        if (pending.rows.length) {
+            throw new Error(
+                "A payment is already pending. Check its status before trying again."
+            );
         }
 
-        const paymentResult = await client.query(
+        const inserted = await client.query(
             `
             INSERT INTO assignment_payments
             (
@@ -240,7 +219,7 @@ router.post("/:assignmentId/stk", async (req, res) => {
             [assignmentId, phone, amount]
         );
 
-        const paymentId = paymentResult.rows[0].id;
+        paymentId = inserted.rows[0].id;
 
         await client.query("COMMIT");
 
@@ -249,15 +228,11 @@ router.post("/:assignmentId/stk", async (req, res) => {
         const till = process.env.MPESA_TILL_NUMBER || shortcode;
         const time = timestamp();
 
-        const callbackUrl = required(
-            "MPESA_ASSIGNMENT_CALLBACK_URL"
-        );
-
-        const stkResponse = await axios.post(
+        const response = await axios.post(
             `${BASE_URL}/mpesa/stkpush/v1/processrequest`,
             {
                 BusinessShortCode: shortcode,
-                Password: getMpesaPassword(time),
+                Password: getPassword(time),
                 Timestamp: time,
                 TransactionType:
                     process.env.MPESA_TRANSACTION_TYPE ||
@@ -266,7 +241,7 @@ router.post("/:assignmentId/stk", async (req, res) => {
                 PartyA: phone,
                 PartyB: till,
                 PhoneNumber: phone,
-                CallBackURL: callbackUrl,
+                CallBackURL: required("MPESA_ASSIGNMENT_CALLBACK_URL"),
                 AccountReference: `ASSIGN-${String(assignmentId).substring(0, 8)}`,
                 TransactionDesc: "Assignment payment"
             },
@@ -279,9 +254,9 @@ router.post("/:assignmentId/stk", async (req, res) => {
             }
         );
 
-        const data = stkResponse.data;
+        const data = response.data;
 
-        if (data.ResponseCode !== "0") {
+        if (String(data.ResponseCode) !== "0") {
             throw new Error(
                 data.errorMessage ||
                 data.ResponseDescription ||
@@ -312,21 +287,43 @@ router.post("/:assignmentId/stk", async (req, res) => {
         });
 
     } catch (error) {
-        await client.query("ROLLBACK").catch(() => {});
+        if (client) {
+            await client.query("ROLLBACK").catch(() => {});
+        }
 
         console.error(
             "Assignment STK error:",
             error.response?.data || error.message
         );
 
-        return res.status(500).json({
+        if (paymentId) {
+            const pool = req.app.locals.pool;
+
+            await pool.query(
+                `
+                UPDATE assignment_payments
+                SET status = 'failed',
+                    result_description = $1,
+                    updated_at = NOW()
+                WHERE id = $2
+                AND status = 'pending'
+                `,
+                [error.message, paymentId]
+            ).catch(err => {
+                console.error("Payment cleanup error:", err.message);
+            });
+        }
+
+        return res.status(400).json({
             error: error.response?.data?.errorMessage ||
                 error.message ||
                 "Unable to initiate assignment payment."
         });
 
     } finally {
-        client.release();
+        if (client) {
+            client.release();
+        }
     }
 });
 
@@ -338,9 +335,8 @@ POST /callback
 */
 
 router.post("/callback", async (req, res) => {
-    const pool = getPool(req);
-
     try {
+        const pool = getPool(req);
         const callback = req.body;
         const stk = callback?.Body?.stkCallback;
 
@@ -350,26 +346,24 @@ router.post("/callback", async (req, res) => {
             });
         }
 
-        const checkoutId = stk.CheckoutRequestID;
-
-        const paymentResult = await pool.query(
+        const result = await pool.query(
             `
             SELECT *
             FROM assignment_payments
             WHERE checkout_request_id = $1
             LIMIT 1
             `,
-            [checkoutId]
+            [stk.CheckoutRequestID]
         );
 
-        if (!paymentResult.rows.length) {
+        if (!result.rows.length) {
             return res.json({
                 ResultCode: 0,
                 ResultDesc: "Callback received."
             });
         }
 
-        const payment = paymentResult.rows[0];
+        const payment = result.rows[0];
 
         if (payment.status === "successful") {
             return res.json({
@@ -378,36 +372,7 @@ router.post("/callback", async (req, res) => {
             });
         }
 
-        const items = getCallbackItems(callback);
-
-        const callbackAmount = Number(
-            getCallbackValue(items, "Amount")
-        );
-
-        const receipt = getCallbackValue(
-            items,
-            "MpesaReceiptNumber"
-        );
-
-        const callbackPhone = getCallbackValue(
-            items,
-            "PhoneNumber"
-        );
-
-        const callbackPhoneNormalized = callbackPhone
-            ? normalizePhone(callbackPhone)
-            : null;
-
-        const expectedPhone = normalizePhone(
-            payment.phone_number
-        );
-
-        if (
-            String(stk.ResultCode) !== "0" ||
-            !receipt ||
-            callbackAmount !== Number(payment.amount_kes) ||
-            callbackPhoneNormalized !== expectedPhone
-        ) {
+        if (String(stk.ResultCode) !== "0") {
             await pool.query(
                 `
                 UPDATE assignment_payments
@@ -421,7 +386,7 @@ router.post("/callback", async (req, res) => {
                 `,
                 [
                     String(stk.ResultCode),
-                    stk.ResultDesc || "Payment verification failed.",
+                    stk.ResultDesc || "Payment failed.",
                     JSON.stringify(callback),
                     payment.id
                 ]
@@ -429,15 +394,36 @@ router.post("/callback", async (req, res) => {
 
             return res.json({
                 ResultCode: 0,
-                ResultDesc: "Callback processed."
+                ResultDesc: "Payment failure recorded."
             });
         }
 
-        const verification = await queryMpesa(checkoutId);
+        const items = callbackItems(callback);
+
+        const amount = Number(callbackValue(items, "Amount"));
+        const receipt = callbackValue(items, "MpesaReceiptNumber");
+        const phone = callbackValue(items, "PhoneNumber");
+
+        if (!receipt || amount !== Number(payment.amount_kes)) {
+            return res.status(400).json({
+                error: "Payment details could not be verified."
+            });
+        }
 
         if (
-            String(verification.ResultCode) !== "0"
+            normalizePhone(phone) !==
+            normalizePhone(payment.phone_number)
         ) {
+            return res.status(400).json({
+                error: "Payment phone number does not match."
+            });
+        }
+
+        const verification = await queryMpesa(
+            stk.CheckoutRequestID
+        );
+
+        if (String(verification.ResultCode) !== "0") {
             await pool.query(
                 `
                 UPDATE assignment_payments
@@ -451,7 +437,7 @@ router.post("/callback", async (req, res) => {
                 `,
                 [
                     String(verification.ResultCode || ""),
-                    verification.ResultDesc || "Payment verification pending.",
+                    verification.ResultDesc || "Verification pending.",
                     JSON.stringify(callback),
                     JSON.stringify(verification),
                     payment.id
@@ -460,7 +446,7 @@ router.post("/callback", async (req, res) => {
 
             return res.json({
                 ResultCode: 0,
-                ResultDesc: "Payment verification is pending."
+                ResultDesc: "Payment verification pending."
             });
         }
 
@@ -469,7 +455,7 @@ router.post("/callback", async (req, res) => {
         try {
             await client.query("BEGIN");
 
-            const lockedPayment = await client.query(
+            const locked = await client.query(
                 `
                 SELECT *
                 FROM assignment_payments
@@ -480,27 +466,25 @@ router.post("/callback", async (req, res) => {
             );
 
             if (
-                lockedPayment.rows.length &&
-                lockedPayment.rows[0].status !== "successful"
+                locked.rows.length &&
+                locked.rows[0].status !== "successful"
             ) {
                 await client.query(
                     `
                     UPDATE assignment_payments
                     SET status = 'successful',
                         mpesa_receipt_number = $1,
-                        result_code = $2,
-                        result_description = $3,
-                        callback_data = $4,
-                        verification_response = $5,
+                        result_code = '0',
+                        result_description = 'Payment successful.',
+                        callback_data = $2,
+                        verification_response = $3,
                         verified_at = NOW(),
                         paid_at = NOW(),
                         updated_at = NOW()
-                    WHERE id = $6
+                    WHERE id = $4
                     `,
                     [
                         receipt,
-                        String(stk.ResultCode),
-                        stk.ResultDesc || "Payment successful.",
                         JSON.stringify(callback),
                         JSON.stringify(verification),
                         payment.id
@@ -555,8 +539,7 @@ GET /:paymentId/status
 router.get("/:paymentId/status", async (req, res) => {
     try {
         const pool = getPool(req);
-        const accessHash = getAccessToken(req);
-        const paymentId = req.params.paymentId;
+        const accessHash = getAccessHash(req);
 
         const result = await pool.query(
             `
@@ -574,7 +557,7 @@ router.get("/:paymentId/status", async (req, res) => {
             WHERE p.id = $1
             AND a.access_token_hash = $2
             `,
-            [paymentId, accessHash]
+            [req.params.paymentId, accessHash]
         );
 
         if (!result.rows.length) {
@@ -606,10 +589,11 @@ router.get("/:paymentId/status", async (req, res) => {
         );
 
         return res.status(500).json({
-            error: error.message || "Unable to check payment status."
+            error: error.message ||
+                "Unable to check payment status."
         });
     }
 });
 
 module.exports = router;
-            
+                
