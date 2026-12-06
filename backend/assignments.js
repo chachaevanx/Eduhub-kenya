@@ -6,6 +6,8 @@ const mammoth = require("mammoth");
 const pdfParse = require("pdf-parse");
 
 const router = express.Router();
+const MAX_TEXT_LENGTH = 50000;
+
 
 const GEMINI_MODEL =
     process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
