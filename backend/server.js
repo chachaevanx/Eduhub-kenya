@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -13,6 +12,7 @@ const reportsRoutes = require("./reports");
 const reportPdfRoutes = require("./report-pdf");
 const reportPaymentRoutes = require("./report-payments");
 const assignmentRoutes = require("./assignments");
+const assignmentPaymentRoutes = require("./assignment-payments");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -202,6 +202,15 @@ app.use(
 app.use(
     "/api/assignments",
     assignmentRoutes
+);
+
+/* =========================================
+   AI ASSIGNMENT SOLVER PAYMENT ROUTES
+========================================= */
+
+app.use(
+    "/api/assignments/payments",
+    assignmentPaymentRoutes
 );
 
 /* =========================================
