@@ -8,268 +8,267 @@
 
 <style>
 :root {
-    --primary: #123b70;
-    --secondary: #1769aa;
-    --accent: #21a6a1;
-    --light: #f4f7fb;
-    --text: #53647b;
-    --border: #e1e8f0;
-    --white: #ffffff;
+    --primary:#123b70;
+    --secondary:#1769aa;
+    --accent:#21a6a1;
+    --light:#f4f7fb;
+    --text:#53647b;
+    --border:#e1e8f0;
 }
 
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: var(--light);
-    color: #172b4d;
-    line-height: 1.6;
+    font-family:Arial,sans-serif;
+    background:var(--light);
+    color:#172b4d;
+    line-height:1.6;
 }
 
 header {
-    background: var(--primary);
-    color: white;
-    padding: 18px 6%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
+    background:var(--primary);
+    color:white;
+    padding:18px 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
 }
 
 .brand {
-    font-size: 22px;
-    font-weight: bold;
+    font-size:22px;
+    font-weight:bold;
 }
 
 header a {
-    color: white;
-    text-decoration: none;
+    color:white;
+    text-decoration:none;
 }
 
 .container {
-    max-width: 1050px;
-    margin: 35px auto;
-    padding: 0 18px;
+    max-width:1050px;
+    margin:35px auto;
+    padding:0 18px;
 }
 
 .hero {
-    background: linear-gradient(120deg, #123b70, #1769aa);
-    color: white;
-    padding: 35px 25px;
-    border-radius: 16px;
-    margin-bottom: 25px;
+    background:linear-gradient(120deg,#123b70,#1769aa);
+    color:white;
+    padding:35px 25px;
+    border-radius:16px;
+    margin-bottom:25px;
 }
 
 .hero h1 {
-    font-size: clamp(25px, 5vw, 36px);
-    margin-bottom: 10px;
+    font-size:clamp(25px,5vw,36px);
+    margin-bottom:10px;
 }
 
 .hero p {
-    max-width: 720px;
-    opacity: .93;
+    max-width:720px;
+    opacity:.93;
 }
 
 .card {
-    background: white;
-    padding: 25px;
-    border-radius: 14px;
-    margin-bottom: 22px;
-    box-shadow: 0 5px 22px rgba(20,48,80,.06);
+    background:white;
+    padding:25px;
+    border-radius:14px;
+    margin-bottom:22px;
+    box-shadow:0 5px 22px rgba(20,48,80,.06);
 }
 
 .card h2 {
-    color: var(--primary);
-    font-size: 21px;
-    margin-bottom: 18px;
+    color:var(--primary);
+    font-size:21px;
+    margin-bottom:18px;
 }
 
 .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 17px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:17px;
 }
 
 .field {
-    margin-bottom: 17px;
+    margin-bottom:17px;
 }
 
 .full {
-    grid-column: 1 / -1;
+    grid-column:1/-1;
 }
 
 label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 7px;
-    font-size: 14px;
+    display:block;
+    font-weight:600;
+    margin-bottom:7px;
+    font-size:14px;
 }
 
-input, select, textarea {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 15px;
-    background: white;
-    color: #172b4d;
+input,select,textarea {
+    width:100%;
+    padding:13px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:15px;
+    background:white;
+    color:#172b4d;
 }
 
-input:focus, select:focus, textarea:focus {
-    outline: 2px solid #8bbce8;
-    border-color: var(--secondary);
+input:focus,select:focus,textarea:focus {
+    outline:2px solid #8bbce8;
+    border-color:var(--secondary);
 }
 
 textarea {
-    min-height: 120px;
-    resize: vertical;
+    min-height:120px;
+    resize:vertical;
 }
 
 .upload-box {
-    border: 2px dashed #a9bfd6;
-    background: #f7faff;
-    border-radius: 12px;
-    padding: 23px;
-    text-align: center;
+    border:2px dashed #a9bfd6;
+    background:#f7faff;
+    border-radius:12px;
+    padding:23px;
+    text-align:center;
 }
 
 .upload-box p {
-    color: var(--text);
-    font-size: 13px;
-    margin: 8px 0 13px;
+    color:var(--text);
+    font-size:13px;
+    margin:8px 0 13px;
 }
 
 .upload-box input {
-    border: 0;
-    background: transparent;
+    border:0;
+    background:transparent;
 }
 
 .file-list {
-    margin-top: 12px;
-    font-size: 13px;
-    color: var(--text);
-    overflow-wrap: anywhere;
+    margin-top:12px;
+    font-size:13px;
+    color:var(--text);
+    overflow-wrap:anywhere;
 }
 
 .notice {
-    background: #eaf4ff;
-    border-left: 4px solid var(--secondary);
-    padding: 14px;
-    border-radius: 7px;
-    font-size: 14px;
-    margin: 18px 0;
+    background:#eaf4ff;
+    border-left:4px solid var(--secondary);
+    padding:14px;
+    border-radius:7px;
+    font-size:14px;
+    margin:18px 0;
 }
 
 .price-list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
 }
 
 .price {
-    background: #f5f8fc;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 17px;
+    background:#f5f8fc;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:17px;
 }
 
 .price strong {
-    color: var(--primary);
-    font-size: 23px;
-    display: block;
+    color:var(--primary);
+    font-size:23px;
+    display:block;
 }
 
 .price span {
-    color: var(--text);
-    font-size: 13px;
+    color:var(--text);
+    font-size:13px;
 }
 
 .estimate {
-    margin-top: 18px;
-    padding: 18px;
-    background: #eef8f3;
-    border: 1px solid #b9e2ce;
-    border-radius: 10px;
+    margin-top:18px;
+    padding:18px;
+    background:#eef8f3;
+    border:1px solid #b9e2ce;
+    border-radius:10px;
 }
 
 .estimate strong {
-    color: #126b49;
-    font-size: 25px;
+    color:#126b49;
+    font-size:25px;
 }
 
 button {
-    border: 0;
-    background: var(--primary);
-    color: white;
-    border-radius: 9px;
-    padding: 15px 22px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    width: 100%;
+    border:0;
+    background:var(--primary);
+    color:white;
+    border-radius:9px;
+    padding:15px 22px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    width:100%;
 }
 
 button:hover {
-    background: var(--secondary);
+    background:var(--secondary);
 }
 
 button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
+    opacity:.6;
+    cursor:not-allowed;
 }
 
 .result {
-    display: none;
-    background: #eef8f3;
-    border: 1px solid #b9e2ce;
-    padding: 18px;
-    border-radius: 10px;
-    margin-top: 20px;
-    overflow-wrap: anywhere;
+    display:none;
+    background:#eef8f3;
+    border:1px solid #b9e2ce;
+    padding:18px;
+    border-radius:10px;
+    margin-top:20px;
+    overflow-wrap:anywhere;
 }
 
 .result h3 {
-    color: var(--primary);
-    margin: 12px 0;
+    color:var(--primary);
+    margin:12px 0;
 }
 
 .result p {
-    margin: 7px 0;
+    margin:7px 0;
 }
 
 .preview-content {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    line-height: 1.7;
-    background: white;
-    padding: 15px;
-    border-radius: 8px;
-    margin-top: 12px;
-    max-height: 600px;
-    overflow-y: auto;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    font-family:Arial,sans-serif;
+    font-size:14px;
+    line-height:1.7;
+    background:white;
+    padding:15px;
+    border-radius:8px;
+    margin-top:12px;
+    max-height:600px;
+    overflow-y:auto;
 }
 
 footer {
-    text-align: center;
-    padding: 25px;
-    color: var(--text);
-    font-size: 13px;
+    text-align:center;
+    padding:25px;
+    color:var(--text);
+    font-size:13px;
 }
 
-@media(max-width: 650px) {
-    .grid, .price-list {
-        grid-template-columns: 1fr;
+@media(max-width:650px) {
+    .grid,.price-list {
+        grid-template-columns:1fr;
     }
 
     .card {
-        padding: 19px;
+        padding:19px;
     }
 }
 </style>
@@ -284,197 +283,203 @@ footer {
 
 <main class="container">
 
-    <section class="hero">
-        <h1>AI Assignment Solver</h1>
-        <p>
-            Upload your academic assignment and get structured,
-            step-by-step solutions with explanations, formulas,
-            calculations, tables and diagrams where appropriate.
-        </p>
-    </section>
+<section class="hero">
+    <h1>AI Assignment Solver</h1>
+    <p>
+        Upload your academic assignment and get structured,
+        step-by-step solutions with explanations, formulas,
+        calculations, tables and diagrams where appropriate.
+    </p>
+</section>
 
-    <form id="assignmentForm">
+<form id="assignmentForm">
 
-        <section class="card">
-            <h2>1. Student Information</h2>
+<section class="card">
+<h2>1. Student Information</h2>
 
-            <div class="grid">
-                <div class="field">
-                    <label for="fullName">Full Names *</label>
-                    <input id="fullName" type="text" required
-                        placeholder="Enter your full names">
-                </div>
+<div class="grid">
 
-                <div class="field">
-                    <label for="regNumber">Registration Number *</label>
-                    <input id="regNumber" type="text" required
-                        placeholder="Enter registration number">
-                </div>
+<div class="field">
+<label for="fullName">Full Names *</label>
+<input id="fullName" type="text" required
+placeholder="Enter your full names">
+</div>
 
-                <div class="field">
-                    <label for="institution">Institution *</label>
-                    <input id="institution" type="text" required
-                        placeholder="University or college">
-                </div>
+<div class="field">
+<label for="regNumber">Registration Number *</label>
+<input id="regNumber" type="text" required
+placeholder="Enter registration number">
+</div>
 
-                <div class="field">
-                    <label for="programme">Programme / Course</label>
-                    <input id="programme" type="text"
-                        placeholder="e.g. Electrical Engineering">
-                </div>
-            </div>
-        </section>
+<div class="field">
+<label for="institution">Institution *</label>
+<input id="institution" type="text" required
+placeholder="University or college">
+</div>
 
-        <section class="card">
-            <h2>2. Assignment Details</h2>
+<div class="field">
+<label for="programme">Programme / Course</label>
+<input id="programme" type="text"
+placeholder="e.g. Electrical Engineering">
+</div>
 
-            <div class="field">
-                <label for="assignmentTitle">Assignment Title *</label>
-                <input id="assignmentTitle" type="text" required
-                    placeholder="Enter assignment title">
-            </div>
+</div>
+</section>
 
-            <div class="grid">
-                <div class="field">
-                    <label for="subject">Subject / Unit *</label>
-                    <input id="subject" type="text" required
-                        placeholder="Enter subject or unit">
-                </div>
+<section class="card">
+<h2>2. Assignment Details</h2>
 
-                <div class="field">
-                    <label for="level">Academic Level</label>
-                    <select id="level">
-                        <option>Certificate</option>
-                        <option>Diploma</option>
-                        <option selected>Undergraduate</option>
-                        <option>Masters</option>
-                        <option>PhD</option>
-                    </select>
-                </div>
-            </div>
+<div class="field">
+<label for="assignmentTitle">Assignment Title *</label>
+<input id="assignmentTitle" type="text" required
+placeholder="Enter assignment title">
+</div>
 
-            <div class="field">
-                <label for="questions">
-                    Paste Assignment Questions (Optional)
-                </label>
-                <textarea id="questions"
-                    placeholder="Paste your assignment questions here..."></textarea>
-            </div>
-        </section>
+<div class="grid">
 
-        <section class="card">
-            <h2>3. Upload Assignment</h2>
+<div class="field">
+<label for="subject">Subject / Unit *</label>
+<input id="subject" type="text" required
+placeholder="Enter subject or unit">
+</div>
 
-            <div class="upload-box">
-                <strong>Select your assignment documents</strong>
-                <p>PDF, DOCX, TXT, JPG, JPEG and PNG</p>
+<div class="field">
+<label for="level">Academic Level</label>
+<select id="level">
+<option>Certificate</option>
+<option>Diploma</option>
+<option selected>Undergraduate</option>
+<option>Masters</option>
+<option>PhD</option>
+</select>
+</div>
 
-                <input
-                    id="assignmentFiles"
-                    name="assignmentFiles"
-                    type="file"
-                    multiple
-                    accept=".pdf,.docx,.txt,.jpg,.jpeg,.png">
+</div>
 
-                <div class="file-list" id="fileList">
-                    No files selected.
-                </div>
-            </div>
+<div class="field">
+<label for="questions">Paste Assignment Questions (Optional)</label>
+<textarea id="questions"
+placeholder="Paste your assignment questions here..."></textarea>
+</div>
 
-            <div class="notice">
-                Maximum 10 files, 8 MB per file.
-                Upload clear and complete assignment pages.
-            </div>
-        </section>
+</section>
 
-        <section class="card">
-            <h2>4. Solution Preferences</h2>
+<section class="card">
+<h2>3. Upload Assignment</h2>
 
-            <div class="field">
-                <label for="solutionStyle">Solution Style</label>
-                <select id="solutionStyle">
-                    <option>Detailed step-by-step solutions</option>
-                    <option>Concise academic solutions</option>
-                    <option>Detailed explanations for beginners</option>
-                    <option>Formal examination-style answers</option>
-                </select>
-            </div>
+<div class="upload-box">
+<strong>Select your assignment documents</strong>
+<p>PDF, DOCX, TXT, JPG, JPEG and PNG</p>
 
-            <div class="field">
-                <label for="instructions">Additional Instructions</label>
-                <textarea id="instructions"
-                    placeholder="Specify required formulas, units, diagrams, referencing style or other instructions..."></textarea>
-            </div>
-        </section>
+<input id="assignmentFiles"
+name="assignmentFiles"
+type="file"
+multiple
+accept=".pdf,.docx,.txt,.jpg,.jpeg,.png">
 
-        <section class="card">
-            <h2>5. Assignment Pricing</h2>
+<div class="file-list" id="fileList">
+No files selected.
+</div>
+</div>
 
-            <div class="price-list">
-                <div class="price">
-                    <strong>KSh 30</strong>
-                    <span>Per complex engineering or calculation-based question</span>
-                </div>
+<div class="notice">
+Maximum 10 files, 8 MB per file.
+Upload clear and complete assignment pages.
+</div>
+</section>
 
-                <div class="price">
-                    <strong>KSh 50</strong>
-                    <span>One payment covering all theory questions</span>
-                </div>
-            </div>
+<section class="card">
+<h2>4. Solution Preferences</h2>
 
-            <div class="notice">
-                Mixed assignments are priced at KSh30 per complex
-                engineering question, plus KSh50 once for all
-                theory questions combined.
-            </div>
+<div class="field">
+<label for="solutionStyle">Solution Style</label>
+<select id="solutionStyle">
+<option>Detailed step-by-step solutions</option>
+<option>Concise academic solutions</option>
+<option>Detailed explanations for beginners</option>
+<option>Formal examination-style answers</option>
+</select>
+</div>
 
-            <div class="grid">
-                <div class="field">
-                    <label for="engineeringCount">
-                        Estimated Engineering Questions
-                    </label>
-                    <input id="engineeringCount" type="number"
-                        min="0" max="200" step="1" value="0">
-                </div>
+<div class="field">
+<label for="instructions">Additional Instructions</label>
+<textarea id="instructions"
+placeholder="Specify required formulas, units, diagrams, referencing style or other instructions..."></textarea>
+</div>
 
-                <div class="field">
-                    <label for="theoryCount">
-                        Estimated Theory Questions
-                    </label>
-                    <input id="theoryCount" type="number"
-                        min="0" max="200" step="1" value="0">
-                </div>
-            </div>
+</section>
 
-            <div class="estimate">
-                <p>Estimated assignment price</p>
-                <strong id="estimatedPrice">KSh 0</strong>
-                <p id="priceExplanation">
-                    Enter the question counts to estimate the price.
-                </p>
-            </div>
+<section class="card">
+<h2>5. Assignment Pricing</h2>
 
-            <p style="font-size:13px;color:#53647b;margin-top:15px">
-                Final classification and pricing will be confirmed
-                after AI analysis.
-            </p>
+<div class="price-list">
 
-            <button type="submit" id="submitButton"
-                style="margin-top:20px">
-                Generate Assignment Preview
-            </button>
+<div class="price">
+<strong>KSh 30</strong>
+<span>Per complex engineering or calculation-based question</span>
+</div>
 
-            <div class="result" id="requestResult"
-                aria-live="polite"></div>
-        </section>
+<div class="price">
+<strong>KSh 50</strong>
+<span>One payment covering all theory questions</span>
+</div>
 
-    </form>
+</div>
 
+<div class="notice">
+Mixed assignments are priced at KSh30 per complex
+engineering question, plus KSh50 once for all
+theory questions combined.
+</div>
+
+<div class="grid">
+
+<div class="field">
+<label for="engineeringCount">
+Estimated Engineering Questions
+</label>
+<input id="engineeringCount" type="number"
+min="0" max="200" step="1" value="0">
+</div>
+
+<div class="field">
+<label for="theoryCount">
+Estimated Theory Questions
+</label>
+<input id="theoryCount" type="number"
+min="0" max="200" step="1" value="0">
+</div>
+
+</div>
+
+<div class="estimate">
+<p>Estimated assignment price</p>
+<strong id="estimatedPrice">KSh 0</strong>
+<p id="priceExplanation">
+Enter the question counts to estimate the price.
+</p>
+</div>
+
+<p style="font-size:13px;color:#53647b;margin-top:15px">
+Final classification and pricing will be confirmed
+after AI analysis.
+</p>
+
+<button type="submit" id="submitButton"
+style="margin-top:20px">
+Generate Assignment Preview
+</button>
+
+<div class="result" id="requestResult" aria-live="polite"></div>
+
+</section>
+
+</form>
 </main>
 
 <footer>
-    EduHub Kenya © <span id="year"></span> |
-    Learn • Connect • Grow
+EduHub Kenya © <span id="year"></span> |
+Learn • Connect • Grow
 </footer>
 
 <script>
@@ -507,6 +512,7 @@ const submitButton =
     document.getElementById("submitButton");
 
 function calculatePrice() {
+
     const engineering = Math.max(
         0,
         Math.floor(Number(engineeringInput.value) || 0)
@@ -537,7 +543,8 @@ function calculatePrice() {
 engineeringInput.addEventListener("input", calculatePrice);
 theoryInput.addEventListener("input", calculatePrice);
 
-assignmentFiles.addEventListener("change", function () {
+assignmentFiles.addEventListener("change", function() {
+
     const files = Array.from(this.files);
     const output = document.getElementById("fileList");
 
@@ -564,27 +571,37 @@ assignmentFiles.addEventListener("change", function () {
 
     files.forEach(file => {
         const line = document.createElement("div");
+
         line.textContent =
             file.name + " (" +
             (file.size / 1024 / 1024).toFixed(2) +
             " MB)";
+
         output.appendChild(line);
     });
+
 });
 
 function showError(message) {
+
     result.style.display = "block";
     result.textContent = message;
-    result.scrollIntoView({ behavior: "smooth" });
+
+    result.scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+    });
 }
 
 document.getElementById("assignmentForm")
-.addEventListener("submit", async function (event) {
+.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     if (!this.reportValidity()) return;
 
     const files = Array.from(assignmentFiles.files);
+
     const questions =
         document.getElementById("questions").value.trim();
 
@@ -620,64 +637,38 @@ document.getElementById("assignmentForm")
     result.textContent = "Saving your assignment request...";
 
     try {
+
         const formData = new FormData();
 
-        formData.append(
-            "fullName",
-            document.getElementById("fullName").value.trim()
-        );
+        const fields = {
+            fullName:"fullName",
+            regNumber:"regNumber",
+            institution:"institution",
+            programme:"programme",
+            assignmentTitle:"assignmentTitle",
+            subject:"subject",
+            level:"level",
+            questions:"questions",
+            solutionStyle:"solutionStyle",
+            instructions:"instructions"
+        };
 
-        formData.append(
-            "regNumber",
-            document.getElementById("regNumber").value.trim()
-        );
-
-        formData.append(
-            "institution",
-            document.getElementById("institution").value.trim()
-        );
-
-        formData.append(
-            "programme",
-            document.getElementById("programme").value.trim()
-        );
-
-        formData.append(
-            "assignmentTitle",
-            document.getElementById("assignmentTitle").value.trim()
-        );
-
-        formData.append(
-            "subject",
-            document.getElementById("subject").value.trim()
-        );
-
-        formData.append(
-            "level",
-            document.getElementById("level").value
-        );
-
-        formData.append("questions", questions);
-
-        formData.append(
-            "solutionStyle",
-            document.getElementById("solutionStyle").value
-        );
-
-        formData.append(
-            "instructions",
-            document.getElementById("instructions").value.trim()
-        );
+        Object.entries(fields).forEach(([key,id]) => {
+            formData.append(
+                key,
+                document.getElementById(id).value.trim()
+            );
+        });
 
         files.forEach(file => {
-            formData.append("assignmentFiles", file);
+            formData.append("assignmentFiles",file);
         });
 
         const submitResponse = await fetch(
             API_BASE + "/api/assignments/submit",
             {
-                method: "POST",
-                body: formData
+                method:"POST",
+                body:formData
             }
         );
 
@@ -713,9 +704,9 @@ document.getElementById("assignmentForm")
             encodeURIComponent(assignmentId) +
             "/generate",
             {
-                method: "POST",
-                headers: {
-                    "X-Assignment-Access-Token": accessToken
+                method:"POST",
+                headers:{
+                    "X-Assignment-Access-Token":accessToken
                 }
             }
         );
@@ -756,7 +747,8 @@ document.getElementById("assignmentForm")
 
         const total = document.createElement("h3");
         total.textContent =
-            "Final price: KSh " + generateData.amount_kes;
+            "Final price: KSh " +
+            generateData.amount_kes;
 
         const previewHeading = document.createElement("h3");
         previewHeading.textContent = "Free Solution Preview";
@@ -767,6 +759,7 @@ document.getElementById("assignmentForm")
 
         const paymentNotice = document.createElement("div");
         paymentNotice.className = "notice";
+
         paymentNotice.textContent =
             "Your free preview is ready. M-Pesa payment and complete PDF unlocking will be activated in the next stage.";
 
@@ -783,24 +776,36 @@ document.getElementById("assignmentForm")
         );
 
         result.style.display = "block";
-        result.scrollIntoView({ behavior: "smooth" });
 
-        } catch (error) {
-        console.error("Assignment error:", error);
+        result.scrollIntoView({
+            behavior:"smooth",
+            block:"start"
+        });
+
+    } catch(error) {
+
+        console.error("Assignment error:",error);
 
         showError(
-            "Unable to process your assignment: " + error.message
+            error.message ||
+            "Something went wrong. Please try again."
         );
 
     } finally {
+
         submitButton.disabled = false;
-        submitButton.textContent = "Generate Assignment Preview";
+
+        submitButton.textContent =
+            "Generate Assignment Preview";
+
     }
+
 });
 
 calculatePrice();
+
 </script>
 
 </body>
-</html>
-        
+    </html>
+    
