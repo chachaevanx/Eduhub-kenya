@@ -109,6 +109,7 @@ function getTimestamp() {
 }
 
 function getMpesaConfig() {
+function getMpesaConfig() {
     const config = {
         shortcode: String(process.env.MPESA_SHORTCODE || "").trim(),
         tillNumber: String(process.env.MPESA_TILL_NUMBER || "").trim(),
@@ -118,14 +119,26 @@ function getMpesaConfig() {
         transactionType: TRANSACTION_TYPE
     };
 
-    if (
-        !config.shortcode ||
-        !config.tillNumber ||
-        !config.passkey ||
-        !config.consumerKey ||
-        !config.consumerSecret
-    ) {
-        throw new Error("M-Pesa environment configuration is incomplete.");
+    const required = {
+        MPESA_SHORTCODE: config.shortcode,
+        MPESA_TILL_NUMBER: config.tillNumber,
+        MPESA_PASSKEY: config.passkey,
+        MPESA_CONSUMER_KEY: config.consumerKey,
+        MPESA_CONSUMER_SECRET: config.consumerSecret
+    };
+
+    const missing = Object.entries(required)
+        .filter(([name, value]) => !value)
+        .map(([name]) => name);
+
+    if (missing.length > 0) {
+        const error = new Error(
+            "Missing M-Pesa environment variables: " +
+            missing.join(", ")
+        );
+
+        error.code = "MPESA_CONFIG_MISSING";
+        throw error;
     }
 
     if (!/^\d{4,7}$/.test(config.shortcode)) {
@@ -145,6 +158,7 @@ function getMpesaConfig() {
     }
 
     return config;
+}
 }
 
 function getPassword(shortcode, passkey, timestamp) {
@@ -463,40 +477,69 @@ router.post("/:reportId/stk", async (req, res) => {
                 "Check your phone and enter your M-Pesa PIN."
         });
 
-    } catch (error) {
+        } catch (error) {
         console.error(
             "Report STK error:",
             error.response?.data || error.message
         );
 
+        const isConfigError =
+            error.code === "MPESA_CONFIG_MISSING";
+
         if (pool && paymentId) {
             try {
-                await pool.query(
-                    `UPDATE report_payments
-                     SET result_description = $1,
-                         updated_at = NOW()
-                     WHERE id = $2
-                       AND status = 'pending'`,
-                    [
-                        error.response?.data?.errorMessage ||
-                        error.message ||
-                        "STK request could not be completed.",
-                        paymentId
-                    ]
-                );
+                // A definite Safaricom HTTP rejection means
+                // the STK request was not accepted.
+                if (error.response) {
+                    await pool.query(
+                        `UPDATE report_payments
+                         SET status = 'failed',
+                             result_description = $1,
+                             updated_at = NOW()
+                         WHERE id = $2
+                           AND status = 'pending'`,
+                        [
+                            error.response.data?.errorMessage ||
+                            error.response.data?.ResponseDescription ||
+                            error.message,
+                            paymentId
+                        ]
+                    );
+                } else {
+                    // A timeout or connection failure can leave
+                    // the STK outcome uncertain. Keep it pending.
+                    await pool.query(
+                        `UPDATE report_payments
+                         SET result_description = $1,
+                             updated_at = NOW()
+                         WHERE id = $2
+                           AND status = 'pending'`,
+                        [
+                            "STK outcome uncertain. Check payment status before retrying.",
+                            paymentId
+                        ]
+                    );
+                }
             } catch (dbError) {
                 console.error(
-                    "Could not update payment error:",
+                    "Could not update payment:",
                     dbError.message
                 );
             }
         }
 
-        return res.status(500).json({
-            error: "Could not initiate report payment. Please try again later."
+        return res.status(isConfigError ? 503 : 502).json({
+            success: false,
+            error: isConfigError
+                ? error.message
+                : (
+                    error.response?.data?.errorMessage ||
+                    error.response?.data?.ResponseDescription ||
+                    "Could not initiate M-Pesa payment. Please try again."
+                ),
+            ...(paymentId ? { paymentId } : {})
         });
     }
-});
 
 /* =====================================================
    M-PESA CALLBACK
