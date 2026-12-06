@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,13 +18,12 @@ body{
 header{
     background:#123b70;
     color:white;
-    padding:22px 16px;
+    padding:24px 15px;
     text-align:center;
 }
-header h1{margin:0 0 7px;font-size:25px}
-header p{margin:0;font-size:14px}
+header h1{margin:0 0 8px}
+header p{margin:0}
 main{
-    width:100%;
     max-width:850px;
     margin:25px auto;
     padding:0 14px;
@@ -31,77 +31,89 @@ main{
 .card{
     background:white;
     padding:22px;
-    border-radius:13px;
-    margin-bottom:18px;
+    margin-bottom:20px;
+    border-radius:12px;
     box-shadow:0 3px 15px rgba(0,0,0,.06);
 }
-h2{font-size:19px;margin-top:0;color:#123b70}
+h2{color:#123b70;margin-top:0;font-size:20px}
 label{
     display:block;
     font-weight:bold;
     margin:15px 0 7px;
     font-size:14px;
 }
-input,select,textarea{
+input,textarea,select{
     width:100%;
     padding:12px;
-    border:1px solid #ccd5e2;
+    border:1px solid #cbd5e1;
     border-radius:7px;
     font-size:15px;
     background:white;
 }
-textarea{min-height:115px;resize:vertical}
+textarea{min-height:110px;resize:vertical}
 button{
+    width:100%;
+    padding:14px;
     border:0;
-    padding:13px 17px;
     border-radius:7px;
     background:#1455a0;
     color:white;
     font-size:15px;
     font-weight:bold;
+    margin-top:15px;
     cursor:pointer;
-    width:100%;
-    margin-top:14px;
 }
 button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{background:#64748b}
 .green{background:#13834a}
-.preview{
-    white-space:pre-wrap;
-    line-height:1.7;
-    font-size:14px;
-    max-height:450px;
-    overflow:auto;
-    background:#f8fafc;
-    border:1px solid #e2e8f0;
-    padding:15px;
-    border-radius:8px;
-}
-.hidden{display:none!important}
+.secondary{background:#64748b}
 .notice{
-    padding:12px;
-    border-radius:7px;
+    padding:13px;
     background:#eff6ff;
     color:#174477;
+    border-radius:7px;
     font-size:14px;
     line-height:1.5;
 }
 .status{
-    padding:12px;
-    border-radius:7px;
+    padding:13px;
     background:#f1f5f9;
-    margin-top:12px;
+    border-radius:7px;
+    margin-top:13px;
     font-size:14px;
-    line-height:1.5;
+    line-height:1.6;
+    overflow-wrap:anywhere;
 }
-.price{font-size:25px;font-weight:bold;color:#13834a}
+.error{
+    background:#fff1f2;
+    color:#9f1239;
+}
+.success{
+    background:#ecfdf5;
+    color:#166534;
+}
+.preview{
+    white-space:pre-wrap;
+    line-height:1.7;
+    padding:15px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:8px;
+    max-height:450px;
+    overflow:auto;
+}
+.price{
+    font-size:27px;
+    font-weight:bold;
+    color:#13834a;
+}
+.hidden{display:none!important}
+small{color:#64748b}
 footer{
     text-align:center;
+    padding:22px;
     color:#64748b;
     font-size:13px;
-    padding:20px;
 }
-small{color:#64748b}
 </style>
 </head>
 
@@ -115,12 +127,13 @@ small{color:#64748b}
 <main>
 
 <section class="card" id="formSection">
+
     <h2>Generate Your Academic Report</h2>
 
     <div class="notice">
-        Complete your details and upload your reference materials.
-        The AI will prepare your report and provide a free preview
-        before payment.
+        Fill in your report details and upload your reference
+        documents. You will receive a free preview before
+        preparing the complete PDF and paying.
     </div>
 
     <form id="reportForm">
@@ -159,63 +172,75 @@ small{color:#64748b}
 
         <label>Instructions and Requirements *</label>
         <textarea name="instructions" required
-            placeholder="Describe what your report should cover, required chapters, formatting instructions and other requirements."></textarea>
+          placeholder="Explain the report requirements, chapters, formatting and other instructions."></textarea>
 
         <label>Additional Information</label>
         <textarea name="additional"
-            placeholder="Any additional details you want included."></textarea>
+          placeholder="Enter any other relevant information."></textarea>
 
-        <label>Reference Documents (PDF, DOCX or TXT)</label>
-        <input type="file" name="references" id="references"
-               accept=".pdf,.docx,.txt,.csv,.xlsx" multiple>
-        <small>Maximum 5 reference documents.</small>
+        <label>Reference Documents</label>
+        <input type="file" id="references"
+               name="references" multiple
+               accept=".pdf,.docx,.txt,.csv,.xlsx">
+        <small>Maximum 5 files. Each file must not exceed 8 MB.</small>
 
-        <label>Data Files (PDF, DOCX, TXT, CSV or XLSX)</label>
-        <input type="file" name="dataFiles" id="dataFiles"
-               accept=".pdf,.docx,.txt,.csv,.xlsx" multiple>
-        <small>Maximum 5 data files. Each file must be at most 8 MB.</small>
+        <label>Data Files</label>
+        <input type="file" id="dataFiles"
+               name="dataFiles" multiple
+               accept=".pdf,.docx,.txt,.csv,.xlsx">
+        <small>Maximum 5 files. Each file must not exceed 8 MB.</small>
 
         <button type="submit" id="generateButton">
             Submit and Generate Report
         </button>
+
     </form>
+
+    <div id="formMessage" class="status hidden"></div>
+
 </section>
 
+
 <section class="card hidden" id="previewSection">
+
     <h2>Your Free Report Preview</h2>
+
     <div id="reportPreview" class="preview"></div>
+
     <div id="generationStatus" class="status"></div>
 
     <button id="prepareButton">
         Prepare Complete PDF and Calculate Price
     </button>
+
 </section>
 
+
 <section class="card hidden" id="paymentSection">
+
     <h2>Complete Your Payment</h2>
 
-    <p>Complete report prepared successfully.</p>
-
     <div class="notice">
-        Your PDF is securely stored. Download access will be
-        unlocked after M-Pesa payment is confirmed.
+        Your report has been prepared. Enter your M-Pesa number
+        and request payment. Your complete PDF will only be
+        unlocked after payment is verified.
     </div>
 
-    <p>Number of pages: <strong id="pageCount">-</strong></p>
+    <p>Number of pages:</p>
+    <strong id="pageCount">-</strong>
 
     <p>Total amount:</p>
     <div class="price" id="paymentAmount">KSh 0</div>
 
-    <small>
+    <p><small>
         Up to 10 pages: KSh70<br>
         11–29 pages: KSh100<br>
-        30 pages or more: KSh200
-    </small>
+        30 or more pages: KSh200
+    </small></p>
 
     <label>M-Pesa Phone Number</label>
     <input type="tel" id="phoneNumber"
-           placeholder="07XXXXXXXX"
-           maxlength="13">
+           placeholder="07XXXXXXXX">
 
     <button id="payButton" class="green">
         Pay with M-Pesa
@@ -228,27 +253,36 @@ small{color:#64748b}
     <button id="downloadButton" class="hidden">
         Download Complete PDF
     </button>
+
 </section>
 
+
 <section class="card hidden" id="successSection">
-    <h2>Report Ready</h2>
-    <div class="notice">
-        Your payment has been confirmed. Your complete report
-        is now available for download.
+
+    <h2>Payment Confirmed</h2>
+
+    <div class="status success">
+        Your payment has been confirmed and your report
+        is available for download.
     </div>
+
     <button id="finalDownloadButton" class="green">
-        Download Your Report
+        Download Your Complete Report
     </button>
+
 </section>
 
 </main>
 
 <footer>
-    EduHub Kenya | Academic Learning and Research Support
+    EduHub Kenya
     <br><br>
     Need assistance?
-    <a href="https://wa.me/254799446312">Contact us on WhatsApp</a>
+    <a href="https://wa.me/254799446312">
+        Contact us on WhatsApp
+    </a>
 </footer>
+
 
 <script>
 "use strict";
@@ -259,17 +293,17 @@ small{color:#64748b}
 
 const API_URL = "https://eduhub-kenya.onrender.com";
 
-const STORAGE_KEY = "eduhub_report_session";
-
 let currentRequestId = null;
 let currentAccessToken = null;
 let currentPaymentId = null;
+
 let paymentTimer = null;
 
 let isGenerating = false;
 let isPreparing = false;
 let isPaying = false;
 let isDownloading = false;
+
 
 /* =====================================
    ELEMENTS
@@ -310,8 +344,32 @@ const generationStatus =
 const paymentStatus =
     document.getElementById("paymentStatus");
 
+const formMessage =
+    document.getElementById("formMessage");
+
+
 /* =====================================
-   API HELPER
+   MESSAGE HELPER
+===================================== */
+
+function showMessage(element, message, type = "") {
+
+    element.textContent = message;
+
+    element.classList.remove(
+        "hidden",
+        "error",
+        "success"
+    );
+
+    if (type) {
+        element.classList.add(type);
+    }
+}
+
+
+/* =====================================
+   API REQUEST HELPER
 ===================================== */
 
 async function apiRequest(endpoint, options = {}) {
@@ -321,94 +379,52 @@ async function apiRequest(endpoint, options = {}) {
     const contentType =
         response.headers.get("content-type") || "";
 
-    if (contentType.includes("application/json")) {
-        const data = await response.json();
+    if (!response.ok) {
 
-        if (!response.ok) {
-            throw new Error(
-                data.error || "The request could not be completed."
-            );
+        let message = "The server request failed.";
+
+        if (contentType.includes("application/json")) {
+
+            const data = await response.json();
+
+            message =
+                data.error ||
+                data.message ||
+                message;
+
+        } else {
+
+            const text = await response.text();
+
+            if (text) message = text.slice(0, 500);
         }
 
-        return data;
+        throw new Error(message);
     }
 
-    if (!response.ok) {
-        throw new Error(
-            "Server error. Please try again."
-        );
+    if (contentType.includes("application/json")) {
+        return await response.json();
     }
 
     return response;
 }
 
-/* =====================================
-   REPORT SESSION STORAGE
-===================================== */
-
-function saveSession() {
-
-    if (!currentRequestId || !currentAccessToken) return;
-
-    const session = {
-        requestId: currentRequestId,
-        accessToken: currentAccessToken,
-        paymentId: currentPaymentId,
-        savedAt: Date.now()
-    };
-
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(session)
-    );
-}
-
-function restoreSession() {
-
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-
-        if (!saved) return false;
-
-        const session = JSON.parse(saved);
-
-        if (!session.requestId || !session.accessToken) {
-            return false;
-        }
-
-        currentRequestId = session.requestId;
-        currentAccessToken = session.accessToken;
-        currentPaymentId = session.paymentId || null;
-
-        return true;
-
-    } catch (error) {
-        console.error("Session restore error:", error);
-        return false;
-    }
-}
-
-function clearSession() {
-    localStorage.removeItem(STORAGE_KEY);
-    currentRequestId = null;
-    currentAccessToken = null;
-    currentPaymentId = null;
-}
 
 /* =====================================
-   AUTHORIZATION HEADERS
+   REPORT ACCESS HEADER
 ===================================== */
 
 function reportHeaders() {
+
     return {
         "X-Report-Access-Token": currentAccessToken
     };
 }
 
+
 /* =====================================
    SUBMIT REPORT
 ===================================== */
-
 
 form.addEventListener("submit", async function(event) {
 
@@ -423,20 +439,36 @@ form.addEventListener("submit", async function(event) {
         document.getElementById("dataFiles").files;
 
     if (references.length > 5 || dataFiles.length > 5) {
-        alert("Maximum 5 reference files and 5 data files allowed.");
+
+        showMessage(
+            formMessage,
+            "Maximum 5 reference files and 5 data files are allowed.",
+            "error"
+        );
+
         return;
     }
 
     for (const file of [...references, ...dataFiles]) {
+
         if (file.size > 8 * 1024 * 1024) {
-            alert(file.name + " exceeds the 8 MB file limit.");
+
+            showMessage(
+                formMessage,
+                file.name + " exceeds the 8 MB file limit.",
+                "error"
+            );
+
             return;
         }
     }
 
     isGenerating = true;
+
     generateButton.disabled = true;
-    generateButton.textContent = "Generating report...";
+    generateButton.textContent = "Submitting report...";
+
+    formMessage.classList.add("hidden");
 
     try {
 
@@ -450,7 +482,12 @@ form.addEventListener("submit", async function(event) {
             }
         );
 
-        if (!data.request || !data.request.id || !data.accessToken) {
+        if (
+            !data.request ||
+            !data.request.id ||
+            !data.accessToken
+        ) {
+
             throw new Error(
                 "The server did not return the report access details."
             );
@@ -460,29 +497,42 @@ form.addEventListener("submit", async function(event) {
         currentAccessToken = data.accessToken;
         currentPaymentId = null;
 
-        saveSession();
+        sessionStorage.setItem(
+            "eduhub_report_session",
+            JSON.stringify({
+                requestId: currentRequestId,
+                accessToken: currentAccessToken
+            })
+        );
+
+        previewSection.classList.remove("hidden");
+
+        showMessage(
+            generationStatus,
+            "Your report was submitted successfully. AI generation is starting."
+        );
 
         await generateReport();
 
     } catch (error) {
 
-        document.getElementById("formSection")
-            .classList.remove("hidden");
-
-        alert("Report generation failed: " + error.message);
+        showMessage(
+            formMessage,
+            "Submission failed: " + error.message,
+            "error"
+        );
 
     } finally {
 
         isGenerating = false;
+
         generateButton.disabled = false;
+
         generateButton.textContent =
             "Submit and Generate Report";
     }
 });
-    
-        
 
-        
 
 /* =====================================
    GENERATE AI REPORT
@@ -490,13 +540,17 @@ form.addEventListener("submit", async function(event) {
 
 async function generateReport() {
 
-    generationStatus.textContent =
-        "AI is analysing your instructions and uploaded documents. Please wait.";
-
     try {
 
+        showMessage(
+            generationStatus,
+            "AI is analysing your instructions and uploaded documents. Please wait."
+        );
+
         const data = await apiRequest(
-            "/api/reports/" + currentRequestId + "/generate",
+            "/api/reports/" +
+            encodeURIComponent(currentRequestId) +
+            "/generate",
             {
                 method: "POST",
                 headers: reportHeaders()
@@ -504,13 +558,14 @@ async function generateReport() {
         );
 
         const preview =
-            data.preview_content ||
             data.preview ||
+            data.preview_content ||
             "";
 
-        if (!preview.trim()) {
+        if (!preview) {
+
             throw new Error(
-                "The AI did not return a report preview."
+                "The server did not return a report preview."
             );
         }
 
@@ -518,8 +573,11 @@ async function generateReport() {
 
         previewSection.classList.remove("hidden");
 
-        generationStatus.textContent =
-            "Your free preview is ready. Prepare the complete PDF to calculate the payment amount.";
+        showMessage(
+            generationStatus,
+            "Your free preview is ready. Prepare the complete PDF to calculate its price.",
+            "success"
+        );
 
         previewSection.scrollIntoView({
             behavior: "smooth"
@@ -527,11 +585,14 @@ async function generateReport() {
 
     } catch (error) {
 
-        generationStatus.textContent = error.message;
-
-        alert(error.message);
+        showMessage(
+            generationStatus,
+            "Report generation failed: " + error.message,
+            "error"
+        );
     }
 }
+
 
 /* =====================================
    PREPARE COMPLETE PDF
@@ -542,44 +603,66 @@ prepareButton.addEventListener("click", async function() {
     if (isPreparing) return;
 
     isPreparing = true;
+
     prepareButton.disabled = true;
     prepareButton.textContent = "Preparing PDF...";
 
     try {
 
         const data = await apiRequest(
-            "/api/reports/" + currentRequestId + "/prepare-pdf",
+            "/api/reports/" +
+            encodeURIComponent(currentRequestId) +
+            "/prepare-pdf",
             {
                 method: "POST",
                 headers: reportHeaders()
             }
         );
 
-        if (!data.page_count || !data.amount_kes) {
+        const pages = Number(data.page_count);
+        const amount = Number(data.amount_kes);
+
+        if (
+            !Number.isFinite(pages) ||
+            pages < 1 ||
+            !Number.isFinite(amount) ||
+            amount < 1
+        ) {
+
             throw new Error(
-                "The server did not return the PDF price information."
+                "The server did not return valid PDF pricing information."
             );
         }
 
         document.getElementById("pageCount").textContent =
-            data.page_count;
+            pages;
 
         document.getElementById("paymentAmount").textContent =
-            "KSh " + Number(data.amount_kes).toLocaleString("en-KE");
+            "KSh " + amount.toLocaleString("en-KE");
 
         paymentSection.classList.remove("hidden");
 
-        prepareButton.textContent = "PDF Prepared";
+        showMessage(
+            paymentStatus,
+            "PDF prepared. Enter your M-Pesa number to continue."
+        );
 
         paymentSection.scrollIntoView({
             behavior: "smooth"
         });
 
+        prepareButton.textContent = "PDF Prepared";
+
     } catch (error) {
 
-        alert(error.message);
+        showMessage(
+            generationStatus,
+            "PDF preparation failed: " + error.message,
+            "error"
+        );
 
         prepareButton.disabled = false;
+
         prepareButton.textContent =
             "Prepare Complete PDF and Calculate Price";
 
@@ -588,6 +671,7 @@ prepareButton.addEventListener("click", async function() {
         isPreparing = false;
     }
 });
+
 
 /* =====================================
    START M-PESA PAYMENT
@@ -598,31 +682,39 @@ payButton.addEventListener("click", async function() {
     if (isPaying) return;
 
     const phone =
-        document.getElementById("phoneNumber").value.trim();
+        document.getElementById("phoneNumber")
+        .value.trim();
 
     if (!/^(07|01|2547|2541)\d{8}$/.test(phone)) {
-        alert("Enter a valid Kenyan phone number.");
+
+        showMessage(
+            paymentStatus,
+            "Enter a valid Kenyan phone number.",
+            "error"
+        );
+
         return;
     }
 
     isPaying = true;
+
     payButton.disabled = true;
     payButton.textContent = "Sending M-Pesa request...";
-
-    paymentStatus.textContent =
-        "Connecting to M-Pesa...";
 
     try {
 
         const data = await apiRequest(
             "/api/reports/payments/" +
-            currentRequestId + "/stk",
+            encodeURIComponent(currentRequestId) +
+            "/stk",
             {
                 method: "POST",
+
                 headers: {
                     ...reportHeaders(),
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
                     phone: phone
                 })
@@ -630,29 +722,41 @@ payButton.addEventListener("click", async function() {
         );
 
         currentPaymentId =
-            data.paymentId ||
             data.payment_id ||
+            data.paymentId ||
             null;
 
         if (!currentPaymentId) {
+
             throw new Error(
-                "Payment started, but the payment reference was not returned."
+                "The payment reference was not returned by the server."
             );
         }
 
-        saveSession();
+        sessionStorage.setItem(
+            "eduhub_report_session",
+            JSON.stringify({
+                requestId: currentRequestId,
+                accessToken: currentAccessToken,
+                paymentId: currentPaymentId
+            })
+        );
 
-        paymentStatus.textContent =
+        showMessage(
+            paymentStatus,
             data.message ||
-            "M-Pesa prompt sent. Enter your M-Pesa PIN on your phone.";
+            "M-Pesa prompt sent. Check your phone and enter your PIN."
+        );
 
         startPaymentPolling();
 
     } catch (error) {
 
-        paymentStatus.textContent = error.message;
-
-        alert(error.message);
+        showMessage(
+            paymentStatus,
+            "Payment request failed: " + error.message,
+            "error"
+        );
 
         payButton.disabled = false;
         payButton.textContent = "Pay with M-Pesa";
@@ -662,6 +766,7 @@ payButton.addEventListener("click", async function() {
         isPaying = false;
     }
 });
+
 
 /* =====================================
    CHECK PAYMENT STATUS
@@ -677,28 +782,35 @@ async function checkPaymentStatus() {
 
         const data = await apiRequest(
             "/api/reports/payments/" +
-            currentPaymentId + "/status",
+            encodeURIComponent(currentPaymentId) +
+            "/status",
             {
                 method: "GET",
                 headers: reportHeaders()
             }
         );
 
+        const status =
+            String(data.payment_status || "")
+            .toLowerCase();
+
         if (
-            data.status === "successful" &&
+            status === "successful" &&
             data.download_unlocked === true
         ) {
 
             stopPaymentPolling();
 
-            paymentStatus.textContent =
-                "Payment confirmed successfully. Your report is unlocked.";
+            showMessage(
+                paymentStatus,
+                "Payment confirmed. Your report is unlocked.",
+                "success"
+            );
 
             downloadButton.classList.remove("hidden");
+            successSection.classList.remove("hidden");
 
             payButton.classList.add("hidden");
-
-            successSection.classList.remove("hidden");
 
             successSection.scrollIntoView({
                 behavior: "smooth"
@@ -708,35 +820,43 @@ async function checkPaymentStatus() {
         }
 
         if (
-            data.status === "failed" ||
-            data.status === "cancelled"
+            status === "failed" ||
+            status === "cancelled"
         ) {
 
             stopPaymentPolling();
 
-            paymentStatus.textContent =
-                data.message ||
-                "Payment was not completed. You may try again.";
+            showMessage(
+                paymentStatus,
+                "Payment was not completed. You may try again.",
+                "error"
+            );
 
             payButton.disabled = false;
+            payButton.classList.remove("hidden");
             payButton.textContent = "Try Payment Again";
 
             return;
         }
 
-        paymentStatus.textContent =
+        showMessage(
+            paymentStatus,
             "Payment status: " +
-            (data.status || "pending") +
-            ". Waiting for M-Pesa confirmation...";
+            (data.payment_status || "pending") +
+            ". Waiting for M-Pesa confirmation..."
+        );
 
     } catch (error) {
 
-        paymentStatus.textContent =
-            "Unable to check payment status. Retrying automatically.";
+        showMessage(
+            paymentStatus,
+            "Could not check payment status. Retrying automatically."
+        );
 
         console.error(error);
     }
 }
+
 
 /* =====================================
    PAYMENT POLLING
@@ -757,11 +877,14 @@ function startPaymentPolling() {
 function stopPaymentPolling() {
 
     if (paymentTimer) {
+
         clearInterval(paymentTimer);
+
         paymentTimer = null;
     }
 }
 
+
 /* =====================================
    DOWNLOAD COMPLETE PDF
 ===================================== */
@@ -781,7 +904,9 @@ async function downloadReport() {
     try {
 
         const response = await apiRequest(
-            "/api/reports/" + currentRequestId + "/download",
+            "/api/reports/" +
+            encodeURIComponent(currentRequestId) +
+            "/download",
             {
                 method: "GET",
                 headers: reportHeaders()
@@ -790,8 +915,11 @@ async function downloadReport() {
 
         const blob = await response.blob();
 
-        if (blob.size === 0) {
-            throw new Error("The downloaded PDF is empty.");
+        if (!blob.size) {
+
+            throw new Error(
+                "The downloaded PDF is empty."
+            );
         }
 
         const url = URL.createObjectURL(blob);
@@ -807,87 +935,23 @@ async function downloadReport() {
 
         link.remove();
 
-        URL.revokeObjectURL(url);
+        setTimeout(function() {
+            URL.revokeObjectURL(url);
+        }, 1000);
 
-        paymentStatus.textContent =
-            "Your complete report has been downloaded successfully.";
-
-        clearSession();
-
-    } catch (error) {
-
-        alert(error.message);
-
-    } finally {
-
-        isDownloading = false;
-
-        downloadButton.disabled = false;
-        finalDownloadButton.disabled = false;
-
-        downloadButton.textContent =
-            "Download Complete PDF";
-
-        finalDownloadButton.textContent =
-            "Download Your Report";
-    }
-}
-
-downloadButton.addEventListener(
-    "click",
-    
-/* =====================================
-   DOWNLOAD COMPLETE PDF
-===================================== */
-
-async function downloadReport() {
-
-    if (isDownloading) return;
-
-    isDownloading = true;
-
-    downloadButton.disabled = true;
-    finalDownloadButton.disabled = true;
-
-    downloadButton.textContent = "Downloading...";
-    finalDownloadButton.textContent = "Downloading...";
-
-    try {
-
-        const response = await apiRequest(
-            "/api/reports/" + currentRequestId + "/download",
-            {
-                method: "GET",
-                headers: reportHeaders()
-            }
+        showMessage(
+            paymentStatus,
+            "Your complete report has been downloaded.",
+            "success"
         );
 
-        const blob = await response.blob();
-
-        if (blob.size === 0) {
-            throw new Error("The downloaded PDF is empty.");
-        }
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "EduHub-Report.pdf";
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        URL.revokeObjectURL(url);
-
-        paymentStatus.textContent =
-            "Your complete report has been downloaded successfully.";
-
-        clearSession();
-
     } catch (error) {
 
-        alert(error.message);
+        showMessage(
+            paymentStatus,
+            "Download failed: " + error.message,
+            "error"
+        );
 
     } finally {
 
@@ -900,7 +964,7 @@ async function downloadReport() {
             "Download Complete PDF";
 
         finalDownloadButton.textContent =
-            "Download Your Report";
+            "Download Your Complete Report";
     }
 }
 
@@ -914,86 +978,55 @@ finalDownloadButton.addEventListener(
     downloadReport
 );
 
+
 /* =====================================
-   RESTORE PREVIOUS SESSION
+   RESTORE SAVED SESSION
 ===================================== */
 
-async function restoreSavedRequest() {
-
-    if (!restoreSession()) return;
+function restoreSavedSession() {
 
     try {
 
-        generationStatus.textContent =
-            "Restoring your previous report session...";
+        const saved =
+            sessionStorage.getItem("eduhub_report_session");
 
-        const response = await apiRequest(
-            "/api/reports/" + currentRequestId + "/generate",
-            {
-                method: "POST",
-                headers: reportHeaders()
-            }
-        );
+        if (!saved) return;
 
-        const preview =
-            response.preview_content ||
-            response.preview ||
-            "";
+        const session = JSON.parse(saved);
 
-        if (preview) {
-
-            reportPreview.textContent = preview;
-
-            previewSection.classList.remove("hidden");
-
-            document.getElementById("formSection")
-                .classList.add("hidden");
-
-            generationStatus.textContent =
-                "Your previous report has been restored.";
+        if (
+            !session.requestId ||
+            !session.accessToken
+        ) {
+            return;
         }
 
-        const pdfData = await apiRequest(
-            "/api/reports/" + currentRequestId + "/prepare-pdf",
-            {
-                method: "POST",
-                headers: reportHeaders()
-            }
+        currentRequestId = session.requestId;
+        currentAccessToken = session.accessToken;
+        currentPaymentId = session.paymentId || null;
+
+        showMessage(
+            formMessage,
+            "A previous report session was found. Your report details are retained on the server. Continue with the same browser session."
         );
-
-        if (pdfData.page_count && pdfData.amount_kes) {
-
-            document.getElementById("pageCount").textContent =
-                pdfData.page_count;
-
-            document.getElementById("paymentAmount").textContent =
-                "KSh " + pdfData.amount_kes;
-
-            paymentSection.classList.remove("hidden");
-        }
 
         if (currentPaymentId) {
 
+            paymentSection.classList.remove("hidden");
+
             startPaymentPolling();
-
-        } else if (
-            pdfData.status === "paid" ||
-            pdfData.status === "completed"
-        ) {
-
-            successSection.classList.remove("hidden");
         }
 
     } catch (error) {
 
-        console.error("Session restoration:", error);
-
-        generationStatus.textContent =
-            "Your saved session could not be restored automatically. Please contact EduHub support if you already paid.";
+        console.error(
+            "Could not restore report session:",
+            error
+        );
     }
 }
 
-restoreSavedRequest();
+restoreSavedSession();
 
 </script>
 
