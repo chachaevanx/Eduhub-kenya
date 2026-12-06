@@ -13,9 +13,9 @@ const CALLBACK_URL =
     process.env.MPESA_REPORT_CALLBACK_URL ||
     "https://eduhub-kenya.onrender.com/api/reports/payments/callback";
 
-// --------------------------------------------------
-// DATABASE
-// --------------------------------------------------
+/* =========================================
+   DATABASE
+========================================= */
 
 function getPool(req) {
     const pool = req.app.locals.pool;
@@ -27,9 +27,9 @@ function getPool(req) {
     return pool;
 }
 
-// --------------------------------------------------
-// VALIDATION AND SECURITY
-// --------------------------------------------------
+/* =========================================
+   VALIDATION AND SECURITY
+========================================= */
 
 function validUUID(value) {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
@@ -46,8 +46,8 @@ function normalizePhone(phone) {
         value = "254" + value;
     }
 
-    if (!/^254(7|1)\d{8}$/.test(value)) {
-        throw new Error("Enter a valid Kenyan phone number.");
+    if (!/^254[71]\d{8}$/.test(value)) {
+        throw new Error("Enter a valid Kenyan M-Pesa number.");
     }
 
     return value;
@@ -60,23 +60,50 @@ function hashToken(token) {
         .digest("hex");
 }
 
-function safeEqual(a, b) {
-    if (!a || !b) return false;
+function safeEqual(first, second) {
+    if (!first || !second) {
+        return false;
+    }
 
-    const first = Buffer.from(String(a));
-    const second = Buffer.from(String(b));
+    const a = Buffer.from(String(first));
+    const b = Buffer.from(String(second));
 
     return (
-        first.length === second.length &&
-        crypto.timingSafeEqual(first, second)
+        a.length === b.length &&
+        crypto.timingSafeEqual(a, b)
     );
 }
 
+/* =========================================
+   M-PESA CONFIGURATION
+========================================= */
+
 function getTimestamp() {
-    return new Date()
-        .toISOString()
-        .replace(/[-:TZ.]/g, "")
-        .substring(0, 14);
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Nairobi",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+    }).formatToParts(new Date());
+
+    const values = {};
+
+    for (const part of parts) {
+        values[part.type] = part.value;
+    }
+
+    return (
+        values.year +
+        values.month +
+        values.day +
+        values.hour +
+        values.minute +
+        values.second
+    );
 }
 
 function getPassword(timestamp) {
@@ -92,10 +119,6 @@ function getPassword(timestamp) {
     ).toString("base64");
 }
 
-// --------------------------------------------------
-// M-PESA AUTHENTICATION
-// --------------------------------------------------
-
 async function getMpesaAccessToken() {
     const key = process.env.MPESA_CONSUMER_KEY;
     const secret = process.env.MPESA_CONSUMER_SECRET;
@@ -104,7 +127,7 @@ async function getMpesaAccessToken() {
         throw new Error("M-Pesa API credentials are missing.");
     }
 
-    const auth = Buffer
+    const credentials = Buffer
         .from(`${key}:${secret}`)
         .toString("base64");
 
@@ -112,22 +135,22 @@ async function getMpesaAccessToken() {
         `${BASE_URL}/oauth/v1/generate?grant_type=client_credentials`,
         {
             headers: {
-                Authorization: `Basic ${auth}`
+                Authorization: `Basic ${credentials}`
             },
             timeout: 20000
         }
     );
 
     if (!response.data?.access_token) {
-        throw new Error("Unable to authenticate with Safaricom.");
+        throw new Error("Safaricom authentication failed.");
     }
 
     return response.data.access_token;
 }
 
-// --------------------------------------------------
-// REPORT AUTHORIZATION
-// --------------------------------------------------
+/* =========================================
+   REPORT AUTHORIZATION
+========================================= */
 
 async function authorizeReport(pool, reportId, req) {
     const token = req.get("X-Report-Access-Token");
@@ -136,6 +159,7 @@ async function authorizeReport(pool, reportId, req) {
         const error = new Error(
             "Report access token is required."
         );
+
         error.status = 401;
         throw error;
     }
@@ -145,7 +169,7 @@ async function authorizeReport(pool, reportId, req) {
             id,
             status,
             amount_kes,
-            pdf_data,
+            (pdf_data IS NOT NULL) AS pdf_ready,
             access_token_hash
          FROM report_requests
          WHERE id = $1`,
@@ -169,6 +193,7 @@ async function authorizeReport(pool, reportId, req) {
         const error = new Error(
             "Invalid report access token."
         );
+
         error.status = 401;
         throw error;
     }
@@ -176,25 +201,66 @@ async function authorizeReport(pool, reportId, req) {
     return report;
 }
 
-// --------------------------------------------------
-// 1. INITIATE M-PESA STK PUSH
-// POST /api/reports/payments/:reportId/stk
-// --------------------------------------------------
+/* =========================================
+   SAFARICOM STK QUERY VERIFICATION
+========================================= */
 
-router.post("/:reportId/stk", async (req, res) => {
-    const pool = getPool(req);
-    const reportId = req.params.reportId;
+async function verifySafaricomPayment(checkoutId) {
+    const accessToken = await getMpesaAccessToken();
+    const timestamp = getTimestamp();
 
-    if (!validUUID(reportId)) {
-        return res.status(400).json({
-            error: "Invalid report ID."
-        });
+    const response = await axios.post(
+        `${BASE_URL}/mpesa/stkpushquery/v1/query`,
+        {
+            BusinessShortCode: process.env.MPESA_SHORTCODE,
+            Password: getPassword(timestamp),
+            Timestamp: timestamp,
+            CheckoutRequestID: checkoutId
+        },
+        {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json"
+            },
+            timeout: 30000
+        }
+    );
+
+    const data = response.data || {};
+
+    if (
+        String(data.ResponseCode) !== "0" ||
+        String(data.ResultCode) !== "0"
+    ) {
+        throw new Error(
+            data.ResultDesc ||
+            data.ResponseDescription ||
+            "Payment has not yet been independently verified."
+        );
     }
 
+    return data;
+}
+
+/* =========================================
+   1. INITIATE REPORT PAYMENT
+   POST /api/reports/payments/:reportId/stk
+========================================= */
+
+router.post("/:reportId/stk", async (req, res) => {
     let client;
     let paymentId;
 
     try {
+        const pool = getPool(req);
+        const reportId = req.params.reportId;
+
+        if (!validUUID(reportId)) {
+            return res.status(400).json({
+                error: "Invalid report ID."
+            });
+        }
+
         const report = await authorizeReport(
             pool,
             reportId,
@@ -203,7 +269,7 @@ router.post("/:reportId/stk", async (req, res) => {
 
         if (
             report.status !== "awaiting_payment" ||
-            !report.pdf_data
+            !report.pdf_ready
         ) {
             return res.status(409).json({
                 error: "The report is not ready for payment."
@@ -217,7 +283,10 @@ router.post("/:reportId/stk", async (req, res) => {
 
         const amount = Number(report.amount_kes);
 
-        if (!Number.isInteger(amount) || amount <= 0) {
+        if (
+            !Number.isSafeInteger(amount) ||
+            amount < 1
+        ) {
             throw new Error("Invalid report payment amount.");
         }
 
@@ -240,7 +309,7 @@ router.post("/:reportId/stk", async (req, res) => {
             [reportId]
         );
 
-        if (existing.rows.length) {
+        if (existing.rows.length > 0) {
             await client.query("COMMIT");
 
             return res.json({
@@ -252,8 +321,12 @@ router.post("/:reportId/stk", async (req, res) => {
         }
 
         const inserted = await client.query(
-            `INSERT INTO report_payments
-                (report_id, phone_number, amount_kes, status)
+            `INSERT INTO report_payments (
+                report_id,
+                phone_number,
+                amount_kes,
+                status
+             )
              VALUES ($1, $2, $3, 'pending')
              RETURNING id`,
             [reportId, phone, amount]
@@ -262,6 +335,7 @@ router.post("/:reportId/stk", async (req, res) => {
         paymentId = inserted.rows[0].id;
 
         await client.query("COMMIT");
+
         client.release();
         client = null;
 
@@ -286,7 +360,7 @@ router.post("/:reportId/stk", async (req, res) => {
             PhoneNumber: phone,
             CallBackURL: CALLBACK_URL,
             AccountReference:
-                `EDUHUB-${paymentId.substring(0, 8)}`,
+                `EDUHUB-${String(paymentId).substring(0, 8)}`,
             TransactionDesc: "EduHub Report Payment"
         };
 
@@ -313,7 +387,8 @@ router.post("/:reportId/stk", async (req, res) => {
                  SET status = 'failed',
                      result_description = $2,
                      updated_at = NOW()
-                 WHERE id = $1`,
+                 WHERE id = $1
+                   AND status = 'pending'`,
                 [
                     paymentId,
                     data.ResponseDescription ||
@@ -322,7 +397,7 @@ router.post("/:reportId/stk", async (req, res) => {
                 ]
             );
 
-            return res.status(400).json({
+            return res.status(502).json({
                 error:
                     data.ResponseDescription ||
                     data.errorMessage ||
@@ -358,9 +433,28 @@ router.post("/:reportId/stk", async (req, res) => {
             error.response?.data || error.message
         );
 
-        // Do not mark a request failed merely because
-        // the network timed out. Safaricom may have
-        // received the request.
+        if (paymentId) {
+            try {
+                const pool = getPool(req);
+
+                await pool.query(
+                    `UPDATE report_payments
+                     SET result_description = $2,
+                         updated_at = NOW()
+                     WHERE id = $1
+                       AND status = 'pending'`,
+                    [
+                        paymentId,
+                        "STK request could not be confirmed. Check payment status before retrying."
+                    ]
+                );
+            } catch (updateError) {
+                console.error(
+                    "Could not update pending payment:",
+                    updateError.message
+                );
+            }
+        }
 
         return res.status(error.status || 500).json({
             error:
@@ -371,33 +465,39 @@ router.post("/:reportId/stk", async (req, res) => {
 
     } finally {
         if (client) {
-            try {
-                client.release();
-            } catch (_) {}
+            client.release();
         }
     }
 });
 
-// --------------------------------------------------
-// 2. SAFARICOM PAYMENT CALLBACK
-// POST /api/reports/payments/callback
-// --------------------------------------------------
+/* =========================================
+   2. SAFARICOM CALLBACK
+   POST /api/reports/payments/callback
+========================================= */
 
 router.post("/callback", async (req, res) => {
-    const pool = getPool(req);
+    let client;
 
     try {
+        const pool = getPool(req);
         const callback = req.body?.Body?.stkCallback;
 
         if (!callback) {
-            return res.json({
-                ResultCode: 0,
-                ResultDesc: "Callback received."
+            return res.status(400).json({
+                ResultCode: 1,
+                ResultDesc: "Invalid callback payload."
             });
         }
 
         const checkoutId = callback.CheckoutRequestID;
         const resultCode = String(callback.ResultCode);
+
+        if (!checkoutId) {
+            return res.status(400).json({
+                ResultCode: 1,
+                ResultDesc: "Checkout request ID is missing."
+            });
+        }
 
         const lookup = await pool.query(
             `SELECT *
@@ -408,7 +508,7 @@ router.post("/callback", async (req, res) => {
 
         if (!lookup.rows.length) {
             console.error(
-                "Unknown M-Pesa checkout:",
+                "Unknown report payment callback:",
                 checkoutId
             );
 
@@ -427,18 +527,26 @@ router.post("/callback", async (req, res) => {
             });
         }
 
+        /* Handle unsuccessful payment */
+
         if (resultCode !== "0") {
+            const failedStatus =
+                resultCode === "1032"
+                    ? "cancelled"
+                    : "failed";
+
             await pool.query(
                 `UPDATE report_payments
-                 SET status = 'failed',
-                     result_code = $2,
-                     result_description = $3,
-                     callback_payload = $4,
+                 SET status = $2,
+                     result_code = $3,
+                     result_description = $4,
+                     callback_payload = $5,
                      updated_at = NOW()
                  WHERE id = $1
                    AND status = 'pending'`,
                 [
                     payment.id,
+                    failedStatus,
                     resultCode,
                     callback.ResultDesc || "Payment failed.",
                     JSON.stringify(callback)
@@ -447,9 +555,11 @@ router.post("/callback", async (req, res) => {
 
             return res.json({
                 ResultCode: 0,
-                ResultDesc: "Payment failure recorded."
+                ResultDesc: "Payment result recorded."
             });
         }
+
+        /* Extract successful callback metadata */
 
         const items =
             callback.CallbackMetadata?.Item || [];
@@ -457,160 +567,170 @@ router.post("/callback", async (req, res) => {
         const metadata = {};
 
         for (const item of items) {
-            metadata[item.Name] = item.Value;
+            if (item && item.Name) {
+                metadata[item.Name] = item.Value;
+            }
         }
 
-        const receipt = metadata.MpesaReceiptNumber;
+        const receipt = String(
+            metadata.MpesaReceiptNumber || ""
+        ).trim();
+
         const callbackAmount = Number(metadata.Amount);
-        const callbackPhone = String(
-            metadata.PhoneNumber || ""
-        );
+
+        let callbackPhone;
+
+        try {
+            callbackPhone = normalizePhone(
+                metadata.PhoneNumber
+            );
+        } catch {
+            callbackPhone = null;
+        }
 
         if (
             !receipt ||
-            callbackAmount !== Number(payment.amount_kes) ||
-            callbackPhone !== payment.phone_number
+            !Number.isSafeInteger(callbackAmount) ||
+            !callbackPhone
         ) {
             console.error(
-                "M-Pesa callback validation failed:",
+                "Invalid successful callback metadata:",
                 payment.id
             );
 
-            return res.json({
-                ResultCode: 0,
-                ResultDesc: "Callback received for reconciliation."
+            return res.status(400).json({
+                ResultCode: 1,
+                ResultDesc: "Invalid payment metadata."
             });
         }
-
-        // Independently verify the transaction with Safaricom.
-
-        const accessToken = await getMpesaAccessToken();
-        const timestamp = getTimestamp();
-
-        const verification = await axios.post(
-            `${BASE_URL}/mpesa/stkpushquery/v1/query`,
-            {
-                BusinessShortCode: process.env.MPESA_SHORTCODE,
-                Password: getPassword(timestamp),
-                Timestamp: timestamp,
-                CheckoutRequestID: checkoutId
-            },
-            {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    "Content-Type": "application/json"
-                },
-                timeout: 30000
-            }
-        );
 
         if (
-            String(verification.data?.ResponseCode) !== "0" ||
-            String(verification.data?.ResultCode) !== "0"
+            callbackAmount !== Number(payment.amount_kes) ||
+            callbackPhone !== normalizePhone(payment.phone_number)
         ) {
             console.error(
-                "M-Pesa independent verification pending:",
-                verification.data
+                "Payment callback does not match payment record:",
+                payment.id
             );
 
-            return res.json({
-                ResultCode: 0,
-                ResultDesc: "Payment awaits verification."
+            return res.status(400).json({
+                ResultCode: 1,
+                ResultDesc: "Payment details do not match."
             });
         }
 
-        const client = await pool.connect();
+        /* Independently verify with Safaricom */
 
-        try {
-            await client.query("BEGIN");
+        const verification = await verifySafaricomPayment(
+            checkoutId
+        );
 
-            const locked = await client.query(
-                `SELECT *
-                 FROM report_payments
-                 WHERE id = $1
-                 FOR UPDATE`,
-                [payment.id]
-            );
+        /* Lock payment and report records */
 
-            if (
-                !locked.rows.length ||
-                locked.rows[0].status === "successful"
-            ) {
-                await client.query("COMMIT");
+        client = await pool.connect();
 
-                return res.json({
-                    ResultCode: 0,
-                    ResultDesc: "Payment already processed."
-                });
-            }
+        await client.query("BEGIN");
 
-            const reportResult = await client.query(
-                `SELECT id, amount_kes, pdf_data, status
-                 FROM report_requests
-                 WHERE id = $1
-                 FOR UPDATE`,
-                [payment.report_id]
-            );
+        const locked = await client.query(
+            `SELECT *
+             FROM report_payments
+             WHERE id = $1
+             FOR UPDATE`,
+            [payment.id]
+        );
 
-            if (!reportResult.rows.length) {
-                throw new Error("Associated report not found.");
-            }
+        if (!locked.rows.length) {
+            throw new Error("Payment record not found.");
+        }
 
-            const report = reportResult.rows[0];
+        const currentPayment = locked.rows[0];
 
-            if (
-                Number(report.amount_kes) !== callbackAmount ||
-                !report.pdf_data
-            ) {
-                throw new Error(
-                    "Report payment validation failed."
-                );
-            }
-
-            if (
-                !["awaiting_payment", "paid", "completed"]
-                    .includes(report.status)
-            ) {
-                throw new Error(
-                    "Report is not eligible for payment confirmation."
-                );
-            }
-
-            await client.query(
-                `UPDATE report_payments
-                 SET status = 'successful',
-                     mpesa_receipt_number = $2,
-                     result_code = '0',
-                     result_description = 'Payment verified',
-                     callback_payload = $3,
-                     verification_response = $4,
-                     verified_at = NOW(),
-                     updated_at = NOW()
-                 WHERE id = $1`,
-                [
-                    payment.id,
-                    receipt,
-                    JSON.stringify(callback),
-                    JSON.stringify(verification.data)
-                ]
-            );
-
-            await client.query(
-                `UPDATE report_requests
-                 SET status = 'paid'
-                 WHERE id = $1`,
-                [payment.report_id]
-            );
-
+        if (currentPayment.status === "successful") {
             await client.query("COMMIT");
 
-        } catch (error) {
-            await client.query("ROLLBACK");
-            throw error;
-
-        } finally {
-            client.release();
+            return res.json({
+                ResultCode: 0,
+                ResultDesc: "Payment already processed."
+            });
         }
+
+        if (currentPayment.status !== "pending") {
+            await client.query("COMMIT");
+
+            return res.json({
+                ResultCode: 0,
+                ResultDesc: "Payment is no longer pending."
+            });
+        }
+
+        const reportResult = await client.query(
+            `SELECT
+                id,
+                amount_kes,
+                pdf_data,
+                status
+             FROM report_requests
+             WHERE id = $1
+             FOR UPDATE`,
+            [currentPayment.report_id]
+        );
+
+        if (!reportResult.rows.length) {
+            throw new Error("Associated report not found.");
+        }
+
+        const report = reportResult.rows[0];
+
+        if (
+            Number(report.amount_kes) !== callbackAmount ||
+            !report.pdf_data
+        ) {
+            throw new Error(
+                "Report payment validation failed."
+            );
+        }
+
+        if (
+            !["awaiting_payment", "paid", "completed"]
+                .includes(report.status)
+        ) {
+            throw new Error(
+                "Report is not eligible for payment confirmation."
+            );
+        }
+
+        await client.query(
+            `UPDATE report_payments
+             SET status = 'successful',
+                 mpesa_receipt_number = $2,
+                 result_code = '0',
+                 result_description = 'Payment independently verified',
+                 callback_payload = $3,
+                 verification_response = $4,
+                 verified_at = NOW(),
+                 updated_at = NOW()
+             WHERE id = $1`,
+            [
+                currentPayment.id,
+                receipt,
+                JSON.stringify(callback),
+                JSON.stringify(verification)
+            ]
+        );
+
+        await client.query(
+            `UPDATE report_requests
+             SET status = 'paid'
+             WHERE id = $1`,
+            [currentPayment.report_id]
+        );
+
+        await client.query("COMMIT");
+
+        console.log(
+            "EduHub report payment verified:",
+            currentPayment.id
+        );
 
         return res.json({
             ResultCode: 0,
@@ -618,40 +738,44 @@ router.post("/callback", async (req, res) => {
         });
 
     } catch (error) {
+        if (client) {
+            try {
+                await client.query("ROLLBACK");
+            } catch (_) {}
+        }
+
         console.error(
-            "Report callback error:",
+            "Report callback processing error:",
             error.response?.data || error.message
         );
 
-        // Safaricom receives an acknowledgement.
-        // Failed verification must never unlock the PDF.
-
-        return res.json({
-            ResultCode: 0,
-            ResultDesc: "Callback received for processing."
+        return res.status(500).json({
+            ResultCode: 1,
+            ResultDesc: "Payment verification could not be completed."
         });
+
+    } finally {
+        if (client) {
+            client.release();
+        }
     }
 });
 
-// --------------------------------------------------
-// 3. CHECK PAYMENT STATUS
-// GET /api/reports/payments/:paymentId/status
-// --------------------------------------------------
+/* =========================================
+   3. CHECK PAYMENT STATUS
+   GET /api/reports/payments/:paymentId/status
+========================================= */
 
 router.get("/:paymentId/status", async (req, res) => {
-    const paymentId = req.params.paymentId;
-
-    if (!validUUID(paymentId)) {
-        return res.status(400).json({
-            error: "Invalid payment ID."
-        });
-    }
-
     try {
         const pool = getPool(req);
+        const paymentId = req.params.paymentId;
 
-        // Deliberately no LIMIT clause here.
-        // The payment ID is a primary key.
+        if (!validUUID(paymentId)) {
+            return res.status(400).json({
+                error: "Invalid payment ID."
+            });
+        }
 
         const result = await pool.query(
             `SELECT
@@ -678,7 +802,6 @@ router.get("/:paymentId/status", async (req, res) => {
 
         const payment = result.rows[0];
         const token = req.get("X-Report-Access-Token");
-
         if (
             !token ||
             !safeEqual(
@@ -691,11 +814,16 @@ router.get("/:paymentId/status", async (req, res) => {
             });
         }
 
-        const unlocked = [
+        const paymentSuccessful =
+            payment.payment_status === "successful";
+
+        const reportPaid = [
             "paid",
             "completed"
         ].includes(payment.report_status);
 
+        const unlocked =
+            paymentSuccessful && reportPaid;
         return res.json({
             success: true,
             payment_id: payment.payment_id,
@@ -703,28 +831,25 @@ router.get("/:paymentId/status", async (req, res) => {
             payment_status: payment.payment_status,
             report_status: payment.report_status,
             amount_kes: Number(payment.amount_kes),
-            receipt_number:
-                payment.payment_status === "successful"
-                    ? payment.mpesa_receipt_number
-                    : null,
+            receipt_number: paymentSuccessful
+                ? payment.mpesa_receipt_number
+                : null,
             download_unlocked: unlocked
         });
 
     } catch (error) {
         console.error(
-            "Payment status error:",
+            "Report payment status error:",
             error.message
         );
-
         return res.status(500).json({
             error: "Unable to check payment status."
         });
     }
 });
 
-// --------------------------------------------------
-// EXPORT ROUTER
-// --------------------------------------------------
+/* =========================================
+   EXPORT ROUTER
+========================================= */
 
 module.exports = router;
-    
