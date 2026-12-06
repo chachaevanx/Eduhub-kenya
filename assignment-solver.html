@@ -218,6 +218,11 @@ button:hover {
     background: var(--secondary);
 }
 
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .result {
     display: none;
     background: #eef8f3;
@@ -226,6 +231,29 @@ button:hover {
     border-radius: 10px;
     margin-top: 20px;
     overflow-wrap: anywhere;
+}
+
+.result h3 {
+    color: var(--primary);
+    margin: 12px 0;
+}
+
+.result p {
+    margin: 7px 0;
+}
+
+.preview-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 12px;
+    max-height: 600px;
+    overflow-y: auto;
 }
 
 footer {
@@ -326,9 +354,11 @@ footer {
             </div>
 
             <div class="field">
-                <label for="questions">Paste Assignment Questions (Optional)</label>
+                <label for="questions">
+                    Paste Assignment Questions (Optional)
+                </label>
                 <textarea id="questions"
-                    placeholder="You can paste your assignment questions here if you do not have a document..."></textarea>
+                    placeholder="Paste your assignment questions here..."></textarea>
             </div>
         </section>
 
@@ -337,18 +367,23 @@ footer {
 
             <div class="upload-box">
                 <strong>Select your assignment documents</strong>
-                <p>PDF, DOC, DOCX, JPG, JPEG and PNG</p>
-                <input id="assignmentFiles" type="file" multiple
-                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                <p>PDF, DOCX, TXT, JPG, JPEG and PNG</p>
+
+                <input
+                    id="assignmentFiles"
+                    name="assignmentFiles"
+                    type="file"
+                    multiple
+                    accept=".pdf,.docx,.txt,.jpg,.jpeg,.png">
+
                 <div class="file-list" id="fileList">
                     No files selected.
                 </div>
             </div>
 
             <div class="notice">
+                Maximum 10 files, 8 MB per file.
                 Upload clear and complete assignment pages.
-                If the assignment contains diagrams, tables or
-                handwritten questions, ensure they are readable.
             </div>
         </section>
 
@@ -396,16 +431,18 @@ footer {
             <div class="grid">
                 <div class="field">
                     <label for="engineeringCount">
-                        Number of Complex Engineering Questions
+                        Estimated Engineering Questions
                     </label>
                     <input id="engineeringCount" type="number"
-                        min="0" step="1" value="0">
+                        min="0" max="200" step="1" value="0">
                 </div>
 
                 <div class="field">
-                    <label for="theoryCount">Number of Theory Questions</label>
+                    <label for="theoryCount">
+                        Estimated Theory Questions
+                    </label>
                     <input id="theoryCount" type="number"
-                        min="0" step="1" value="0">
+                        min="0" max="200" step="1" value="0">
                 </div>
             </div>
 
@@ -419,14 +456,16 @@ footer {
 
             <p style="font-size:13px;color:#53647b;margin-top:15px">
                 Final classification and pricing will be confirmed
-                after the assignment has been reviewed.
+                after AI analysis.
             </p>
 
-            <button type="submit" style="margin-top:20px">
-                Prepare Assignment Request
+            <button type="submit" id="submitButton"
+                style="margin-top:20px">
+                Generate Assignment Preview
             </button>
 
-            <div class="result" id="requestResult" aria-live="polite"></div>
+            <div class="result" id="requestResult"
+                aria-live="polite"></div>
         </section>
 
     </form>
@@ -440,6 +479,8 @@ footer {
 
 <script>
 "use strict";
+
+const API_BASE = "https://eduhub-kenya.onrender.com";
 
 document.getElementById("year").textContent =
     new Date().getFullYear();
@@ -455,6 +496,15 @@ const estimatedPrice =
 
 const priceExplanation =
     document.getElementById("priceExplanation");
+
+const assignmentFiles =
+    document.getElementById("assignmentFiles");
+
+const result =
+    document.getElementById("requestResult");
+
+const submitButton =
+    document.getElementById("submitButton");
 
 function calculatePrice() {
     const engineering = Math.max(
@@ -487,9 +537,6 @@ function calculatePrice() {
 engineeringInput.addEventListener("input", calculatePrice);
 theoryInput.addEventListener("input", calculatePrice);
 
-const assignmentFiles =
-    document.getElementById("assignmentFiles");
-
 assignmentFiles.addEventListener("change", function () {
     const files = Array.from(this.files);
     const output = document.getElementById("fileList");
@@ -499,93 +546,261 @@ assignmentFiles.addEventListener("change", function () {
         return;
     }
 
-    output.innerHTML = files.map(file =>
-        `<div>${escapeHTML(file.name)} (${(file.size / 1024 / 1024).toFixed(2)} MB)</div>`
-    ).join("");
+    if (files.length > 10) {
+        alert("You can upload a maximum of 10 files.");
+        this.value = "";
+        output.textContent = "No files selected.";
+        return;
+    }
+
+    if (files.some(file => file.size > 8 * 1024 * 1024)) {
+        alert("Each file must be 8 MB or smaller.");
+        this.value = "";
+        output.textContent = "No files selected.";
+        return;
+    }
+
+    output.replaceChildren();
+
+    files.forEach(file => {
+        const line = document.createElement("div");
+        line.textContent =
+            file.name + " (" +
+            (file.size / 1024 / 1024).toFixed(2) +
+            " MB)";
+        output.appendChild(line);
+    });
 });
 
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+function showError(message) {
+    result.style.display = "block";
+    result.textContent = message;
+    result.scrollIntoView({ behavior: "smooth" });
 }
 
 document.getElementById("assignmentForm")
-    .addEventListener("submit", function (event) {
-        event.preventDefault();
+.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-        const form = event.currentTarget;
+    if (!this.reportValidity()) return;
 
-        if (!form.reportValidity()) return;
+    const files = Array.from(assignmentFiles.files);
+    const questions =
+        document.getElementById("questions").value.trim();
 
-        const files = Array.from(assignmentFiles.files);
-        const questions =
-            document.getElementById("questions").value.trim();
+    const engineering = Number(engineeringInput.value);
+    const theory = Number(theoryInput.value);
 
-        if (!files.length && !questions) {
-            alert("Upload an assignment or paste your questions.");
-            return;
-        }
+    if (!files.length && !questions) {
+        alert("Upload an assignment or paste your questions.");
+        return;
+    }
 
-        const maxSize = 20 * 1024 * 1024;
+    if (
+        !Number.isInteger(engineering) ||
+        !Number.isInteger(theory) ||
+        engineering < 0 ||
+        theory < 0 ||
+        engineering > 200 ||
+        theory > 200
+    ) {
+        alert("Enter valid question counts between 0 and 200.");
+        return;
+    }
 
-        if (files.some(file => file.size > maxSize)) {
-            alert("Each uploaded file must be 20 MB or smaller.");
-            return;
-        }
+    if (engineering === 0 && theory === 0) {
+        alert("Enter the estimated number of engineering and theory questions.");
+        return;
+    }
 
-        const engineering = Math.max(
-            0,
-            Math.floor(Number(engineeringInput.value) || 0)
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting assignment...";
+
+    result.style.display = "block";
+    result.textContent = "Saving your assignment request...";
+
+    try {
+        const formData = new FormData();
+
+        formData.append(
+            "fullName",
+            document.getElementById("fullName").value.trim()
         );
 
-        const theory = Math.max(
-            0,
-            Math.floor(Number(theoryInput.value) || 0)
+        formData.append(
+            "regNumber",
+            document.getElementById("regNumber").value.trim()
         );
 
-        const total = engineering * 30 +
-            (theory > 0 ? 50 : 0);
+        formData.append(
+            "institution",
+            document.getElementById("institution").value.trim()
+        );
 
-        if (engineering === 0 && theory === 0) {
-            alert("Enter the estimated number of engineering and theory questions.");
-            return;
+        formData.append(
+            "programme",
+            document.getElementById("programme").value.trim()
+        );
+
+        formData.append(
+            "assignmentTitle",
+            document.getElementById("assignmentTitle").value.trim()
+        );
+
+        formData.append(
+            "subject",
+            document.getElementById("subject").value.trim()
+        );
+
+        formData.append(
+            "level",
+            document.getElementById("level").value
+        );
+
+        formData.append("questions", questions);
+
+        formData.append(
+            "solutionStyle",
+            document.getElementById("solutionStyle").value
+        );
+
+        formData.append(
+            "instructions",
+            document.getElementById("instructions").value.trim()
+        );
+
+        files.forEach(file => {
+            formData.append("assignmentFiles", file);
+        });
+
+        const submitResponse = await fetch(
+            API_BASE + "/api/assignments/submit",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const submitData = await submitResponse.json();
+
+        if (!submitResponse.ok) {
+            throw new Error(
+                submitData.error ||
+                "Assignment submission failed."
+            );
         }
 
-        const result =
-            document.getElementById("requestResult");
+        if (
+            !submitData.assignment ||
+            !submitData.assignment.id ||
+            !submitData.accessToken
+        ) {
+            throw new Error(
+                "The server returned an incomplete submission response."
+            );
+        }
+
+        const assignmentId = submitData.assignment.id;
+        const accessToken = submitData.accessToken;
+
+        result.textContent =
+            "Assignment saved. AI is analysing your questions. Please wait...";
+
+        submitButton.textContent = "Generating AI solution...";
+
+        const generateResponse = await fetch(
+            API_BASE + "/api/assignments/" +
+            encodeURIComponent(assignmentId) +
+            "/generate",
+            {
+                method: "POST",
+                headers: {
+                    "X-Assignment-Access-Token": accessToken
+                }
+            }
+        );
+
+        const generateData = await generateResponse.json();
+
+        if (!generateResponse.ok) {
+            throw new Error(
+                generateData.error ||
+                "AI could not generate your solution."
+            );
+        }
+
+        result.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Assignment Analysis Completed";
+
+        const engineeringLine = document.createElement("p");
+        engineeringLine.textContent =
+            "Engineering questions: " +
+            generateData.engineering_count;
+
+        const theoryLine = document.createElement("p");
+        theoryLine.textContent =
+            "Theory questions: " +
+            generateData.theory_count;
+
+        const engineeringCost = document.createElement("p");
+        engineeringCost.textContent =
+            "Engineering cost: KSh " +
+            generateData.engineering_cost;
+
+        const theoryCost = document.createElement("p");
+        theoryCost.textContent =
+            "Theory cost: KSh " +
+            generateData.theory_cost;
+
+        const total = document.createElement("h3");
+        total.textContent =
+            "Final price: KSh " + generateData.amount_kes;
+
+        const previewHeading = document.createElement("h3");
+        previewHeading.textContent = "Free Solution Preview";
+
+        const preview = document.createElement("div");
+        preview.className = "preview-content";
+        preview.textContent = generateData.preview || "";
+
+        const paymentNotice = document.createElement("div");
+        paymentNotice.className = "notice";
+        paymentNotice.textContent =
+            "Your free preview is ready. M-Pesa payment and complete PDF unlocking will be activated in the next stage.";
+
+        result.append(
+            heading,
+            engineeringLine,
+            theoryLine,
+            engineeringCost,
+            theoryCost,
+            total,
+            previewHeading,
+            preview,
+            paymentNotice
+        );
 
         result.style.display = "block";
-
-        result.innerHTML = `
-            <h3>Assignment request form completed</h3>
-            <p><strong>Student:</strong>
-                ${escapeHTML(document.getElementById("fullName").value)}
-            </p>
-            <p><strong>Assignment:</strong>
-                ${escapeHTML(document.getElementById("assignmentTitle").value)}
-            </p>
-            <p><strong>Engineering questions:</strong> ${engineering}</p>
-            <p><strong>Theory questions:</strong> ${theory}</p>
-            <p><strong>Estimated price:</strong> KSh ${total}</p>
-            <p><strong>Uploaded files:</strong> ${files.length}</p>
-            <p style="margin-top:12px">
-                The frontend is ready. Actual AI analysis,
-                free solution preview, final pricing confirmation,
-                M-Pesa payment and PDF download will be activated
-                after backend integration.
-            </p>
-        `;
-
         result.scrollIntoView({ behavior: "smooth" });
-    });
 
+        } catch (error) {
+        console.error("Assignment error:", error);
+
+        showError(
+            "Unable to process your assignment: " + error.message
+        );
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Generate Assignment Preview";
+    }
+});
+
+calculatePrice();
 </script>
 
 </body>
-                      </html>
-                      
+</html>
+        
