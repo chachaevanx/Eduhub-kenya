@@ -42,7 +42,13 @@ const upload = multer({
 });
 
 function getPool(req) {
-    return req.app.locals.pool;
+    const pool = req.app.locals.pool;
+
+    if (!pool) {
+        throw new Error("Database connection is unavailable.");
+    }
+
+    return pool;
 }
 
 function cleanText(value, max = 10000) {
@@ -687,7 +693,7 @@ router.post(
 ===================================================== */
 
 router.post("/:id/generate", async (req, res) => {
-    const pool = getPool();
+    const pool = getPool(req);
 
     if (!pool) {
         return res.status(503).json({
