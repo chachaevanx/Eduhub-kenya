@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -296,6 +295,22 @@ button:disabled {
     color:#a12626;
 }
 
+.download-button {
+    display:block;
+    text-align:center;
+    text-decoration:none;
+    background:#126b49;
+    color:white;
+    padding:14px;
+    border-radius:9px;
+    font-weight:bold;
+    margin-top:15px;
+}
+
+.download-button:hover {
+    background:#0d5238;
+}
+
 footer {
     text-align:center;
     padding:25px;
@@ -359,8 +374,8 @@ placeholder="University or college">
 </div>
 
 <div class="field">
-<label for="programme">Programme / Course</label>
-<input id="programme" type="text"
+<label for="programme">Programme / Course *</label>
+<input id="programme" type="text" required
 placeholder="e.g. Electrical Engineering">
 </div>
 
@@ -385,8 +400,8 @@ placeholder="Enter subject or unit">
 </div>
 
 <div class="field">
-<label for="level">Academic Level</label>
-<select id="level">
+<label for="level">Academic Level *</label>
+<select id="level" required>
 <option>Certificate</option>
 <option>Diploma</option>
 <option selected>Undergraduate</option>
@@ -413,7 +428,7 @@ placeholder="Paste your assignment questions here..."></textarea>
 <p>PDF, DOCX, TXT, JPG, JPEG and PNG</p>
 
 <input id="assignmentFiles"
-name="assignmentFiles"
+name="files"
 type="file"
 multiple
 accept=".pdf,.docx,.txt,.jpg,.jpeg,.png">
@@ -454,7 +469,6 @@ placeholder="Specify required formulas, units, diagrams, referencing style or ot
 <h2>5. Assignment Pricing</h2>
 
 <div class="price-list">
-
 <div class="price">
 <strong>KSh 30</strong>
 <span>Per complex engineering or calculation-based question</span>
@@ -464,7 +478,6 @@ placeholder="Specify required formulas, units, diagrams, referencing style or ot
 <strong>KSh 50</strong>
 <span>One payment covering all theory questions</span>
 </div>
-
 </div>
 
 <div class="notice">
@@ -476,17 +489,13 @@ theory questions combined.
 <div class="grid">
 
 <div class="field">
-<label for="engineeringCount">
-Estimated Engineering Questions
-</label>
+<label for="engineeringCount">Estimated Engineering Questions</label>
 <input id="engineeringCount" type="number"
 min="0" max="200" step="1" value="0">
 </div>
 
 <div class="field">
-<label for="theoryCount">
-Estimated Theory Questions
-</label>
+<label for="theoryCount">Estimated Theory Questions</label>
 <input id="theoryCount" type="number"
 min="0" max="200" step="1" value="0">
 </div>
@@ -497,18 +506,13 @@ min="0" max="200" step="1" value="0">
 <p>Estimated assignment price</p>
 <strong id="estimatedPrice">KSh 0</strong>
 <p id="priceExplanation">
-Enter the question counts to estimate the price.
+Final pricing will be calculated after AI analysis.
 </p>
 </div>
 
-<p style="font-size:13px;color:#53647b;margin-top:15px">
-Final classification and pricing will be confirmed
-after AI analysis.
-</p>
-
-<button type="submit" id="submitButton"
+<button type="button" id="submitButton"
 style="margin-top:20px"
-onclick="alert('Submit button is responding')">
+onclick="submitAssignment()">
 Generate Assignment Preview
 </button>
 
@@ -530,12 +534,9 @@ number below to pay for the complete solution.
 
 <div class="field" style="margin-top:17px">
 <label for="mpesaPhone">M-Pesa Phone Number *</label>
-<input
-id="mpesaPhone"
-type="tel"
+<input id="mpesaPhone" type="tel"
 inputmode="tel"
-placeholder="07XXXXXXXX or 2547XXXXXXXX"
-required>
+placeholder="07XXXXXXXX or 2547XXXXXXXX">
 </div>
 
 <button type="button" id="payButton">
@@ -547,10 +548,11 @@ id="checkPaymentButton" style="display:none">
 Check Payment Status
 </button>
 
-<div class="payment-status" id="paymentStatus"
-aria-live="polite">
+<div class="payment-status" id="paymentStatus">
 Your payment status will appear here.
 </div>
+
+<div id="completeSolutionArea"></div>
 
 </div>
 
@@ -567,10 +569,21 @@ Learn • Connect • Grow
 <script>
 "use strict";
 
+/* =====================================================
+   CONFIGURATION
+===================================================== */
+
 const API_BASE = "https://eduhub-kenya.onrender.com";
 
 document.getElementById("year").textContent =
     new Date().getFullYear();
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const assignmentForm =
+    document.getElementById("assignmentForm");
 
 const engineeringInput =
     document.getElementById("engineeringCount");
@@ -608,11 +621,22 @@ const checkPaymentButton =
 const paymentStatus =
     document.getElementById("paymentStatus");
 
+const completeSolutionArea =
+    document.getElementById("completeSolutionArea");
+
+/* =====================================================
+   SESSION VARIABLES
+===================================================== */
+
 let currentAssignmentId = null;
 let currentAccessToken = null;
 let currentPaymentId = null;
 let paymentCheckTimer = null;
 let paymentChecks = 0;
+
+/* =====================================================
+   PRICE CALCULATION
+===================================================== */
 
 function calculatePrice() {
 
@@ -626,25 +650,21 @@ function calculatePrice() {
         Math.floor(Number(theoryInput.value) || 0)
     );
 
-    const engineeringCost = engineering * 30;
-    const theoryCost = theory > 0 ? 50 : 0;
-    const total = engineeringCost + theoryCost;
+    const total =
+        engineering * 30 + (theory > 0 ? 50 : 0);
 
     estimatedPrice.textContent = "KSh " + total;
 
-    if (engineering === 0 && theory === 0) {
-        priceExplanation.textContent =
-            "Enter the question counts to estimate the price.";
-    } else {
-        priceExplanation.textContent =
-            "Engineering: KSh " + engineeringCost +
-            " + Theory: KSh " + theoryCost +
-            " = KSh " + total;
-    }
+    priceExplanation.textContent =
+        "Estimated price only. Final price is calculated after AI analysis.";
 }
 
 engineeringInput.addEventListener("input", calculatePrice);
 theoryInput.addEventListener("input", calculatePrice);
+
+/* =====================================================
+   FILE VALIDATION
+===================================================== */
 
 assignmentFiles.addEventListener("change", function() {
 
@@ -685,7 +705,30 @@ assignmentFiles.addEventListener("change", function() {
 
 });
 
+/* =====================================================
+   DISPLAY HELPERS
+===================================================== */
+
 function showError(message) {
+
+    result.style.display = "block";
+    result.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Something went wrong";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+
+    result.append(heading, paragraph);
+
+    result.scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+    });
+}
+
+function showMessage(message) {
 
     result.style.display = "block";
     result.textContent = message;
@@ -711,22 +754,35 @@ function setPaymentMessage(message, type = "") {
     paymentStatus.textContent = message;
 }
 
+/* =====================================================
+   PHONE NUMBER VALIDATION
+===================================================== */
+
 function normalizePhone(phone) {
 
     let value = String(phone || "").replace(/\D/g, "");
 
     if (value.startsWith("0")) {
         value = "254" + value.substring(1);
-    } else if (value.startsWith("7") || value.startsWith("1")) {
+    } else if (
+        value.startsWith("7") ||
+        value.startsWith("1")
+    ) {
         value = "254" + value;
     }
 
     if (!/^254[17]\d{8}$/.test(value)) {
-        throw new Error("Enter a valid Kenyan M-Pesa phone number.");
+        throw new Error(
+            "Enter a valid Kenyan M-Pesa phone number."
+        );
     }
 
     return value;
 }
+
+/* =====================================================
+   SHOW PAYMENT PANEL
+===================================================== */
 
 function showPaymentPanel(amount) {
 
@@ -739,6 +795,335 @@ function showPaymentPanel(amount) {
         block:"center"
     });
 }
+
+/* =====================================================
+   SUBMIT ASSIGNMENT
+===================================================== */
+
+async function submitAssignment() {
+
+    if (submitButton.disabled) return;
+
+    try {
+
+        if (!assignmentForm.reportValidity()) {
+            return;
+        }
+
+        const fullName =
+            document.getElementById("fullName").value.trim();
+
+        const regNumber =
+            document.getElementById("regNumber").value.trim();
+
+        const institution =
+            document.getElementById("institution").value.trim();
+
+        const programme =
+            document.getElementById("programme").value.trim();
+
+        const assignmentTitle =
+            document.getElementById("assignmentTitle").value.trim();
+
+        const subject =
+            document.getElementById("subject").value.trim();
+
+        const questions =
+            document.getElementById("questions").value.trim();
+
+        const files = Array.from(assignmentFiles.files);
+
+        if (!questions && files.length === 0) {
+            showError(
+                "Please paste your assignment questions or upload a document."
+            );
+            return;
+        }
+
+        if (files.length > 10) {
+            showError("Maximum 10 files are allowed.");
+            return;
+        }
+
+        if (files.some(file => file.size > 8 * 1024 * 1024)) {
+            showError("Each uploaded file must be 8 MB or smaller.");
+            return;
+        }
+
+        const formData = new FormData();
+
+        formData.append("full_name", fullName);
+        formData.append("registration_number", regNumber);
+        formData.append("institution", institution);
+        formData.append("programme", programme);
+        formData.append("assignment_title", assignmentTitle);
+        formData.append("subject", subject);
+
+        formData.append(
+            "academic_level",
+            document.getElementById("level").value
+        );
+
+        formData.append(
+            "solution_style",
+            document.getElementById("solutionStyle").value
+        );
+
+        formData.append(
+            "instructions",
+            document.getElementById("instructions").value.trim()
+        );
+
+        formData.append("questions_text", questions);
+
+        files.forEach(file => {
+            formData.append("files", file);
+        });
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting Assignment...";
+
+        result.style.display = "block";
+        result.textContent =
+            "Submitting your assignment. Please wait...";
+
+        paymentPanel.style.display = "none";
+        completeSolutionArea.replaceChildren();
+
+        currentAssignmentId = null;
+        currentAccessToken = null;
+        currentPaymentId = null;
+
+        /* STEP 1: SUBMIT */
+
+        const submitResponse = await fetch(
+            API_BASE + "/api/assignments/submit",
+            {
+                method:"POST",
+                body:formData
+            }
+        );
+
+        const submitData = await submitResponse.json();
+
+        if (!submitResponse.ok) {
+            throw new Error(
+                submitData.error ||
+                "Assignment submission failed."
+            );
+        }
+
+        currentAssignmentId = submitData.assignmentId;
+        currentAccessToken = submitData.accessToken;
+
+        if (!currentAssignmentId || !currentAccessToken) {
+            throw new Error(
+                "The server did not return assignment access details."
+            );
+        }
+
+        showMessage(
+            "Assignment submitted successfully. AI is analysing your questions..."
+        );
+
+        /* STEP 2: GENERATE SOLUTION */
+
+        submitButton.textContent =
+            "Generating Assignment Preview...";
+
+        
+const generateResponse = await fetch(
+    API_BASE +
+    "/api/assignments/" +
+    encodeURIComponent(currentAssignmentId) +
+    "/generate",
+    {
+        method:"POST",
+        headers:{
+            "X-Assignment-Access-Token":currentAccessToken
+        }
+    }
+);
+
+const generateData = await generateResponse.json();
+
+if (!generateResponse.ok) {
+    throw new Error(
+        generateData.error ||
+        "AI assignment generation failed."
+    );
+}
+
+/* DISPLAY PREVIEW */
+
+result.replaceChildren();
+
+const heading = document.createElement("h3");
+heading.textContent = "Assignment Preview Generated Successfully";
+
+const engineering = document.createElement("p");
+engineering.textContent =
+    "Engineering questions: " + generateData.engineeringCount;
+
+const theory = document.createElement("p");
+theory.textContent =
+    "Theory questions: " + generateData.theoryCount;
+
+const previewHeading = document.createElement("h3");
+previewHeading.textContent = "Solution Preview";
+
+const preview = document.createElement("div");
+preview.className = "preview-content";
+preview.textContent =
+    generateData.preview || "Preview is unavailable.";
+
+result.append(
+    heading,
+    engineering,
+    theory,
+    previewHeading,
+    preview
+);
+
+result.style.display = "block";
+
+showPaymentPanel(generateData.amount);
+
+setPaymentMessage(
+    "Your preview is ready. Complete M-Pesa payment to unlock the full solution."
+);
+
+submitButton.textContent = "Preview Generated";
+
+} catch (error) {
+
+    console.error("Assignment submission error:", error);
+
+    showError(
+        error.message || "An unexpected error occurred."
+    );
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Generate Assignment Preview";
+}
+
+}
+
+/* =====================================================
+   RETRIEVE COMPLETE PAID SOLUTION
+===================================================== */
+
+async function retrieveCompleteSolution() {
+
+    const response = await fetch(
+        API_BASE +
+        "/api/assignments/" +
+        encodeURIComponent(currentAssignmentId) +
+        "/full",
+        {
+            headers:{
+                "X-Assignment-Access-Token":currentAccessToken
+            }
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.error || "Could not retrieve complete solution."
+        );
+    }
+
+    completeSolutionArea.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Complete Assignment Solution";
+
+    const solution = document.createElement("div");
+    solution.className = "preview-content";
+    solution.textContent = data.solution || "";
+
+    const downloadButton = document.createElement("button");
+    downloadButton.type = "button";
+    downloadButton.className = "download-button";
+    downloadButton.textContent = "Download Complete Solution PDF";
+
+    downloadButton.addEventListener("click", downloadPDF);
+
+    completeSolutionArea.append(
+        heading,
+        solution,
+        downloadButton
+    );
+
+    completeSolutionArea.scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+    });
+}
+
+/* =====================================================
+   PDF DOWNLOAD
+===================================================== */
+
+async function downloadPDF() {
+
+    try {
+
+        setPaymentMessage("Preparing your PDF...");
+
+        const response = await fetch(
+            API_BASE +
+            "/api/assignments/" +
+            encodeURIComponent(currentAssignmentId) +
+            "/pdf",
+            {
+                headers:{
+                    "X-Assignment-Access-Token":currentAccessToken
+                }
+            }
+        );
+
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+
+            throw new Error(
+                data.error || "PDF download failed."
+            );
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download =
+            "EduHub-Assignment-" + currentAssignmentId + ".pdf";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        setPaymentMessage(
+            "Your PDF download has started.",
+            "success"
+        );
+
+    } catch (error) {
+
+        setPaymentMessage(
+            error.message || "Could not download PDF.",
+            "error"
+        );
+    }
+}
+
+/* =====================================================
+   CHECK PAYMENT STATUS
+===================================================== */
 
 async function checkPaymentStatus() {
 
@@ -782,12 +1167,11 @@ async function checkPaymentStatus() {
         ) {
 
             setPaymentMessage(
-                "Payment confirmed successfully. Your complete solution is ready for the next access step.",
+                "Payment confirmed. Retrieving your complete solution...",
                 "success"
             );
 
             checkPaymentButton.style.display = "none";
-
             payButton.disabled = true;
             payButton.textContent = "Payment Confirmed";
 
@@ -795,13 +1179,14 @@ async function checkPaymentStatus() {
                 clearTimeout(paymentCheckTimer);
             }
 
+            await retrieveCompleteSolution();
             return;
         }
 
         if (data.payment_status === "failed") {
 
             setPaymentMessage(
-                "The M-Pesa payment was not successful. Please check your phone and try again.",
+                "Payment was not successful. Please try again.",
                 "error"
             );
 
@@ -818,10 +1203,12 @@ async function checkPaymentStatus() {
         }
 
         setPaymentMessage(
-            "Payment is still pending. Complete the M-Pesa prompt on your phone, then check again."
+            "Payment is still pending. Complete the M-Pesa prompt, then check again."
         );
 
     } catch (error) {
+
+        console.error("Payment status error:", error);
 
         setPaymentMessage(
             error.message || "Unable to check payment.",
@@ -832,9 +1219,12 @@ async function checkPaymentStatus() {
 
         checkPaymentButton.disabled = false;
         checkPaymentButton.textContent = "Check Payment Status";
-
     }
 }
+
+/* =====================================================
+   AUTOMATIC PAYMENT CHECKING
+===================================================== */
 
 function schedulePaymentCheck() {
 
@@ -844,7 +1234,7 @@ function schedulePaymentCheck() {
 
     if (paymentChecks >= 24) {
         setPaymentMessage(
-            "Automatic checking has paused. If you have completed payment, press Check Payment Status."
+            "Automatic checking has paused. Press Check Payment Status to check again."
         );
         return;
     }
@@ -865,11 +1255,15 @@ function schedulePaymentCheck() {
     }, 5000);
 }
 
+/* =====================================================
+   INITIATE M-PESA PAYMENT
+===================================================== */
+
 payButton.addEventListener("click", async function() {
 
     if (!currentAssignmentId || !currentAccessToken) {
         setPaymentMessage(
-            "Your assignment session is missing. Please submit your assignment again.",
+            "Your assignment session is missing. Please submit again.",
             "error"
         );
         return;
@@ -889,9 +1283,7 @@ payButton.addEventListener("click", async function() {
     payButton.disabled = true;
     payButton.textContent = "Sending M-Pesa request...";
 
-    setPaymentMessage(
-        "Connecting to M-Pesa. Please wait..."
-    );
+    setPaymentMessage("Connecting to M-Pesa. Please wait...");
 
     try {
 
@@ -948,14 +1340,14 @@ payButton.addEventListener("click", async function() {
         checkPaymentButton.style.display = "block";
 
         setPaymentMessage(
-            "M-Pesa request sent successfully. Check your phone and enter your M-Pesa PIN to complete payment."
+            "M-Pesa request sent. Check your phone and enter your M-Pesa PIN."
         );
 
         payButton.textContent = "STK Push Sent";
 
         schedulePaymentCheck();
 
-    }     catch (error) {
+    } catch (error) {
 
         console.error("Assignment payment error:", error);
 
@@ -967,241 +1359,37 @@ payButton.addEventListener("click", async function() {
         payButton.disabled = false;
         payButton.textContent = "Pay Now";
     }
-
 });
 
-
 /* =====================================================
-   SUBMIT ASSIGNMENT AND GENERATE PREVIEW
+   MANUAL PAYMENT CHECK
 ===================================================== */
 
-document.getElementById("assignmentForm").addEventListener(
-    "submit",
-    async function(event) {
-        alert("Form submission handler reached");
-
-        event.preventDefault();
-
-        if (submitButton.disabled) return;
-
-        const fullName =
-            document.getElementById("fullName").value.trim();
-
-        const regNumber =
-            document.getElementById("regNumber").value.trim();
-
-        const institution =
-            document.getElementById("institution").value.trim();
-
-        const programme =
-            document.getElementById("programme").value.trim();
-
-        const assignmentTitle =
-            document.getElementById("assignmentTitle").value.trim();
-
-        const subject =
-            document.getElementById("subject").value.trim();
-
-        const questions =
-            document.getElementById("questions").value.trim();
-
-        const files = Array.from(assignmentFiles.files);
-
-        if (
-            !fullName ||
-            !regNumber ||
-            !institution ||
-            !programme ||
-            !assignmentTitle ||
-            !subject
-        ) {
-            showError(
-                "Please complete all required student and assignment details, including Programme / Course."
-            );
-            return;
-        }
-
-        if (!questions && files.length === 0) {
-            showError(
-                "Please paste your assignment questions or upload an assignment document."
-            );
-            return;
-        }
-
-        const formData = new FormData();
-
-        formData.append("full_name", fullName);
-        formData.append("registration_number", regNumber);
-        formData.append("institution", institution);
-        formData.append("programme", programme);
-        formData.append("assignment_title", assignmentTitle);
-        formData.append("subject", subject);
-
-        formData.append(
-            "academic_level",
-            document.getElementById("level").value
-        );
-
-        formData.append(
-            "solution_style",
-            document.getElementById("solutionStyle").value
-        );
-
-        formData.append(
-            "instructions",
-            document.getElementById("instructions").value.trim()
-        );
-
-        formData.append("questions_text", questions);
-
-        files.forEach(file => {
-            formData.append("files", file);
-        });
-
-        submitButton.disabled = true;
-        submitButton.textContent = "Submitting Assignment...";
-
-        result.style.display = "block";
-        result.textContent =
-            "Submitting your assignment. Please wait...";
-
-        paymentPanel.style.display = "none";
-
-        try {
-
-            /* STEP 1: SUBMIT ASSIGNMENT */
-
-            const submitResponse = await fetch(
-                API_BASE + "/api/assignments/submit",
-                {
-                    method: "POST",
-                    body: formData
-                }
-            );
-
-            const submitData = await submitResponse.json();
-
-            if (!submitResponse.ok) {
-                throw new Error(
-                    submitData.error ||
-                    "Assignment submission failed."
-                );
-            }
-
-            currentAssignmentId = submitData.assignmentId;
-            currentAccessToken = submitData.accessToken;
-
-            if (!currentAssignmentId || !currentAccessToken) {
-                throw new Error(
-                    "The server did not return the assignment access details."
-                );
-            }
-
-            result.textContent =
-                "Assignment submitted successfully. AI is now analysing your questions...";
-
-            /* STEP 2: GENERATE AI SOLUTION */
-
-            submitButton.textContent =
-                "Generating Assignment Preview...";
-
-            const generateResponse = await fetch(
-                API_BASE +
-                "/api/assignments/" +
-                encodeURIComponent(currentAssignmentId) +
-                "/generate",
-                {
-                    method: "POST",
-                    headers: {
-                        "X-Assignment-Access-Token":
-                            currentAccessToken
-                    }
-                }
-            );
-
-            const generateData = await generateResponse.json();
-
-            if (!generateResponse.ok) {
-                throw new Error(
-                    generateData.error ||
-                    "AI assignment generation failed."
-                );
-            }
-
-            /* STEP 3: DISPLAY PREVIEW */
-
-            result.replaceChildren();
-
-            const heading = document.createElement("h3");
-            heading.textContent =
-                "Assignment Preview Generated Successfully";
-
-            const engineering = document.createElement("p");
-            engineering.textContent =
-                "Engineering questions: " +
-                generateData.engineeringCount;
-
-            const theory = document.createElement("p");
-            theory.textContent =
-                "Theory questions: " +
-                generateData.theoryCount;
-
-            const previewHeading = document.createElement("h3");
-            previewHeading.textContent = "Solution Preview";
-
-            const preview = document.createElement("div");
-            preview.className = "preview-content";
-            preview.textContent =
-                generateData.preview || "Preview is unavailable.";
-
-            result.append(
-                heading,
-                engineering,
-                theory,
-                previewHeading,
-                preview
-            );
-
-            result.style.display = "block";
-
-            /* STEP 4: SHOW PAYMENT PANEL */
-
-            showPaymentPanel(generateData.amount);
-
-            setPaymentMessage(
-                "Your assignment preview is ready. Pay using M-Pesa to unlock the complete solution."
-            );
-
-            submitButton.textContent = "Preview Generated";
-
-            result.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-
-        } catch (error) {
-
-            console.error(
-                "Assignment submission/generation error:",
-                error
-            );
-
-            showError(
-                error.message ||
-                "Something went wrong. Please try again."
-            );
-
-            submitButton.disabled = false;
-            submitButton.textContent =
-                "Generate Assignment Preview";
-
-        }
-
-    }
+checkPaymentButton.addEventListener(
+    "click",
+    checkPaymentStatus
 );
-    
+
+/* =====================================================
+   FORM SUBMISSION
+===================================================== */
+
+assignmentForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+    submitAssignment();
+});
+
+/* =====================================================
+   INITIALIZE PAGE
+===================================================== */
+
+calculatePrice();
+
+console.log("EduHub Kenya Assignment Solver initialized.");
+
 </script>
 
 </body>
 </html>
-        
+
+                
