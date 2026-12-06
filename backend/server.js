@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -35,8 +36,8 @@ app.use(cors({
     allowedHeaders: [
         "Content-Type",
         "Authorization",
-        "X-Report-Access-Token"
-       "X-Assignment-Access-Token"
+        "X-Report-Access-Token",
+        "X-Assignment-Access-Token"
     ]
 }));
 
@@ -106,7 +107,6 @@ app.get("/api/db-health", async (req, res) => {
     }
 
     try {
-
         const result = await pool.query(
             `SELECT
                 NOW() AS server_time,
@@ -120,7 +120,6 @@ app.get("/api/db-health", async (req, res) => {
         });
 
     } catch (error) {
-
         console.error(
             "Database connection failed:",
             error.message
@@ -171,7 +170,6 @@ app.use(
 
 /* =========================================
    REPORT PAYMENT ROUTES
-   Separate from student subscriptions
 ========================================= */
 
 app.use(
@@ -189,13 +187,14 @@ app.use(
 );
 
 /* =========================================
-   REPORT PDF PREPARATION AND DOWNLOAD
+   REPORT PDF ROUTES
 ========================================= */
 
 app.use(
     "/api/reports",
     reportPdfRoutes
 );
+
 /* =========================================
    AI ASSIGNMENT SOLVER ROUTES
 ========================================= */
@@ -204,16 +203,15 @@ app.use(
     "/api/assignments",
     assignmentRoutes
 );
+
 /* =========================================
    404 HANDLER
 ========================================= */
 
 app.use((req, res) => {
-
     res.status(404).json({
         error: "API endpoint not found."
     });
-
 });
 
 /* =========================================
@@ -221,7 +219,6 @@ app.use((req, res) => {
 ========================================= */
 
 app.use((error, req, res, next) => {
-
     console.error(
         "Server error:",
         error.message
@@ -230,7 +227,6 @@ app.use((error, req, res, next) => {
     res.status(500).json({
         error: "An internal server error occurred."
     });
-
 });
 
 /* =========================================
@@ -238,11 +234,9 @@ app.use((error, req, res, next) => {
 ========================================= */
 
 const server = app.listen(PORT, "0.0.0.0", () => {
-
     console.log(
         `EduHub Kenya API running on port ${PORT}`
     );
-
 });
 
 /* =========================================
@@ -250,23 +244,18 @@ const server = app.listen(PORT, "0.0.0.0", () => {
 ========================================= */
 
 async function shutdown() {
-
     console.log(
         "Shutting down EduHub Kenya API..."
     );
 
     server.close(async () => {
-
         if (pool) {
             await pool.end();
         }
 
         process.exit(0);
-
     });
-
 }
 
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
-             
