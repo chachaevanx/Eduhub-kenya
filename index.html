@@ -1,19 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
-    <meta name="google-site-verification" content="OB3_HNzV085wnBKEv9zJr3JSkpeMI2JvqGqJ5hlS9d0" />
+<meta name="google-site-verification" content="OB3_HNzV085wnBKEv9zJr3JSkpeMI2JvqGqJ5hlS9d0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071b35">
 
-
 <title>EduHub Kenya | Online Learning & AI Academic Tools</title>
 
 <meta name="description" content="EduHub Kenya is an online learning platform offering AI assignment solving, academic report generation, short courses, student resources and skills development for Kenyan students.">
-
 <meta name="robots" content="index, follow">
-
 <link rel="canonical" href="https://chachaevanx.github.io/Eduhub-kenya/">
 
 <meta property="og:type" content="website">
@@ -24,8 +20,6 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="EduHub Kenya">
 <meta name="twitter:description" content="Your online destination for learning, AI academic tools and skills development in Kenya.">
-    
-<meta name="description" content="EduHub Kenya provides AI-powered academic assistance, report generation and assignment solving for students.">
 
 <style>
 :root {
@@ -316,7 +310,7 @@ footer a{color:#42d6a1}
     box-shadow:0 5px 18px #0003;
 }
 
-/* CHATBOT */
+/* CHAT BUTTON */
 
 .chat-button{
     position:fixed;
@@ -333,17 +327,21 @@ footer a{color:#42d6a1}
     box-shadow:0 5px 18px #0003;
 }
 
+/* CHAT PANEL */
+
 .chat-panel{
     display:none;
     position:fixed;
     right:18px;
     bottom:85px;
-    width:min(350px,calc(100% - 36px));
+    width:min(370px,calc(100% - 36px));
+    height:min(510px,calc(100vh - 115px));
     background:white;
     border-radius:14px;
     overflow:hidden;
     z-index:1001;
     box-shadow:0 8px 35px #0003;
+    flex-direction:column;
 }
 
 .chat-header{
@@ -353,32 +351,104 @@ footer a{color:#42d6a1}
     display:flex;
     justify-content:space-between;
     align-items:center;
+    flex-shrink:0;
 }
 
 .chat-header h3{font-size:16px}
+
+.chat-header small{
+    display:block;
+    color:#a9c6e8;
+    font-size:11px;
+    margin-top:5px;
+}
 
 .chat-close{
     border:none;
     background:transparent;
     color:white;
-    font-size:23px;
+    font-size:25px;
+    padding:0 5px;
 }
 
-.chat-body{padding:18px}
+.chat-messages{
+    flex:1;
+    padding:15px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    background:#f7f9fc;
+}
 
 .chat-message{
-    background:#edf3fb;
-    color:var(--text);
-    padding:13px;
-    border-radius:10px;
+    max-width:88%;
+    padding:11px 13px;
+    border-radius:12px;
     font-size:13px;
-    line-height:1.7;
+    line-height:1.65;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+}
+
+.bot-message{
+    align-self:flex-start;
+    background:#e8f0fb;
+    color:var(--text);
+    border-bottom-left-radius:3px;
+}
+
+.user-message{
+    align-self:flex-end;
+    background:var(--blue);
+    color:white;
+    border-bottom-right-radius:3px;
 }
 
 .chat-status{
+    padding:7px 14px;
     font-size:11px;
     color:var(--muted);
-    margin-top:12px;
+    background:white;
+    min-height:27px;
+}
+
+.chat-form{
+    display:flex;
+    gap:8px;
+    padding:12px;
+    border-top:1px solid #e2eaf4;
+    background:white;
+    flex-shrink:0;
+}
+
+.chat-input{
+    flex:1;
+    min-width:0;
+    padding:12px;
+    border:1px solid #d5deea;
+    border-radius:8px;
+    outline:none;
+    font-size:13px;
+}
+
+.chat-input:focus{
+    border-color:var(--blue);
+}
+
+.chat-send{
+    border:none;
+    background:var(--blue);
+    color:white;
+    padding:0 16px;
+    border-radius:8px;
+    font-weight:bold;
+    font-size:13px;
+}
+
+.chat-send:disabled{
+    opacity:.5;
+    cursor:not-allowed;
 }
 
 /* MOBILE */
@@ -386,7 +456,6 @@ footer a{color:#42d6a1}
 @media(max-width:650px){
 
     .navbar{flex-wrap:wrap}
-
     .logo{font-size:20px}
 
     .nav-btn{
@@ -403,7 +472,6 @@ footer a{color:#42d6a1}
     .hero p{font-size:14px}
 
     .tools-section{padding:35px 0 45px}
-
     .section-heading h2{font-size:23px}
 
     .tools-grid{
@@ -436,6 +504,8 @@ footer a{color:#42d6a1}
     .chat-panel{
         right:10px;
         bottom:68px;
+        width:calc(100% - 20px);
+        height:min(510px,calc(100vh - 90px));
     }
 }
 </style>
@@ -582,16 +652,26 @@ footer a{color:#42d6a1}
     WhatsApp
 </a>
 
+<!-- CHAT BUTTON -->
+
 <button class="chat-button"
         id="chatButton"
         type="button">
     💬 EduHub AI
 </button>
 
-<div class="chat-panel" id="chatPanel">
+<!-- CHAT WINDOW -->
+
+<div class="chat-panel"
+     id="chatPanel"
+     role="dialog"
+     aria-label="EduHub AI Assistant">
 
     <div class="chat-header">
-        <h3>EduHub AI Assistant</h3>
+        <div>
+            <h3>EduHub AI Assistant</h3>
+            <small>Ask us about EduHub Kenya</small>
+        </div>
 
         <button class="chat-close"
                 id="chatClose"
@@ -601,44 +681,235 @@ footer a{color:#42d6a1}
         </button>
     </div>
 
-    <div class="chat-body">
+    <div class="chat-messages"
+         id="chatMessages"
+         aria-live="polite">
 
-        <div class="chat-message">
+        <div class="chat-message bot-message">
             Hello! Welcome to EduHub Kenya.
 
-            <br><br>
-
-            I will help you navigate EduHub, understand our academic
-            tools and find the services you need.
-
-            <br><br>
-
-            Full AI conversation will be activated when the EduHub
-            AI backend is connected.
+            I'm your EduHub Guide. Ask me about registration,
+            academic tools, subscriptions, courses or how to
+            use our platform.
         </div>
 
-        <p class="chat-status">
-            EduHub AI assistant preview
-        </p>
-
     </div>
+
+    <div class="chat-status" id="chatStatus">
+        EduHub AI is ready.
+    </div>
+
+    <form class="chat-form" id="chatForm">
+
+        <input
+            type="text"
+            class="chat-input"
+            id="chatInput"
+            placeholder="Type your message..."
+            maxlength="2000"
+            autocomplete="off"
+            required
+            aria-label="Your message">
+
+        <button
+            type="submit"
+            class="chat-send"
+            id="chatSend">
+            Send
+        </button>
+
+    </form>
+
 </div>
 
 <script>
+/* =========================================
+   FOOTER YEAR
+========================================= */
+
 document.getElementById("year").textContent =
     new Date().getFullYear();
+
+/* =========================================
+   CHAT ELEMENTS
+========================================= */
 
 const chatButton = document.getElementById("chatButton");
 const chatPanel = document.getElementById("chatPanel");
 const chatClose = document.getElementById("chatClose");
+const chatForm = document.getElementById("chatForm");
+const chatInput = document.getElementById("chatInput");
+const chatMessages = document.getElementById("chatMessages");
+const chatStatus = document.getElementById("chatStatus");
+const chatSend = document.getElementById("chatSend");
 
-chatButton.addEventListener("click",function(){
-    chatPanel.style.display =
-        chatPanel.style.display === "block" ? "none" : "block";
+/* =========================================
+   CHAT CONFIGURATION
+========================================= */
+
+const CHAT_API_URL =
+    "https://eduhub-kenya.onrender.com/api/chat";
+
+let chatHistory = [];
+let chatBusy = false;
+
+/* =========================================
+   OPEN AND CLOSE CHAT
+========================================= */
+
+chatButton.addEventListener("click", function () {
+
+    const isOpen = chatPanel.style.display === "flex";
+
+    chatPanel.style.display = isOpen ? "none" : "flex";
+
+    if (!isOpen) {
+        chatInput.focus();
+    }
 });
 
-chatClose.addEventListener("click",function(){
+chatClose.addEventListener("click", function () {
     chatPanel.style.display = "none";
+});
+
+/* =========================================
+   DISPLAY CHAT MESSAGE SAFELY
+========================================= */
+
+function addChatMessage(text, sender) {
+
+    const messageElement = document.createElement("div");
+
+    messageElement.className =
+        "chat-message " +
+        (sender === "user" ? "user-message" : "bot-message");
+
+    // textContent prevents HTML/script injection.
+    messageElement.textContent = text;
+
+    chatMessages.appendChild(messageElement);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    return messageElement;
+}
+
+/* =========================================
+   SEND MESSAGE TO EDUHUB AI
+========================================= */
+
+chatForm.addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    if (chatBusy) return;
+
+    const message = chatInput.value.trim();
+
+    if (!message) return;
+
+    if (message.length > 2000) {
+        chatStatus.textContent =
+            "Please keep your message below 2000 characters.";
+        return;
+    }
+
+    addChatMessage(message, "user");
+
+    chatHistory.push({
+        role: "user",
+        text: message
+    });
+
+    chatInput.value = "";
+
+    chatBusy = true;
+    chatSend.disabled = true;
+    chatInput.disabled = true;
+
+    chatStatus.textContent = "EduHub AI is thinking...";
+
+    const loadingMessage =
+        addChatMessage("Please wait...", "bot");
+
+    try {
+
+        /*
+         * Send recent conversation context so the
+         * assistant can understand follow-up questions.
+         */
+
+        const recentHistory = chatHistory.slice(-8);
+
+        const conversation = recentHistory
+            .map(item => {
+                const speaker =
+                    item.role === "user" ? "Visitor" : "EduHub AI";
+
+                return speaker + ": " + item.text;
+            })
+            .join("\n\n");
+
+        const response = await fetch(CHAT_API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                message:
+                    "Continue this conversation with the visitor. " +
+                    "Use the conversation history to understand " +
+                    "follow-up questions.\n\n" +
+                    conversation
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.reply) {
+            throw new Error(
+                data.error ||
+                "The AI assistant could not respond."
+            );
+        }
+
+        loadingMessage.textContent = data.reply;
+
+        chatHistory.push({
+            role: "assistant",
+            text: data.reply
+        });
+
+        chatStatus.textContent =
+            "Connected • " +
+            (data.provider === "openai" ? "OpenAI" : "Gemini");
+
+    } catch (error) {
+
+        loadingMessage.textContent =
+            "Sorry, I could not connect to the AI assistant. " +
+            "Please try again in a moment.";
+
+        chatStatus.textContent =
+            "Connection problem. Please try again.";
+
+        console.error("EduHub chat error:", error);
+
+    } finally {
+
+        chatBusy = false;
+        chatSend.disabled = false;
+        chatInput.disabled = false;
+        chatInput.focus();
+
+        chatMessages.scrollTop =
+            chatMessages.scrollHeight;
+    }
+
 });
 </script>
 
