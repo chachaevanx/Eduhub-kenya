@@ -969,6 +969,235 @@ payButton.addEventListener("click", async function() {
 
 });
 
+
+/* =====================================================
+   SUBMIT ASSIGNMENT AND GENERATE PREVIEW
+===================================================== */
+
+document.getElementById("assignmentForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        if (submitButton.disabled) return;
+
+        const fullName =
+            document.getElementById("fullName").value.trim();
+
+        const regNumber =
+            document.getElementById("regNumber").value.trim();
+
+        const institution =
+            document.getElementById("institution").value.trim();
+
+        const programme =
+            document.getElementById("programme").value.trim();
+
+        const assignmentTitle =
+            document.getElementById("assignmentTitle").value.trim();
+
+        const subject =
+            document.getElementById("subject").value.trim();
+
+        const questions =
+            document.getElementById("questions").value.trim();
+
+        const files = Array.from(assignmentFiles.files);
+
+        if (
+            !fullName ||
+            !regNumber ||
+            !institution ||
+            !programme ||
+            !assignmentTitle ||
+            !subject
+        ) {
+            showError(
+                "Please complete all required student and assignment details, including Programme / Course."
+            );
+            return;
+        }
+
+        if (!questions && files.length === 0) {
+            showError(
+                "Please paste your assignment questions or upload an assignment document."
+            );
+            return;
+        }
+
+        const formData = new FormData();
+
+        formData.append("full_name", fullName);
+        formData.append("registration_number", regNumber);
+        formData.append("institution", institution);
+        formData.append("programme", programme);
+        formData.append("assignment_title", assignmentTitle);
+        formData.append("subject", subject);
+
+        formData.append(
+            "academic_level",
+            document.getElementById("level").value
+        );
+
+        formData.append(
+            "solution_style",
+            document.getElementById("solutionStyle").value
+        );
+
+        formData.append(
+            "instructions",
+            document.getElementById("instructions").value.trim()
+        );
+
+        formData.append("questions_text", questions);
+
+        files.forEach(file => {
+            formData.append("files", file);
+        });
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting Assignment...";
+
+        result.style.display = "block";
+        result.textContent =
+            "Submitting your assignment. Please wait...";
+
+        paymentPanel.style.display = "none";
+
+        try {
+
+            /* STEP 1: SUBMIT ASSIGNMENT */
+
+            const submitResponse = await fetch(
+                API_BASE + "/api/assignments/submit",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const submitData = await submitResponse.json();
+
+            if (!submitResponse.ok) {
+                throw new Error(
+                    submitData.error ||
+                    "Assignment submission failed."
+                );
+            }
+
+            currentAssignmentId = submitData.assignmentId;
+            currentAccessToken = submitData.accessToken;
+
+            if (!currentAssignmentId || !currentAccessToken) {
+                throw new Error(
+                    "The server did not return the assignment access details."
+                );
+            }
+
+            result.textContent =
+                "Assignment submitted successfully. AI is now analysing your questions...";
+
+            /* STEP 2: GENERATE AI SOLUTION */
+
+            submitButton.textContent =
+                "Generating Assignment Preview...";
+
+            const generateResponse = await fetch(
+                API_BASE +
+                "/api/assignments/" +
+                encodeURIComponent(currentAssignmentId) +
+                "/generate",
+                {
+                    method: "POST",
+                    headers: {
+                        "X-Assignment-Access-Token":
+                            currentAccessToken
+                    }
+                }
+            );
+
+            const generateData = await generateResponse.json();
+
+            if (!generateResponse.ok) {
+                throw new Error(
+                    generateData.error ||
+                    "AI assignment generation failed."
+                );
+            }
+
+            /* STEP 3: DISPLAY PREVIEW */
+
+            result.replaceChildren();
+
+            const heading = document.createElement("h3");
+            heading.textContent =
+                "Assignment Preview Generated Successfully";
+
+            const engineering = document.createElement("p");
+            engineering.textContent =
+                "Engineering questions: " +
+                generateData.engineeringCount;
+
+            const theory = document.createElement("p");
+            theory.textContent =
+                "Theory questions: " +
+                generateData.theoryCount;
+
+            const previewHeading = document.createElement("h3");
+            previewHeading.textContent = "Solution Preview";
+
+            const preview = document.createElement("div");
+            preview.className = "preview-content";
+            preview.textContent =
+                generateData.preview || "Preview is unavailable.";
+
+            result.append(
+                heading,
+                engineering,
+                theory,
+                previewHeading,
+                preview
+            );
+
+            result.style.display = "block";
+
+            /* STEP 4: SHOW PAYMENT PANEL */
+
+            showPaymentPanel(generateData.amount);
+
+            setPaymentMessage(
+                "Your assignment preview is ready. Pay using M-Pesa to unlock the complete solution."
+            );
+
+            submitButton.textContent = "Preview Generated";
+
+            result.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Assignment submission/generation error:",
+                error
+            );
+
+            showError(
+                error.message ||
+                "Something went wrong. Please try again."
+            );
+
+            submitButton.disabled = false;
+            submitButton.textContent =
+                "Generate Assignment Preview";
+
+        }
+
+    }
+);
+    
 </script>
 
 </body>
