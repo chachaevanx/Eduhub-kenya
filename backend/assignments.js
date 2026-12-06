@@ -42,14 +42,17 @@ const upload = multer({
 });
 
 function getPool(req) {
-    const pool = req.app.locals.pool;
+    const pool = req?.app?.locals?.pool;
 
     if (!pool) {
-        throw new Error("Database connection is unavailable.");
+        throw new Error(
+            "Database connection is unavailable."
+        );
     }
 
     return pool;
 }
+
 
 function cleanText(value, max = 10000) {
     return typeof value === "string"
@@ -520,7 +523,10 @@ router.post(
     "/submit",
     upload.array("files", MAX_FILES),
     async (req, res) => {
-        const pool = getPool();
+
+        const pool = getPool(req);
+
+        // Keep the remaining submission code here.
 
         if (!pool) {
             return res.status(503).json({
