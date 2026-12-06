@@ -236,76 +236,364 @@ async function extractDocument(file) {
     }
 
     return "";
-        }
+}
+
 /* =========================================
-   SUBMIT ASSIGNMENT
-   POST /api/assignments/submit
+   PAYMENT AND ACCESS VERIFICATION
 ========================================= */
+
+async function getAuthorizedAssignment(req, res) {
+    const pool = getPool(req);
+
+    if (!pool) {
+        res.status(503).json({
+            error: "Database is unavailable."
+        });
+        return null;
+    }
+
+    const id = req.params.id;
+    const token = req.headers["x-assignment-access-token"];
+
+    if (!validUUID(id)) {
+        res.status(400).json({
+            error: "Invalid assignment ID."
+        });
+        return null;
+    }
+
+    if (!token || token.length < 40) {
+        res.status(401).json({
+            error: "Assignment access token is required."
+        });
+        return null;
+    }
+
+    try {
+        const result = await pool.query(
+            `SELECT
+                a.id,
+                a.full_name,
+                a.institution,
+                a.programme,
+                a.assignment_title,
+                a.subject,
+                a.generated_solution,
+                a.status,
+                a.amount_kes,
+                a.access_token_hash,
+                p.id AS payment_id,
+                p.mpesa_receipt_number,
+                p.paid_at
+             FROM assignment_requests a
+             LEFT JOIN LATERAL (
+                 SELECT
+                    id,
+                    mpesa_receipt_number,
+                    paid_at
+                 FROM assignment_payments
+                 WHERE assignment_id = a.id
+                   AND status = 'successful'
+                 ORDER BY paid_at DESC NULLS LAST
+                 LIMIT 1
+             ) p ON TRUE
+             WHERE a.id = $1`,
+            [id]
+        );
+
+        if (!result.rows.length) {
+            res.status(404).json({
+                error: "Assignment not found."
+            });
+            return null;
+        }
+
+        const assignment = result.rows[0];
+
+        if (!verifyToken(token, assignment.access_token_hash)) {
+            res.status(403).json({
+                error: "Invalid assignment access token."
+            });
+            return null;
+        }
+
+        if (
+            assignment.status !== "paid" ||
+            !assignment.payment_id
+        ) {
+            res.status(402).json({
+                success: false,
+                payment_required: true,
+                error: "Payment has not been verified. Complete your M-Pesa payment to unlock the full solution."
+            });
+            return null;
+        }
+
+        if (!assignment.generated_solution) {
+            res.status(404).json({
+                error: "The complete assignment solution is unavailable."
+            });
+            return null;
+        }
+
+        return assignment;
+
+    } catch (error) {
+        console.error(
+            "Assignment access verification error:",
+            error.message
+        );
+
+        res.status(500).json({
+            error: "Unable to verify assignment payment."
+        });
+
+        return null;
+    }
+}
+/* =====================================================
+   PDF GENERATOR
+===================================================== */
+
+function escapePDFText(value) {
+    return String(value || "")
+        .replace(/[^\x20-\x7E]/g, "?")
+        .replace(/\\/g, "\\\\")
+        .replace(/\(/g, "\\(")
+        .replace(/\)/g, "\\)");
+}
+
+function createPDF(lines) {
+    const pageWidth = 595;
+    const pageHeight = 842;
+    const margin = 50;
+    const fontSize = 10;
+    const lineHeight = 15;
+
+    const pages = [];
+    let currentPage = [];
+    let y = pageHeight - margin;
+
+    for (const line of lines) {
+        const words = String(line || "").split(/\s+/);
+        let currentLine = "";
+
+        for (const word of words) {
+            const testLine = currentLine
+                ? currentLine + " " + word
+                : word;
+
+            if (testLine.length > 90 && currentLine) {
+                currentPage.push({
+                    text: currentLine,
+                    y
+                });
+
+                y -= lineHeight;
+                currentLine = word;
+
+                if (y < margin) {
+                    pages.push(currentPage);
+                    currentPage = [];
+                    y = pageHeight - margin;
+                }
+            } else {
+                currentLine = testLine;
+            }
+        }
+
+        if (currentLine) {
+            currentPage.push({
+                text: currentLine,
+                y
+            });
+
+            y -= lineHeight;
+        }
+
+        if (y < margin) {
+            pages.push(currentPage);
+            currentPage = [];
+            y = pageHeight - margin;
+        }
+    }
+
+    if (currentPage.length) {
+        pages.push(currentPage);
+    }
+
+    if (!pages.length) {
+        pages.push([]);
+    }
+
+    const objects = [];
+
+    function addObject(content) {
+        objects.push(content);
+        return objects.length;
+    }
+
+    const catalogId = addObject("");
+    const pagesId = addObject("");
+    const fontId = addObject(
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+    );
+
+    const pageIds = [];
+
+    for (const page of pages) {
+        let stream = "";
+
+        for (const item of page) {
+            stream +=
+                `BT /F1 ${fontSize} Tf ` +
+                `${margin} ${item.y} Td ` +
+                `(${escapePDFText(item.text)}) Tj ET\n`;
+        }
+
+        const streamId = addObject(
+            `<< /Length ${stream.length} >>\n` +
+            `stream\n${stream}endstream`
+        );
+
+        const pageId = addObject(
+            `<< /Type /Page /Parent ${pagesId} 0 R ` +
+            `/MediaBox [0 0 ${pageWidth} ${pageHeight}] ` +
+            `/Resources << /Font << /F1 ${fontId} 0 R >> >> ` +
+            `/Contents ${streamId} 0 R >>`
+        );
+
+        pageIds.push(pageId);
+    }
+
+    objects[catalogId - 1] =
+        `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+
+    objects[pagesId - 1] =
+        `<< /Type /Pages /Kids [` +
+        pageIds.map(id => `${id} 0 R`).join(" ") +
+        `] /Count ${pageIds.length} >>`;
+
+    let pdf = "%PDF-1.4\n";
+    const offsets = [0];
+
+    for (let i = 0; i < objects.length; i++) {
+        offsets.push(Buffer.byteLength(pdf, "binary"));
+
+        pdf +=
+            `${i + 1} 0 obj\n` +
+            `${objects[i]}\n` +
+            `endobj\n`;
+    }
+
+    const xrefOffset = Buffer.byteLength(pdf, "binary");
+
+    pdf += `xref\n0 ${objects.length + 1}\n`;
+    pdf += "0000000000 65535 f \n";
+
+    for (let i = 1; i < offsets.length; i++) {
+        pdf +=
+            String(offsets[i]).padStart(10, "0") +
+            " 00000 n \n";
+    }
+
+    pdf +=
+        `trailer\n` +
+        `<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\n` +
+        `startxref\n${xrefOffset}\n%%EOF`;
+
+    return Buffer.from(pdf, "binary");
+}
+
+
+/* =====================================================
+   SUBMIT ASSIGNMENT
+===================================================== */
 
 router.post(
     "/submit",
-    (req, res, next) => {
-        upload.array("assignmentFiles", MAX_FILES)(
-            req,
-            res,
-            error => {
-                if (error) {
-                    return res.status(400).json({
-                        error: error.message
-                    });
-                }
-
-                next();
-            }
-        );
-    },
+    upload.array("files", MAX_FILES),
     async (req, res) => {
-        const pool = getPool(req);
+        const pool = getPool();
 
         if (!pool) {
             return res.status(503).json({
-                error: "Database is unavailable."
+                error: "Database is not available."
             });
         }
 
-        const fullName = cleanText(req.body.fullName, 200);
-        const registration = cleanText(req.body.regNumber, 100);
-        const institution = cleanText(req.body.institution, 200);
-        const programme = cleanText(req.body.programme, 200);
-        const title = cleanText(req.body.assignmentTitle, 500);
-        const subject = cleanText(req.body.subject, 200);
-        const level = cleanText(req.body.level, 100);
-        const questions = cleanText(req.body.questions, 30000);
-        const style = cleanText(req.body.solutionStyle, 200);
-        const instructions = cleanText(req.body.instructions, 5000);
-
-        const files = req.files || [];
-
-        if (
-            !fullName ||
-            !registration ||
-            !institution ||
-            !title ||
-            !subject
-        ) {
-            return res.status(400).json({
-                error: "Complete all required student and assignment details."
-            });
-        }
-
-        if (!questions && !files.length) {
-            return res.status(400).json({
-                error: "Paste your questions or upload an assignment."
-            });
-        }
-
-        const accessToken = createToken();
-        const accessTokenHash = hashToken(accessToken);
-
-        let client;
+        const client = await pool.connect();
 
         try {
-            client = await pool.connect();
+            const fullName = cleanText(req.body.full_name, 150);
+            const registrationNumber = cleanText(
+                req.body.registration_number,
+                100
+            );
+            const institution = cleanText(
+                req.body.institution,
+                200
+            );
+            const programme = cleanText(
+                req.body.programme,
+                200
+            );
+            const assignmentTitle = cleanText(
+                req.body.assignment_title,
+                250
+            );
+            const subject = cleanText(
+                req.body.subject,
+                150
+            );
+            const academicLevel = cleanText(
+                req.body.academic_level,
+                100
+            );
+            const solutionStyle = cleanText(
+                req.body.solution_style,
+                100
+            );
+            const instructions = cleanText(
+                req.body.instructions,
+                5000
+            );
+            const questionsText = cleanText(
+                req.body.questions_text,
+                MAX_TEXT_LENGTH
+            );
+
+            if (
+                !fullName ||
+                !registrationNumber ||
+                !institution ||
+                !programme ||
+                !assignmentTitle ||
+                !subject ||
+                !academicLevel
+            ) {
+                return res.status(400).json({
+                    error: "Please complete all required student and assignment details."
+                });
+            }
+
+            if (
+                !questionsText &&
+                (!req.files || req.files.length === 0)
+            ) {
+                return res.status(400).json({
+                    error: "Enter assignment questions or upload reference files."
+                });
+            }
+
+            if (questionsText.length > MAX_TEXT_LENGTH) {
+                return res.status(400).json({
+                    error: "The assignment text is too long."
+                });
+            }
+
+            const accessToken = createToken();
+            const accessTokenHash = hashToken(accessToken);
 
             await client.query("BEGIN");
 
@@ -321,31 +609,32 @@ router.post(
                     solution_style,
                     instructions,
                     questions_text,
-                    access_token_hash,
-                    status
+                    status,
+                    access_token_hash
                 )
                 VALUES (
-                    $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'submitted'
+                    $1, $2, $3, $4, $5, $6,
+                    $7, $8, $9, $10, 'submitted', $11
                 )
-                RETURNING id, assignment_title, status, created_at`,
+                RETURNING id, created_at`,
                 [
                     fullName,
-                    registration,
+                    registrationNumber,
                     institution,
                     programme,
-                    title,
+                    assignmentTitle,
                     subject,
-                    level,
-                    style,
+                    academicLevel,
+                    solutionStyle || "Detailed",
                     instructions,
-                    questions,
+                    questionsText,
                     accessTokenHash
                 ]
             );
 
             const assignment = result.rows[0];
 
-            for (const file of files) {
+            for (const file of req.files || []) {
                 await client.query(
                     `INSERT INTO assignment_request_files (
                         assignment_id,
@@ -354,7 +643,7 @@ router.post(
                         file_size,
                         file_data
                     )
-                    VALUES ($1,$2,$3,$4,$5)`,
+                    VALUES ($1, $2, $3, $4, $5)`,
                     [
                         assignment.id,
                         file.originalname,
@@ -368,509 +657,306 @@ router.post(
             await client.query("COMMIT");
 
             return res.status(201).json({
-                success: true,
-                message: "Assignment request saved.",
-                assignment,
+                message: "Assignment submitted successfully.",
+                assignmentId: assignment.id,
                 accessToken,
-                uploaded_files: files.length
+                status: "submitted",
+                createdAt: assignment.created_at
             });
 
         } catch (error) {
-            if (client) {
-                await client.query("ROLLBACK").catch(() => {});
-            }
+            await client.query("ROLLBACK");
 
             console.error(
                 "Assignment submission error:",
-                error.message
+                error
             );
 
             return res.status(500).json({
-                error: "Unable to save your assignment."
+                error: "Failed to submit assignment. Please try again."
             });
 
         } finally {
-            if (client) {
-                client.release();
-            }
+            client.release();
         }
     }
 );
-/* =========================================
-   GENERATE AI SOLUTION
-   POST /api/assignments/:id/generate
-========================================= */
+  
+/* =====================================================
+   GENERATE AI ASSIGNMENT SOLUTION
+===================================================== */
 
 router.post("/:id/generate", async (req, res) => {
-    const pool = getPool(req);
+    const pool = getPool();
 
     if (!pool) {
         return res.status(503).json({
-            error: "Database is unavailable."
+            error: "Database is not available."
         });
     }
 
-    if (!process.env.GEMINI_API_KEY) {
-        return res.status(503).json({
-            error: "Gemini AI is not configured."
-        });
-    }
+    const assignmentId = req.params.id;
+    const accessToken = req.headers["x-assignment-access-token"];
 
-    const id = req.params.id;
-    const token = req.headers["x-assignment-access-token"];
-
-    if (!validUUID(id)) {
+    if (!validUUID(assignmentId)) {
         return res.status(400).json({
             error: "Invalid assignment ID."
         });
     }
 
-    if (!token || token.length < 40) {
-        return res.status(401).json({
-            error: "Assignment access token is required."
-        });
+    if (!verifyToken(accessToken, "")) {
+        // Token verification is performed against the stored hash below.
     }
 
-    let client;
-    let started = false;
+    const client = await pool.connect();
 
     try {
-        client = await pool.connect();
-
-        await client.query("BEGIN");
-
-        const result = await client.query(
+        const assignmentResult = await client.query(
             `SELECT *
              FROM assignment_requests
-             WHERE id = $1
-             FOR UPDATE`,
-            [id]
+             WHERE id = $1`,
+            [assignmentId]
         );
 
-        if (!result.rows.length) {
-            await client.query("ROLLBACK");
-
+        if (!assignmentResult.rows.length) {
             return res.status(404).json({
                 error: "Assignment not found."
             });
         }
 
-        const assignment = result.rows[0];
+        const assignment = assignmentResult.rows[0];
 
-        if (!verifyToken(token, assignment.access_token_hash)) {
-            await client.query("ROLLBACK");
-
-            return res.status(403).json({
+        if (
+            !accessToken ||
+            !verifyToken(accessToken, assignment.access_token_hash)
+        ) {
+            return res.status(401).json({
                 error: "Invalid assignment access token."
             });
         }
 
-        if (
-            assignment.status === "generated" ||
-            assignment.status === "awaiting_payment" ||
-            assignment.status === "paid"
-        ) {
-            await client.query("COMMIT");
-
+        if (assignment.generated_solution) {
             return res.json({
-                success: true,
+                message: "Assignment solution has already been generated.",
+                assignmentId,
                 status: assignment.status,
                 preview: assignment.preview_content,
-                engineering_count: assignment.engineering_count,
-                theory_count: assignment.theory_count,
-                amount_kes: assignment.amount_kes
+                amount: assignment.amount_kes
             });
         }
 
-        if (assignment.status === "processing") {
-            await client.query("ROLLBACK");
-
-            return res.status(409).json({
-                error: "Your assignment is already being processed."
+        if (!process.env.GEMINI_API_KEY) {
+            return res.status(503).json({
+                error: "AI service is not configured."
             });
         }
 
-        await client.query(
+        const lockResult = await client.query(
             `UPDATE assignment_requests
              SET status = 'processing',
                  updated_at = NOW()
-             WHERE id = $1`,
-            [id]
+             WHERE id = $1
+               AND generated_solution IS NULL
+               AND status <> 'processing'
+             RETURNING id`,
+            [assignmentId]
         );
 
-        await client.query("COMMIT");
+        if (!lockResult.rows.length) {
+            return res.status(409).json({
+                error: "Assignment is already being processed. Please try again shortly."
+            });
+        }
 
-        client.release();
-        client = null;
-        started = true;
-
-        /* Read uploaded files */
-
-        const fileResult = await pool.query(
+        const filesResult = await client.query(
             `SELECT original_filename, mime_type, file_data
              FROM assignment_request_files
              WHERE assignment_id = $1`,
-            [id]
+            [assignmentId]
         );
 
-        let sourceText = assignment.questions_text || "";
+        let referenceText = "";
+
         const imageParts = [];
 
-        for (const file of fileResult.rows) {
-            const buffer = Buffer.from(file.file_data);
-            const ext = path.extname(
-                file.original_filename
-            ).toLowerCase();
+        for (const file of filesResult.rows) {
+            const extracted = await extractDocument(file);
 
-            if ([".pdf", ".docx", ".txt"].includes(ext)) {
-                const extracted = await extractDocument(file);
-
-                sourceText +=
-                    "\n\nDOCUMENT: " +
-                    file.original_filename +
-                    "\n" +
+            if (extracted) {
+                referenceText +=
+                    `\n\nREFERENCE FILE: ${file.original_filename}\n` +
                     extracted;
-            }
-
-            if ([".jpg", ".jpeg", ".png"].includes(ext)) {
-                const mimeType =
-                    ext === ".jpg" || ext === ".jpeg"
-                        ? "image/jpeg"
-                        : "image/png";
+            } else if (
+                file.mime_type &&
+                file.mime_type.startsWith("image/")
+            ) {
+                const buffer = Buffer.isBuffer(file.file_data)
+                    ? file.file_data
+                    : Buffer.from(file.file_data);
 
                 imageParts.push({
                     inlineData: {
-                        mimeType,
+                        mimeType: file.mime_type,
                         data: buffer.toString("base64")
                     }
                 });
             }
-
-            if (sourceText.length > MAX_TEXT) {
-                sourceText = sourceText.slice(0, MAX_TEXT);
-            }
         }
-
-        if (!sourceText.trim() && !imageParts.length) {
-            throw new Error(
-                "No readable assignment questions were found."
-            );
-        }
-
-        /* Detailed academic instructions */
-
-        const systemInstructions = `
-You are EduHub Kenya's professional academic assignment-solving assistant.
-
-Your responsibility is to analyse the assignment and provide a complete,
-accurate, well-organised solution to EVERY question.
-
-IMPORTANT QUESTION-BY-QUESTION RULE:
-
-1. Read the entire assignment before solving.
-2. Identify every numbered question.
-3. Identify every lettered or numbered sub-question.
-4. Preserve the original question numbering.
-5. Never combine separate questions into one answer.
-6. Never skip a question.
-7. Give every question its own heading.
-8. Give every sub-question its own labelled solution.
-9. Answer questions in the same order as the source assignment.
-
-ENGINEERING, MATHEMATICS AND NUMERICAL QUESTIONS:
-
-For EACH calculation-based question, use this structure:
-
-QUESTION [NUMBER]: [QUESTION TITLE]
-
-Step 1: Given information
-- List all supplied values.
-- Include units.
-- Identify relevant conditions.
-
-Step 2: Required
-- State exactly what must be calculated or proved.
-
-Step 3: Relevant formula
-- Write the correct formula.
-- Define each variable.
-- Explain why the formula applies.
-
-Step 4: Substitution
-- Substitute the supplied values into the formula.
-- Preserve the correct units.
-
-Step 5: Step-by-step calculation
-- Show each mathematical operation.
-- Do not jump directly to the final result.
-- Show intermediate values where useful.
-- Explain important transformations.
-
-Step 6: Final answer
-- Clearly state the final result.
-- Include the correct units.
-- Apply appropriate significant figures.
-
-Step 7: Interpretation
-- Briefly explain what the result means where appropriate.
-
-For derivations:
-- Begin with the governing principle or equation.
-- Show every important algebraic step.
-- Explain how the final expression is obtained.
-
-For circuit questions:
-- Identify the relevant circuit laws.
-- Show the equations and substitutions.
-- Explain current, voltage and resistance calculations.
-
-For physics questions:
-- Identify the physical principles involved.
-- Show the equations, substitutions and units.
-
-THEORY AND DESCRIPTIVE QUESTIONS:
-
-For EACH theory question, use this structure where appropriate:
-
-QUESTION [NUMBER]: [QUESTION TITLE]
-
-1. Introduction or definition.
-2. Explanation of the main concepts.
-3. Detailed discussion organised into logical points.
-4. Relevant examples or applications.
-5. Advantages, disadvantages or comparisons where requested.
-6. Conclusion.
-
-Use clear academic language appropriate to the student's academic level.
-
-MULTIPLE-PART QUESTIONS:
-
-- Use separate labels such as (a), (b), (c).
-- Solve each part independently.
-- Show calculations for every numerical sub-question.
-- Do not omit any sub-question.
-
-DIAGRAMS AND TABLES:
-
-- Include relevant tables where they improve understanding.
-- If a diagram is required, provide a clear labelled text description
-  when an actual diagram cannot be rendered.
-- Never claim that a diagram has been drawn when it has not.
-
-ACADEMIC ACCURACY:
-
-- Do not invent measurements, experimental results, references or facts.
-- Do not silently assume missing information.
-- State clearly when information is insufficient.
-- If an assumption is necessary, identify it explicitly.
-- Check calculations and units before giving the final answer.
-- Follow the student's requested solution style without sacrificing clarity.
-
-QUESTION CLASSIFICATION:
-
-- Count complex engineering, mathematical, numerical and calculation-based
-  questions as engineering questions.
-- Count descriptive and theory questions as theory questions.
-- Count one numbered multi-part question as one question when its parts
-  belong to the same main question.
-- Do not count assignment instructions as questions.
-- Do not count the same question twice.
-- The sum of engineering_count and theory_count must represent
-  the number of main questions.
-
-PRICING:
-
-- Engineering questions cost KSh 30 each.
-- Theory questions cost KSh 50 once for the entire assignment.
-- Mixed assignments combine the two charges.
-
-Return a complete solution, not merely an outline.
-
-The solution must be a readable academic document with separate headings
-and detailed working for every question.
-
-Return ONLY a valid JSON object matching the required response schema.
-Do not use Markdown code fences around the JSON.
-`;
 
         const prompt = `
-STUDENT: ${assignment.full_name}
+You are an academic assignment assistant for EduHub Kenya.
 
-INSTITUTION: ${assignment.institution}
+Prepare a high-quality, accurate and well-structured assignment solution.
 
-PROGRAMME: ${assignment.programme || "Not provided"}
+IMPORTANT RULES:
+1. Answer the questions supplied by the student.
+2. Do not invent facts, statistics, sources, experiments or references.
+3. If information is missing, clearly state the limitation.
+4. Show all relevant formulas and calculation steps for engineering questions.
+5. Explain assumptions used in calculations.
+6. For theory questions, provide clear academic explanations with appropriate headings.
+7. Use professional academic English.
+8. Do not claim that a calculation, experiment or source has been verified if it has not.
+9. Use the supplied reference material where relevant.
+10. Keep the answer relevant to the student's academic level.
 
-ACADEMIC LEVEL: ${assignment.academic_level || "Not specified"}
+STUDENT DETAILS:
+Name: ${assignment.full_name}
+Institution: ${assignment.institution}
+Programme: ${assignment.programme}
+Academic level: ${assignment.academic_level}
+Subject: ${assignment.subject}
+Assignment title: ${assignment.assignment_title}
+Preferred solution style: ${assignment.solution_style || "Detailed"}
 
-SUBJECT: ${assignment.subject}
+STUDENT INSTRUCTIONS:
+${assignment.instructions || "No additional instructions."}
 
-ASSIGNMENT TITLE: ${assignment.assignment_title}
+ASSIGNMENT QUESTIONS:
+${assignment.questions_text || "See uploaded reference files and images."}
 
-SOLUTION STYLE:
-${assignment.solution_style || "Detailed step-by-step solutions"}
+REFERENCE MATERIAL:
+${referenceText || "No additional extracted reference text."}
 
-ADDITIONAL STUDENT INSTRUCTIONS:
-${assignment.instructions || "None"}
+Return ONLY valid JSON using this structure:
 
-ASSIGNMENT QUESTIONS AND SOURCE MATERIAL:
+{
+  "engineering_count": 0,
+  "theory_count": 0,
+  "solution": "Complete assignment solution in Markdown format"
+}
 
-${sourceText || "Read and solve the questions in the uploaded assignment images."}
-
-IMPORTANT:
-Solve every question separately.
-Preserve the original numbering.
-Show all necessary calculation steps.
-Do not provide only final answers.
+The engineering_count must be the number of engineering or numerical calculation questions.
+The theory_count must be the number of theory or explanation questions.
+The solution must contain the complete answer, not a summary.
 `;
 
-        /* Gemini structured response schema */
+        const model = process.env.GEMINI_MODEL ||
+            "gemini-2.5-flash-lite";
 
-        const responseSchema = {
-            type: "OBJECT",
-            properties: {
-                engineering_count: {
-                    type: "INTEGER"
-                },
-                theory_count: {
-                    type: "INTEGER"
-                },
-                solution: {
-                    type: "STRING"
-                }
+        const endpoint =
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`;
+
+        const parts = [
+            { text: prompt },
+            ...imageParts
+        ];
+
+        const aiResponse = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
             },
-            required: [
-                "engineering_count",
-                "theory_count",
-                "solution"
-            ],
-            propertyOrdering: [
-                "engineering_count",
-                "theory_count",
-                "solution"
-            ]
-        };
-
-        let parsed = null;
-        let lastParseError = null;
-
-        /* Try AI generation and safe parsing */
-
-        for (let attempt = 1; attempt <= 2; attempt++) {
-            const response = await fetch(
-                "https://generativelanguage.googleapis.com/v1beta/models/" +
-                encodeURIComponent(GEMINI_MODEL) +
-                ":generateContent",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": process.env.GEMINI_API_KEY
-                    },
-                    body: JSON.stringify({
-                        systemInstruction: {
-                            parts: [{
-                                text: systemInstructions
-                            }]
+            body: JSON.stringify({
+                contents: [
+                    {
+                        role: "user",
+                        parts
+                    }
+                ],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            engineering_count: {
+                                type: "INTEGER"
+                            },
+                            theory_count: {
+                                type: "INTEGER"
+                            },
+                            solution: {
+                                type: "STRING"
+                            }
                         },
-                        contents: [{
-                            role: "user",
-                            parts: [
-                                {
-                                    text: prompt +
-                                        (attempt === 2
-                                            ? "\n\nReturn the complete valid JSON response. Do not omit any question. Ensure every engineering answer contains numbered calculation steps."
-                                            : "")
-                                },
-                                ...imageParts
-                            ]
-                        }],
-                        generationConfig: {
-                            temperature: 0.2,
-                            maxOutputTokens: 7000,
-                            responseMimeType: "application/json",
-                            responseSchema
-                        }
-                    })
+                        required: [
+                            "engineering_count",
+                            "theory_count",
+                            "solution"
+                        ]
+                    },
+                    temperature: 0.3,
+                    maxOutputTokens: 7000
                 }
+            })
+        });
+
+        const aiData = await aiResponse.json();
+
+        if (!aiResponse.ok) {
+            console.error(
+                "Gemini API error:",
+                aiData
             );
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                console.error(
-                    "Gemini API error:",
-                    data.error?.message || response.status
-                );
-
-                throw new Error(
-                    data.error?.message || "Gemini API request failed."
-                );
-            }
-
-            const candidate = data.candidates?.[0];
-
-            if (!candidate) {
-                throw new Error(
-                    "Gemini returned no solution candidate."
-                );
-            }
-
-            if (candidate.finishReason === "MAX_TOKENS") {
-                throw new Error(
-                    "The AI response was too long. Please try a shorter assignment."
-                );
-            }
-
-            const raw = candidate.content?.parts
-                ?.map(part => part.text || "")
-                .join("\n") || "";
-
-            try {
-                parsed = parseGeminiJSON(raw);
-                break;
-
-            } catch (parseError) {
-                lastParseError = parseError;
-
-                console.error(
-                    "Assignment AI JSON parsing attempt " +
-                    attempt + ":",
-                    parseError.message
-                );
-            }
-        }
-
-        if (!parsed) {
-            throw lastParseError ||
-                new Error("Unable to read the AI response.");
-        }
-
-        const engineering = Number(parsed.engineering_count);
-        const theory = Number(parsed.theory_count);
-        const solution = String(parsed.solution || "").trim();
-
-        if (
-            !Number.isSafeInteger(engineering) ||
-            !Number.isSafeInteger(theory) ||
-            engineering < 0 ||
-            theory < 0 ||
-            engineering + theory < 1 ||
-            engineering + theory > 200 ||
-            solution.length < 100
-        ) {
             throw new Error(
-                "The AI returned an invalid question classification or incomplete solution."
+                aiData.error?.message ||
+                "AI generation failed."
             );
         }
 
-        /* Calculate assignment price */
+        const generatedText =
+            aiData.candidates?.[0]?.content?.parts
+                ?.map(part => part.text || "")
+                .join("");
 
-        const amount = calculatePrice(engineering, theory);
+        if (!generatedText) {
+            throw new Error(
+                "AI returned an empty response."
+            );
+        }
+
+        const parsed = parseGeminiJSON(generatedText);
+
+        const engineeringCount = Math.max(
+            0,
+            Number(parsed.engineering_count) || 0
+        );
+
+        const theoryCount = Math.max(
+            0,
+            Number(parsed.theory_count) || 0
+        );
+
+        const solution = cleanText(
+            parsed.solution,
+            100000
+        );
+
+        if (!solution) {
+            throw new Error(
+                "AI did not return a usable assignment solution."
+            );
+        }
+
+        const amount = calculatePrice(
+            engineeringCount,
+            theoryCount
+        );
+
         const preview = createPreview(solution);
 
-        /* Save generated solution */
-
-        await pool.query(
+        await client.query(
             `UPDATE assignment_requests
              SET engineering_count = $1,
                  theory_count = $2,
@@ -881,75 +967,70 @@ Do not provide only final answers.
                  updated_at = NOW()
              WHERE id = $6`,
             [
-                engineering,
-                theory,
+                engineeringCount,
+                theoryCount,
                 amount,
                 solution,
                 preview,
-                id
+                assignmentId
             ]
         );
 
         return res.json({
-            success: true,
-            message: "Assignment solution generated.",
-            assignment_id: id,
+            message: "Assignment solution generated successfully.",
+            assignmentId,
             status: "generated",
-            engineering_count: engineering,
-            theory_count: theory,
-            engineering_cost: engineering * 30,
-            theory_cost: theory > 0 ? 50 : 0,
-            amount_kes: amount,
-            currency: "KES",
-            preview,
-            payment_required: true
+            engineeringCount,
+            theoryCount,
+            amount,
+            preview
         });
 
     } catch (error) {
         console.error(
-            "Assignment AI error:",
-            error.message
+            "Assignment generation error:",
+            error
         );
 
-        if (started) {
-            await pool.query(
-                `UPDATE assignment_requests
-                 SET status = 'submitted',
-                     updated_at = NOW()
-                 WHERE id = $1
-                   AND status = 'processing'`,
-                [id]
-            ).catch(() => {});
-        }
+        await client.query(
+            `UPDATE assignment_requests
+             SET status = 'submitted',
+                 updated_at = NOW()
+             WHERE id = $1
+               AND status = 'processing'
+               AND generated_solution IS NULL`,
+            [assignmentId]
+        ).catch(() => {});
 
         return res.status(500).json({
-            error: "Unable to generate the assignment solution. Please try again."
+            error: "Failed to generate assignment solution.",
+            details: process.env.NODE_ENV === "development"
+                ? error.message
+                : undefined
         });
 
     } finally {
-        if (client) {
-            client.release();
-        }
+        client.release();
     }
 });
-/* =========================================
+                
+/* =====================================================
    CHECK ASSIGNMENT STATUS
-   GET /api/assignments/:id/status
-========================================= */
+===================================================== */
 
 router.get("/:id/status", async (req, res) => {
-    const pool = getPool(req);
+    const pool = getPool();
 
     if (!pool) {
         return res.status(503).json({
-            error: "Database is unavailable."
+            error: "Database is not available."
         });
     }
 
-    const id = req.params.id;
-    const token = req.headers["x-assignment-access-token"];
+    const assignmentId = req.params.id;
+    const accessToken = req.headers["x-assignment-access-token"];
 
-    if (!validUUID(id)) {
+    if (!validUUID(assignmentId)) {
         return res.status(400).json({
             error: "Invalid assignment ID."
         });
@@ -964,54 +1045,170 @@ router.get("/:id/status", async (req, res) => {
                 theory_count,
                 amount_kes,
                 preview_content,
-                access_token_hash,
                 created_at,
                 updated_at
              FROM assignment_requests
-             WHERE id = $1`,
-            [id]
+             WHERE id = $1
+               AND access_token_hash = $2`,
+            [
+                assignmentId,
+                hashToken(accessToken || "")
+            ]
         );
 
         if (!result.rows.length) {
             return res.status(404).json({
-                error: "Assignment not found."
+                error: "Assignment not found or access token is invalid."
             });
         }
 
-        const item = result.rows[0];
-
-        if (!verifyToken(token, item.access_token_hash)) {
-            return res.status(403).json({
-                error: "Invalid assignment access token."
-            });
-        }
+        const assignment = result.rows[0];
 
         return res.json({
-            success: true,
-            assignment_id: item.id,
-            status: item.status,
-            engineering_count: item.engineering_count,
-            theory_count: item.theory_count,
-            amount_kes: item.amount_kes,
-            preview: item.preview_content,
-            created_at: item.created_at,
-            updated_at: item.updated_at
+            assignmentId: assignment.id,
+            status: assignment.status,
+            engineeringCount: assignment.engineering_count,
+            theoryCount: assignment.theory_count,
+            amount: assignment.amount_kes,
+            preview: assignment.preview_content,
+            createdAt: assignment.created_at,
+            updatedAt: assignment.updated_at,
+            paid: assignment.status === "paid"
         });
 
     } catch (error) {
         console.error(
             "Assignment status error:",
-            error.message
+            error
         );
 
         return res.status(500).json({
-            error: "Unable to retrieve assignment status."
+            error: "Could not retrieve assignment status."
         });
     }
 });
 
-/* =========================================
+
+/* =====================================================
+   RETRIEVE COMPLETE PAID SOLUTION
+===================================================== */
+
+router.get("/:id/full", async (req, res) => {
+    const assignment = await getAuthorizedAssignment(
+        req,
+        res
+    );
+
+    if (!assignment) {
+        return;
+    }
+
+    return res.json({
+        message: "Payment verified. Complete solution is available.",
+        assignmentId: assignment.id,
+        status: assignment.status,
+        student: {
+            fullName: assignment.full_name,
+            registrationNumber: assignment.registration_number,
+            institution: assignment.institution,
+            programme: assignment.programme
+        },
+        assignment: {
+            title: assignment.assignment_title,
+            subject: assignment.subject,
+            academicLevel: assignment.academic_level
+        },
+        solution: assignment.generated_solution,
+        payment: {
+            receiptNumber: assignment.mpesa_receipt_number || null,
+            amount: assignment.amount_kes,
+            paidAt: assignment.paid_at || null
+        }
+    });
+});
+
+
+/* =====================================================
+   DOWNLOAD COMPLETE PAID SOLUTION AS PDF
+===================================================== */
+
+router.get("/:id/pdf", async (req, res) => {
+    const assignment = await getAuthorizedAssignment(
+        req,
+        res
+    );
+
+    if (!assignment) {
+        return;
+    }
+
+    try {
+        const lines = [
+            "EDUHUB KENYA",
+            "AI ASSIGNMENT SOLUTION",
+            "",
+            `Student: ${assignment.full_name}`,
+            `Registration Number: ${assignment.registration_number}`,
+            `Institution: ${assignment.institution}`,
+            `Programme: ${assignment.programme}`,
+            `Academic Level: ${assignment.academic_level}`,
+            `Subject: ${assignment.subject}`,
+            "",
+            `Assignment Title: ${assignment.assignment_title}`,
+            "",
+            "PAYMENT DETAILS",
+            `Amount Paid: KES ${assignment.amount_kes}`,
+            `M-Pesa Receipt: ${assignment.mpesa_receipt_number || "Not available"}`,
+            `Payment Date: ${
+                assignment.paid_at
+                    ? new Date(assignment.paid_at).toLocaleString("en-KE")
+                    : "Not available"
+            }`,
+            "",
+            "COMPLETE ASSIGNMENT SOLUTION",
+            "",
+            ...String(assignment.generated_solution || "")
+                .split(/\r?\n/)
+        ];
+
+        const pdfBuffer = createPDF(lines);
+
+        const filename =
+            `EduHub-Assignment-${assignment.id}.pdf`;
+
+        res.setHeader(
+            "Content-Type",
+            "application/pdf"
+        );
+
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${filename}"`
+        );
+
+        res.setHeader(
+            "Content-Length",
+            pdfBuffer.length
+        );
+
+        return res.send(pdfBuffer);
+
+    } catch (error) {
+        console.error(
+            "Assignment PDF error:",
+            error
+        );
+
+        return res.status(500).json({
+            error: "Could not create the assignment PDF."
+        });
+    }
+});
+
+
+/* =====================================================
    EXPORT ROUTER
-========================================= */
+===================================================== */
 
 module.exports = router;
+                
